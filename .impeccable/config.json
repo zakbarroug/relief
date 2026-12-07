@@ -1,0 +1,143 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.html"
+        ],
+        "createdAt": "2026-12-03T13:02:53.939Z",
+        "reason": "agent: measured in browser, section padding-block is 102px desktop and 56px phone; the static scan cannot resolve clamp()"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-critique.html"
+        ],
+        "createdAt": "2026-12-03T13:02:54.276Z",
+        "reason": "agent: measured in browser, section padding-block is 102px desktop and 56px phone; the static scan cannot resolve clamp()"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "fiche.css"
+        ],
+        "createdAt": "2026-12-03T14:07:51.938Z",
+        "reason": "agent: line 73 is a legend key, a 3px line with border-radius 0 that samples the map outline; it is not a card"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "interface_page.html"
+        ],
+        "createdAt": "2026-12-03T14:07:52.235Z",
+        "reason": "agent: the rounded shell holding white cards follows the reference layout the user supplied for the tool"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "fiche.avant-budget.css"
+        ],
+        "createdAt": "2026-12-06T21:53:38.219Z",
+        "reason": "agent: backup copy of fiche.css, where the same finding is already ignored; line 74 is a legend key, a 3px line with border-radius 0, not a card"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "donnees/brut/apl_2026/caf_bareme.html"
+        ],
+        "createdAt": "2026-12-06T21:53:38.469Z",
+        "reason": "agent: page saved from a public administration website and kept as raw source data; it is not a screen of this project"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "donnees/brut/zonage_123/page.html"
+        ],
+        "createdAt": "2026-12-06T21:53:38.713Z",
+        "reason": "agent: page saved from a public administration website and kept as raw source data; it is not a screen of this project"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "donnees/brut/filosofi_iris_2021/page.html"
+        ],
+        "createdAt": "2026-12-06T21:53:38.980Z",
+        "reason": "agent: page saved from a public administration website and kept as raw source data; it is not a screen of this project"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "donnees/brut/apl_2026/caf_bareme.html"
+        ],
+        "createdAt": "2026-12-06T21:53:39.274Z",
+        "reason": "agent: page saved from a public administration website and kept as raw source data; it is not a screen of this project"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "fiche.avant-parties.css"
+        ],
+        "createdAt": "2026-12-06T22:36:47.244Z",
+        "reason": "agent: backup copy of the previous fiche.css, where the same finding was already ignored; line 74 is a legend key, a 3px line with border-radius 0, not a card"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-etude.html"
+        ],
+        "createdAt": "2026-12-06T23:06:49.188Z",
+        "reason": "agent: backup copy of site_relief/relief.html, where the same finding is already ignored (section padding-block measured at 102px desktop and 56px phone; the static scan cannot resolve clamp())"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-exemple.html"
+        ],
+        "createdAt": "2026-12-07T14:54:51.919Z",
+        "reason": "agent: backup copy of site_relief/relief.html, where the same finding is already ignored (section padding measured at 102px desktop and 56px phone; the static scan cannot resolve clamp())"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "interface_page.avant-sanscarte.html"
+        ],
+        "createdAt": "2026-12-07T14:54:52.945Z",
+        "reason": "agent: backup copy of interface_page.html, where the same finding is already ignored (the rounded shell holding white cards follows the reference layout the user supplied for the tool)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-phrase.html"
+        ],
+        "createdAt": "2026-12-07T15:52:44.705Z",
+        "reason": "agent: backup copy of site_relief/relief.html, where the same finding is already ignored (section padding measured at 102px desktop and 56px phone; the static scan cannot resolve clamp())"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "interface_page.avant-phrase.html"
+        ],
+        "createdAt": "2026-12-07T15:52:45.414Z",
+        "reason": "agent: backup copy of interface_page.html, where the same finding is already ignored (the rounded shell holding white cards follows the reference layout the user supplied for the tool)"
+      }
+    ]
+  }
+}

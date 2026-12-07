@@ -1,0 +1,44 @@
+# Secrets
+.env
+
+# Private data written by the public site (free trials, study requests)
+donnees/essais_gratuits.json
+donnees/demandes_etude.json
+
+# Data: downloaded sources and computed layers (hundreds of MB to GB). Only the small hand-written
+# reference files and result tables are versioned (see README, "Data").
+donnees/*
+!donnees/agglomerations.csv
+!donnees/budget_2026.json
+!donnees/loyers_2026.json
+!donnees/plafonds_2026.json
+!donnees/lieux_operations.json
+!donnees/osmconf_arrets.ini
+!donnees/autour.csv
+!donnees/controle_programme.csv
+!donnees/copro_test.csv
+!donnees/desserte_test.csv
+!donnees/effets.csv
+!donnees/emploi_transport.csv
+!donnees/predispositions.csv
+!donnees/recul_long.csv
+!donnees/sensibilite.csv
+!donnees/test_methode.csv
+!donnees/tissu_urbain.csv
+
+# Generated outputs
+fiches/
+hebergement/
+interface.log
+test_interface.png
+__pycache__/
+*.pyc
+
+# Working backups kept next to the live files
+*.avant-*
+
+# Photo candidates not used by the site
+site_relief/photos/candidats/
+
+# Local design-tool cache
+.impeccable/hook.cache.json

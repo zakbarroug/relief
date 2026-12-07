@@ -1,0 +1,27 @@
+{
+ "source": "Avis des loyers 2026, annexes (ministère chargé du logement), fichier avis_loyers_2026_annexes_cle539946.pdf fourni par l'utilisateur le 1er décembre 2026. Annexe 1 : valeurs maximales des loyers de zone des opérations conventionnées entre le 1er janvier et le 31 décembre 2026 ; annexe 6 : modalités de calcul ; annexes 10 et 11 : communes des zones I bis et A bis.",
+ "unite": "loyer mensuel maximal de zone, en euros par m² de surface utile, nouvelles conventions 2026, réévalué de 1,04 % (IRL du 2e trimestre 2025)",
+ "formule": "loyer maximal de l'opération = loyer maximal de zone × coefficient de structure × (1 + marge locale) ; coefficient de structure = 0,77 × (1 + nombre de logements × 20 m² / surface utile totale). Marge locale : 15 % au plus en PLAI et PLUS, aucune en PLS.",
+ "plai": {"I": 6.57, "I bis": 7.00, "II": 5.77, "III": 5.33, "Corse": 5.69},
+ "plus": {"I": 7.40, "I bis": 7.85, "II": 6.49, "III": 6.01, "Corse": 6.40},
+ "pls": {"A bis": 15.32, "A": 11.80, "B1": 10.17, "B2": 9.74, "C": 9.03},
+ "pls_corse": {"A": 11.63, "B1": 10.02, "B2": 9.60},
+ "marge_locale_max_pct": {"plai": 15, "plus": 15, "pls": 0},
+ "zone_I_bis": ["Paris", "Aubervilliers", "Bagnolet", "Boulogne-Billancourt", "Charenton-le-Pont", "Clichy", "Fontenay-sous-Bois", "Gentilly", "Issy-les-Moulineaux", "Ivry-sur-Seine", "Joinville-le-Pont", "Le Kremlin-Bicêtre", "Les Lilas", "Le Pré-Saint-Gervais", "Levallois-Perret", "Malakoff", "Montreuil", "Montrouge", "Neuilly-sur-Seine", "Nogent-sur-Marne", "Pantin", "Puteaux", "Saint-Cloud", "Saint-Denis", "Saint-Mandé", "Saint-Maurice", "Saint-Ouen-sur-Seine", "Suresnes", "Vanves", "Vincennes"],
+ "zone_A_bis": {
+  "01": ["Divonne-les-Bains", "Ferney-Voltaire", "Ornex", "Prévessin-Moëns", "Saint-Genis-Pouilly", "Sauverny", "Ségny", "Versonnex"],
+  "06": ["Beaulieu-sur-Mer", "Beausoleil", "Biot", "Cap-d'Ail", "Èze", "Roquebrune-Cap-Martin", "Roquefort-les-Pins", "Saint-Jean-Cap-Ferrat", "La Turbie", "Valbonne", "Villefranche-sur-Mer"],
+  "13": ["Cassis"],
+  "60": ["Chantilly"],
+  "74": ["Chamonix-Mont-Blanc", "Collonges-sous-Salève", "Saint-Julien-en-Genevois"],
+  "75": ["Paris"],
+  "78": ["Aigremont", "Bailly", "Bougival", "Buc", "Carrières-sur-Seine", "Chambourcy", "La Celle-Saint-Cloud", "Chatou", "Le Chesnay-Rocquencourt", "Croissy-sur-Seine", "L'Étang-la-Ville", "Houilles", "Jouy-en-Josas", "Louveciennes", "Maisons-Laffitte", "Mareil-Marly", "Marly-le-Roi", "Le Mesnil-le-Roi", "Noisy-le-Roi", "Le Pecq", "Rennemoulin", "Saint-Germain-en-Laye", "Vélizy-Villacoublay", "Versailles", "Le Vésinet", "Viroflay"],
+  "83": ["Gassin", "Ramatuelle"],
+  "91": ["Bièvres", "Vauhallan", "Verrières-le-Buisson"],
+  "92": ["Antony", "Asnières-sur-Seine", "Bagneux", "Bois-Colombes", "Boulogne-Billancourt", "Bourg-la-Reine", "Châtenay-Malabry", "Châtillon", "Chaville", "Clamart", "Clichy", "Colombes", "Courbevoie", "Fontenay-aux-Roses", "Garches", "Issy-les-Moulineaux", "La Garenne-Colombes", "Gennevilliers", "Le Plessis-Robinson", "Levallois-Perret", "Malakoff", "Marnes-la-Coquette", "Meudon", "Montrouge", "Nanterre", "Neuilly-sur-Seine", "Puteaux", "Rueil-Malmaison", "Saint-Cloud", "Sceaux", "Sèvres", "Suresnes", "Vanves", "Vaucresson", "Ville-d'Avray", "Villeneuve-la-Garenne"],
+  "93": ["Aubervilliers", "Bagnolet", "Le Pré-Saint-Gervais", "Le Raincy", "Les Lilas", "Montreuil", "Neuilly-Plaisance", "Pantin", "Romainville", "Saint-Denis", "Saint-Ouen-sur-Seine", "Villemomble"],
+  "94": ["Alfortville", "Arcueil", "Bry-sur-Marne", "Cachan", "Charenton-le-Pont", "Fontenay-sous-Bois", "Gentilly", "Ivry-sur-Seine", "Joinville-le-Pont", "Le Kremlin-Bicêtre", "Le Perreux-sur-Marne", "L'Haÿ-les-Roses", "Maisons-Alfort", "Nogent-sur-Marne", "Saint-Mandé", "Saint-Maur-des-Fossés", "Saint-Maurice", "Villejuif", "Vincennes"],
+  "95": ["Enghien-les-Bains"]
+ },
+ "limites": "Le document donne les communes des zones I bis et A bis seulement. Pour les autres communes, le classement en zone I, II ou III (PLAI, PLUS) et en zone A, B1, B2 ou C (PLS) relève d'arrêtés qui ne sont pas intégrés : l'outil affiche alors les valeurs possibles. Le loyer du PLI (logement intermédiaire) ne figure pas dans ce document."
+}

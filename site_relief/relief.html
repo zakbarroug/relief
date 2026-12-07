@@ -1,0 +1,321 @@
+<title>Relief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&display=swap">
+<style>
+/* Mise en page : grande photo aérienne en tête, puis sections claires où une photo de ville accompagne chaque idée. Le rouge ne sert qu'à la pauvreté. */
+:root{--fond:#f5f2ec;--fond-bas:#e9e3d8;--surface:#ebe6dd;--encre:#10161f;--doux:#555e6d;--trait:#dcd5c9;--pauvre:#c93a22;--social:#4a6a90;--vigil:#8a5a12;--bon:#236b47;--calme:#a9b4c4;--mieux:#3a9d78;--nuit:#0b111c;--clair:#ffffff;--clairdoux:#d5dbe4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fond:#0e1420;--fond-bas:#0e1420;--surface:#161e2c;--encre:#eef2f7;--doux:#98a4b6;--trait:#263247;--pauvre:#ff7a5e;--social:#8fb0d6;--vigil:#e6b25a;--bon:#6fd0a6;--calme:#55627a;--mieux:#5cc49c;color-scheme:dark}}
+:root[data-theme="dark"]{--fond:#0e1420;--fond-bas:#0e1420;--surface:#161e2c;--encre:#eef2f7;--doux:#98a4b6;--trait:#263247;--pauvre:#ff7a5e;--social:#8fb0d6;--vigil:#e6b25a;--bon:#6fd0a6;--calme:#55627a;--mieux:#5cc49c;color-scheme:dark}
+body{background:linear-gradient(180deg,var(--fond) 35%,var(--fond-bas));background-color:var(--fond);color:var(--encre);font:400 18px/1.6 "Source Sans 3","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1140px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,4.4vw,3.2rem);max-width:28ch}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);max-width:24ch;margin-bottom:1.2rem}
+h3{font-size:1.15rem;letter-spacing:0;margin-bottom:.4rem}
+p{margin:0 0 1rem;max-width:62ch;text-wrap:pretty}
+strong{font-weight:600}
+a{color:inherit}
+.photo{background-size:cover;background-position:center;color:var(--clair)}
+.tete{background-image:linear-gradient(90deg,rgba(8,13,22,.84),rgba(8,13,22,.72) 50%,rgba(8,13,22,.42)),url(photos/toulouse.jpg);background-color:var(--nuit)}
+.barre{display:flex;justify-content:space-between;align-items:center;gap:.4rem 1rem;padding-block:.7rem;flex-wrap:wrap}
+.marque{font-weight:600;font-size:1.35rem;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:.45rem}
+.signe{width:1.15em;height:1.15em;flex:none}
+.barre nav{display:flex;gap:1.6rem;flex-wrap:wrap;font-size:.9rem;font-weight:400}
+.barre nav a{text-decoration:none;color:var(--clairdoux);display:inline-block;padding-block:.7rem} .barre nav a:hover{color:var(--clair)}
+.hero{padding-block:clamp(3rem,7vw,5.5rem) clamp(3rem,7vw,5rem)}
+.hero p{font-size:clamp(1.05rem,1.6vw,1.22rem);margin:1.2rem 0 1.8rem;max-width:62ch;color:var(--clair)}
+.btn{display:inline-block;padding:.85rem 1.5rem;border-radius:999px;text-decoration:none;font-weight:600;font-size:1rem;background:var(--clair);color:var(--nuit);transition:background .2s}.btn:hover{background:#dfe5ee}
+section{padding-block:clamp(3.5rem,8vw,6.5rem)}
+.gris{background:var(--surface)}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
+.deux>*{min-width:0}
+.rang{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+svg.m{width:34px;height:34px;fill:var(--calme);flex:none}svg.m.r{fill:var(--social)}
+.rang.p svg.m{width:19px;height:19px}
+.fiche{background:var(--fond);border-radius:14px;padding:.4rem 1.4rem}
+.ctrl{display:grid;grid-template-columns:5.6rem 1fr;gap:1rem;padding:1rem 0;font-size:.92rem;color:var(--doux)}
+
+.ctrl b{display:block;color:var(--encre);font-weight:500}
+.e{font-weight:500;font-size:.82rem;padding-top:.2rem}
+.e::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.4rem;background:currentColor}
+.a{color:var(--pauvre)}.v{color:var(--vigil)}.f{color:var(--bon)}
+.fin{background-image:linear-gradient(rgba(8,13,22,.7),rgba(8,13,22,.7)),url(photos/lyon-ciel.jpg);background-color:var(--nuit)}
+.fin h2{max-width:20ch}
+.cine{position:relative;aspect-ratio:16/9;min-height:360px;border-radius:18px;overflow:hidden;background:var(--nuit);margin-top:2.5rem}
+@media(max-width:700px){.cine{aspect-ratio:auto;height:440px;min-height:0}}
+.cine canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cine .txt{position:absolute;left:0;right:0;bottom:0;padding:3rem 1.5rem 1.4rem;background:linear-gradient(transparent,rgba(8,13,22,.9));color:var(--clair)}
+.cine .et{font-size:.9rem;color:var(--clairdoux);margin-bottom:.3rem}
+.cine .ad{font-size:clamp(1.4rem,3.2vw,2.2rem);font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.cine .ad::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.4em;background:var(--puce,transparent);vertical-align:.08em}
+.cine .ad:not([style*="--puce"])::before{display:none}
+.cine .ph{font-size:.98rem;color:var(--clairdoux);margin:.4rem 0 0;min-height:1.6em;max-width:60ch}
+.cine svg{position:absolute;top:1rem;right:1rem;width:clamp(72px,14%,130px);height:auto;opacity:0}
+.cine{background:#e4e0d8}.cine .txt{background:linear-gradient(rgba(228,224,216,0),rgba(228,224,216,.97) 55%);color:#1d232c;padding-top:4.5rem}.cine .et{color:#3d4652}.cine .ph{color:#4b5563}
+#c-pause{position:absolute;left:1rem;top:1rem;z-index:2;border:0;border-radius:999px;padding:.5rem 1rem;min-height:2.75rem;font:inherit;font-size:.88rem;font-weight:500;background:#fbf9f4;color:#1d232c;cursor:pointer;box-shadow:0 2px 10px rgba(16,22,31,.14)}
+#c-pause:hover{background:#fff}
+.fige .orbite ul,.fige .orbite li span{animation-play-state:paused}
+.note{font-size:.82rem;color:var(--doux);margin-top:.6rem;max-width:none}
+.note a{font-weight:500;color:var(--encre);display:inline-block;padding-block:.6rem}
+#e-etat{margin-top:.4rem;font-weight:500;min-height:1.6em;max-width:none}
+#e-fiche{width:100%;height:85vh;border:0;border-radius:14px;margin-top:1.5rem;background:#fff;box-shadow:0 0 0 1px var(--trait)}
+.scan{display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch;background:#fff;color:#10161f;border-radius:20px;padding:.45rem;max-width:54rem;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.scan label{display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:.45rem .9rem;border-radius:14px;font-size:.8rem;font-weight:500;color:#586273;flex:1 1 8.5rem;min-width:0}
+.scan label.large{flex:1 1 100%}
+.scan label:focus-within{background:#f1f3f6;outline:2px solid #10161f;outline-offset:-2px}
+.scan input{border:0;background:none;padding:0;font:inherit;font-size:1.02rem;font-weight:500;color:#10161f;width:100%;min-width:0;outline:none;caret-color:#c93a22}
+.scan input::placeholder{color:#5f6877;font-weight:400}
+.scan button{flex:1 1 11rem;border:0;border-radius:14px;padding:.95rem 1.3rem;font:inherit;font-weight:600;background:#10161f;color:#fff;cursor:pointer;transition:background .2s cubic-bezier(.16,1,.3,1)}
+.scan button:hover{background:#2f3b4d}
+.ou{margin:.9rem 0 .5rem;font-size:.95rem;font-weight:500;color:var(--clair);opacity:.9}.phrase label.large{flex:1 1 20rem}.scan button:disabled{background:#8a93a2;cursor:default}
+.vers-carte{font-weight:600;color:var(--clair)}
+.petit{font-size:.9rem!important;margin:.9rem 0 0!important;color:var(--clair)!important;max-width:60ch!important}
+::selection{background:var(--pauvre);color:#fff}
+html{scrollbar-color:var(--calme) transparent;scroll-behavior:smooth}
+a{text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:2px solid var(--encre);outline-offset:3px;border-radius:6px}
+.photo a:focus-visible,.photo .btn:focus-visible{outline-color:#fff}.scan button:focus-visible{outline-color:#c93a22}
+.saut{position:absolute;left:-9999px}.saut:focus{left:1rem;top:1rem;z-index:20;background:#fff;color:#10161f;padding:.6rem 1rem;border-radius:8px}
+.barre nav a{transition:color .2s}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scan button{transition:none}}
+.amorce{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;font-weight:500;letter-spacing:-.01em;max-width:30ch;margin:1.6rem 0 2.2rem;text-wrap:balance}
+.quartiers{display:grid;gap:1.1rem;margin-bottom:3.5rem}
+.quartiers div{display:grid;gap:.4rem;font-size:.88rem;color:var(--doux)}
+.quartiers small{font-size:.8rem;color:var(--doux)}
+.quartiers svg.m{width:30px;height:30px}
+.hautes{align-items:start}
+.reperes{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:1.6rem}
+.reperes li{display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;align-items:baseline}
+.reperes b{font-size:2rem;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.reperes span{color:var(--doux);font-size:.97rem}
+.exemple{color:var(--doux);margin:0 0 1rem;max-width:58ch}
+.amorce{max-width:34ch!important}
+.def{font-size:1.1rem;max-width:58ch;margin:0 0 3rem}
+.graphes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2.5rem 3.5rem;margin-bottom:1rem}
+.g{min-width:0}.g h3{font-size:1.1rem;line-height:1.3;margin-bottom:1.1rem;min-height:2.6em}
+.gb{display:grid;gap:.3rem;margin-top:1rem}.gb span{font-size:.88rem;color:var(--doux);line-height:1.35}
+.gb .t{display:flex;align-items:center;gap:.6rem}
+.gb i{display:block;height:1.5rem;border-radius:6px;min-width:4px;background:var(--calme)}
+.gb i.r{background:var(--pauvre)}.gb i.b{background:var(--social)}.gb i.n{background:var(--encre)}
+.gb b{font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}.gb b.seul{font-size:1.6rem;margin-top:.2rem}
+.piste{position:relative;height:1.5rem;border-radius:6px;background:var(--surface);margin-top:1.3rem}
+.piste i{position:absolute;left:0;top:0;bottom:0;background:var(--social)}
+.piste u{position:absolute;top:-.35rem;bottom:-.35rem;width:2px;background:var(--encre);text-decoration:none}
+.piste em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:.78rem;color:var(--doux);padding-bottom:.15rem}
+.loi{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem clamp(1.5rem,5vw,4.5rem);align-items:start;margin-top:4.5rem}
+.loi>*{min-width:0}.loi p{color:var(--doux)}
+.loi ul{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem}
+.loi li{display:grid;grid-template-columns:8.5rem 1fr;gap:1.2rem;align-items:baseline}
+.loi b{font-size:1.45rem;font-weight:600;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.loi span{color:var(--doux);font-size:.97rem}
+@media(max-width:480px){.loi li{grid-template-columns:1fr;gap:.2rem}}
+.graphes{gap:3rem 3.5rem!important}
+.paire{display:flex;gap:1.6rem;align-items:flex-start}
+.paire>div{display:grid;gap:.5rem;min-width:0;flex:0 1 150px}
+.paire span{font-size:.88rem;color:var(--doux);line-height:1.35}
+.nb{font-size:2.2rem;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.gaufre{display:block;width:100%;max-width:150px;height:auto}
+.gaufre rect{fill:var(--trait)}.gaufre .r{fill:var(--pauvre)}.gaufre .n{fill:var(--encre)}.gaufre .b{fill:var(--social)}.gaufre .b2{fill:var(--social);opacity:.38}.gaufre .f{fill:var(--encre);opacity:.22}
+.leg{font-size:.82rem;color:var(--doux);margin:.9rem 0 0}
+.leg i.c{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.4rem;vertical-align:-.05rem}
+.leg i.b2{background:var(--social);opacity:.38}.leg i.f{background:var(--encre);opacity:.22}
+.chute{font-size:1.2rem;font-weight:500;letter-spacing:-.01em;max-width:44ch;margin:3.5rem 0 0}
+.orbite{position:relative;container-type:inline-size;aspect-ratio:1;max-width:520px;width:100%;margin-inline:auto}
+.orbite img{position:absolute;inset:27%;width:46%;height:46%;object-fit:cover;border-radius:50%;box-shadow:0 18px 40px rgba(16,22,31,.22)}
+.orbite .anneau{position:absolute;inset:11%;border-radius:50%;background:var(--fond);opacity:.55}
+.orbite ul{list-style:none;margin:0;padding:0;position:absolute;inset:0;animation:tour 90s linear infinite}
+.orbite li{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a)) translateY(-39cqw)}
+.orbite li span{position:absolute;transform:translate(-50%,-50%) rotate(calc(-1 * var(--a)));white-space:nowrap;background:var(--fond);color:var(--encre);font-size:clamp(.8rem,2.6cqw,.9rem);font-weight:500;padding:.4em .85em;border-radius:999px;box-shadow:0 4px 14px rgba(16,22,31,.12);animation:contre 90s linear infinite}
+@keyframes tour{to{transform:rotate(360deg)}}
+@keyframes contre{from{transform:translate(-50%,-50%) rotate(calc(-1 * var(--a)))}to{transform:translate(-50%,-50%) rotate(calc(-1 * var(--a) - 360deg))}}
+@media(prefers-reduced-motion:reduce){.orbite ul,.orbite li span{animation:none}}
+#outil{overflow-x:clip}
+@media(max-width:620px){.orbite{aspect-ratio:auto;display:grid;justify-items:center;gap:1.4rem}.orbite .anneau{display:none}.orbite img{position:static;width:150px;height:150px}.orbite ul{position:static;animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.orbite li{position:static;width:auto;height:auto;transform:none}.orbite li span{position:static;transform:none;animation:none;display:block;font-size:.85rem}}
+.pas{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:1.7rem}
+.pas li{counter-increment:p;display:grid;grid-template-columns:2.4rem 1fr;column-gap:.6rem}
+.pas li::before{content:counter(p);grid-row:span 2;font-size:1.6rem;font-weight:600;line-height:1.1;color:var(--encre)}
+.pas h3{margin:0 0 .25rem}.pas p{margin:0;color:var(--doux);font-size:.97rem}
+h3.grand{font-size:1.5rem;margin-bottom:.6rem}
+footer{padding-block:1.6rem 2.4rem;font-size:.82rem;color:#a9b4c4;line-height:1.5}
+.pied{background:var(--nuit)}
+.fin+.pied,.pied{margin-top:0}
+button.btn{border:0;font:inherit;cursor:pointer}
+.etude{margin-top:1.4rem;max-width:46rem}.etude label{flex:1 1 15rem}
+.etude select,.etude textarea{border:0;background:none;padding:0;font:inherit;font-size:1.02rem;font-weight:500;color:#10161f;width:100%;min-width:0;outline:none;resize:vertical}
+.etude select:invalid{color:#5f6877;font-weight:400}.etude textarea::placeholder{color:#5f6877;font-weight:400}
+.etude .petit{flex:1 1 100%;color:#586273!important;margin:.2rem .9rem .4rem!important;font-size:.84rem!important}
+</style>
+
+<a class="saut" href="#e-form">Aller au scan</a>
+<header class="photo tete">
+<div class="w barre"><span class="marque"><svg class="signe" viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="0.0,-9.2 5.5,-4.4 5.4,1.2 3.6,7.4 -2.1,4.3 -6.4,1.5 -6.1,-4.9" fill="currentColor"/></svg>Relief</span>
+<nav><a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a><a href="#contact">Contact</a></nav></div>
+<div class="w hero"><h1>Avant de construire ici, découvrez ce qui s’est passé ailleurs.</h1>
+<p>Identifiez les territoires jumeaux de votre projet. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.</p>
+<form class="scan" id="e-form">
+<label class="large">Adresse du terrain<input id="e-adresse" required placeholder="12 rue des Lilas, Trappes" autocomplete="off"></label>
+<label>Logements sociaux prévus<input id="e-social" type="number" inputmode="numeric" min="1" max="2000" placeholder="ex. 80" required></label>
+<label>Dont intermédiaires<input id="e-inter" type="number" inputmode="numeric" min="0" max="2000" placeholder="0"></label>
+<label>En accession<input id="e-accession" type="number" inputmode="numeric" min="0" max="2000" placeholder="0"></label>
+<button id="e-go" type="submit">Scanner ce terrain</button></form>
+<p class="ou">ou décrivez votre projet en une phrase</p>
+<form class="scan phrase" id="p-form"><label class="large">Votre projet, avec son adresse<input id="p-texte" required maxlength="400" autocomplete="off" placeholder="ex. 120 logements dont 30 % d’intermédiaire, allée de Gagny à Clichy-sous-Bois"></label><button id="p-go" type="submit">Scanner d’après la phrase</button></form>
+<p class="petit"><a href="/scan" class="vers-carte">Ou choisissez le terrain sur la carte, ou dessinez-le</a></p>
+<p class="petit" id="e-petit">Scans gratuits pendant le lancement, sans inscription, en France métropolitaine. L’adresse sert au calcul et n’est pas conservée.</p></div></header>
+<main>
+
+<section class="gris"><div class="w"><h2>Préserver les équilibres sociaux du territoire</h2>
+<p style="color:var(--doux)">En étudiant les opérations réalisées dans des contextes comparables, Relief vous aide à identifier les facteurs de fragilisation d’un territoire et les conditions favorables à son développement.</p>
+<div class="cine" id="cine"><svg id="c-glyphe" viewBox="-50 -50 100 118" aria-hidden="true"><circle r="48" fill="#fbf9f4"/><polygon id="c-poly" points="0,0" fill="rgba(43,52,64,.9)" stroke="rgba(43,52,64,.9)" stroke-width="3" stroke-linejoin="round"/><text y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#2b3440">Empreinte</text></svg>
+<button type="button" id="c-pause" aria-pressed="false">Pause</button><div class="txt"><div class="et" id="c-et">Résultat</div><div class="ad" id="c-ad">L’empreinte du quartier</div><p class="ph" id="c-ph">Tout ce qui le caractérise, réuni en une seule forme.</p></div></div>
+<p class="note">Animation de principe : les quartiers montrés sont inventés.</p>
+</div></section>
+
+<section id="essai" hidden><div class="w"><h2>Votre fiche</h2>
+<p id="e-etat" role="status"></p><iframe id="e-fiche" title="Fiche du terrain" hidden></iframe>
+<p class="note">L’adresse du terrain sert uniquement au calcul et n’est pas conservée.</p>
+</div></section>
+
+<section id="phenomene"><div class="w">
+<h2>Qu’est-ce que la ségrégation résidentielle ?</h2>
+<p class="amorce">Selon l’Insee, la ségrégation résidentielle se traduit par « une répartition inégale des habitants entre les différents quartiers notamment selon le niveau de vie ».</p>
+<div class="graphes">
+<div class="g"><h3>Le parc social loge surtout des ménages à bas revenus</h3>
+<div class="paire"><div><b class="nb">34 %</b><svg class="gaufre" viewBox="0 0 118 118" role="img" aria-label="34 ménages sur 100 sous le seuil de pauvreté dans le parc social"><rect x="0" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="12" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="24" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="36" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="48" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="60" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="72" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="84" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="96" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="108" y="108" width="10" height="10" rx="2.5" class="r"/><rect x="0" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="12" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="24" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="36" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="48" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="60" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="72" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="84" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="96" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="108" y="96" width="10" height="10" rx="2.5" class="r"/><rect x="0" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="12" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="24" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="36" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="48" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="60" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="72" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="84" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="96" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="108" y="84" width="10" height="10" rx="2.5" class="r"/><rect x="0" y="72" width="10" height="10" rx="2.5" class="r"/><rect x="12" y="72" width="10" height="10" rx="2.5" class="r"/><rect x="24" y="72" width="10" height="10" rx="2.5" class="r"/><rect x="36" y="72" width="10" height="10" rx="2.5" class="r"/><rect x="48" y="72" width="10" height="10" rx="2.5"/><rect x="60" y="72" width="10" height="10" rx="2.5"/><rect x="72" y="72" width="10" height="10" rx="2.5"/><rect x="84" y="72" width="10" height="10" rx="2.5"/><rect x="96" y="72" width="10" height="10" rx="2.5"/><rect x="108" y="72" width="10" height="10" rx="2.5"/><rect x="0" y="60" width="10" height="10" rx="2.5"/><rect x="12" y="60" width="10" height="10" rx="2.5"/><rect x="24" y="60" width="10" height="10" rx="2.5"/><rect x="36" y="60" width="10" height="10" rx="2.5"/><rect x="48" y="60" width="10" height="10" rx="2.5"/><rect x="60" y="60" width="10" height="10" rx="2.5"/><rect x="72" y="60" width="10" height="10" rx="2.5"/><rect x="84" y="60" width="10" height="10" rx="2.5"/><rect x="96" y="60" width="10" height="10" rx="2.5"/><rect x="108" y="60" width="10" height="10" rx="2.5"/><rect x="0" y="48" width="10" height="10" rx="2.5"/><rect x="12" y="48" width="10" height="10" rx="2.5"/><rect x="24" y="48" width="10" height="10" rx="2.5"/><rect x="36" y="48" width="10" height="10" rx="2.5"/><rect x="48" y="48" width="10" height="10" rx="2.5"/><rect x="60" y="48" width="10" height="10" rx="2.5"/><rect x="72" y="48" width="10" height="10" rx="2.5"/><rect x="84" y="48" width="10" height="10" rx="2.5"/><rect x="96" y="48" width="10" height="10" rx="2.5"/><rect x="108" y="48" width="10" height="10" rx="2.5"/><rect x="0" y="36" width="10" height="10" rx="2.5"/><rect x="12" y="36" width="10" height="10" rx="2.5"/><rect x="24" y="36" width="10" height="10" rx="2.5"/><rect x="36" y="36" width="10" height="10" rx="2.5"/><rect x="48" y="36" width="10" height="10" rx="2.5"/><rect x="60" y="36" width="10" height="10" rx="2.5"/><rect x="72" y="36" width="10" height="10" rx="2.5"/><rect x="84" y="36" width="10" height="10" rx="2.5"/><rect x="96" y="36" width="10" height="10" rx="2.5"/><rect x="108" y="36" width="10" height="10" rx="2.5"/><rect x="0" y="24" width="10" height="10" rx="2.5"/><rect x="12" y="24" width="10" height="10" rx="2.5"/><rect x="24" y="24" width="10" height="10" rx="2.5"/><rect x="36" y="24" width="10" height="10" rx="2.5"/><rect x="48" y="24" width="10" height="10" rx="2.5"/><rect x="60" y="24" width="10" height="10" rx="2.5"/><rect x="72" y="24" width="10" height="10" rx="2.5"/><rect x="84" y="24" width="10" height="10" rx="2.5"/><rect x="96" y="24" width="10" height="10" rx="2.5"/><rect x="108" y="24" width="10" height="10" rx="2.5"/><rect x="0" y="12" width="10" height="10" rx="2.5"/><rect x="12" y="12" width="10" height="10" rx="2.5"/><rect x="24" y="12" width="10" height="10" rx="2.5"/><rect x="36" y="12" width="10" height="10" rx="2.5"/><rect x="48" y="12" width="10" height="10" rx="2.5"/><rect x="60" y="12" width="10" height="10" rx="2.5"/><rect x="72" y="12" width="10" height="10" rx="2.5"/><rect x="84" y="12" width="10" height="10" rx="2.5"/><rect x="96" y="12" width="10" height="10" rx="2.5"/><rect x="108" y="12" width="10" height="10" rx="2.5"/><rect x="0" y="0" width="10" height="10" rx="2.5"/><rect x="12" y="0" width="10" height="10" rx="2.5"/><rect x="24" y="0" width="10" height="10" rx="2.5"/><rect x="36" y="0" width="10" height="10" rx="2.5"/><rect x="48" y="0" width="10" height="10" rx="2.5"/><rect x="60" y="0" width="10" height="10" rx="2.5"/><rect x="72" y="0" width="10" height="10" rx="2.5"/><rect x="84" y="0" width="10" height="10" rx="2.5"/><rect x="96" y="0" width="10" height="10" rx="2.5"/><rect x="108" y="0" width="10" height="10" rx="2.5"/></svg><span>dans le parc social</span></div>
+<div><b class="nb">14 %</b><svg class="gaufre" viewBox="0 0 118 118" role="img" aria-label="14 ménages sur 100 sous le seuil de pauvreté dans l’ensemble de la population"><rect x="0" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="96" width="10" height="10" rx="2.5"/><rect x="60" y="96" width="10" height="10" rx="2.5"/><rect x="72" y="96" width="10" height="10" rx="2.5"/><rect x="84" y="96" width="10" height="10" rx="2.5"/><rect x="96" y="96" width="10" height="10" rx="2.5"/><rect x="108" y="96" width="10" height="10" rx="2.5"/><rect x="0" y="84" width="10" height="10" rx="2.5"/><rect x="12" y="84" width="10" height="10" rx="2.5"/><rect x="24" y="84" width="10" height="10" rx="2.5"/><rect x="36" y="84" width="10" height="10" rx="2.5"/><rect x="48" y="84" width="10" height="10" rx="2.5"/><rect x="60" y="84" width="10" height="10" rx="2.5"/><rect x="72" y="84" width="10" height="10" rx="2.5"/><rect x="84" y="84" width="10" height="10" rx="2.5"/><rect x="96" y="84" width="10" height="10" rx="2.5"/><rect x="108" y="84" width="10" height="10" rx="2.5"/><rect x="0" y="72" width="10" height="10" rx="2.5"/><rect x="12" y="72" width="10" height="10" rx="2.5"/><rect x="24" y="72" width="10" height="10" rx="2.5"/><rect x="36" y="72" width="10" height="10" rx="2.5"/><rect x="48" y="72" width="10" height="10" rx="2.5"/><rect x="60" y="72" width="10" height="10" rx="2.5"/><rect x="72" y="72" width="10" height="10" rx="2.5"/><rect x="84" y="72" width="10" height="10" rx="2.5"/><rect x="96" y="72" width="10" height="10" rx="2.5"/><rect x="108" y="72" width="10" height="10" rx="2.5"/><rect x="0" y="60" width="10" height="10" rx="2.5"/><rect x="12" y="60" width="10" height="10" rx="2.5"/><rect x="24" y="60" width="10" height="10" rx="2.5"/><rect x="36" y="60" width="10" height="10" rx="2.5"/><rect x="48" y="60" width="10" height="10" rx="2.5"/><rect x="60" y="60" width="10" height="10" rx="2.5"/><rect x="72" y="60" width="10" height="10" rx="2.5"/><rect x="84" y="60" width="10" height="10" rx="2.5"/><rect x="96" y="60" width="10" height="10" rx="2.5"/><rect x="108" y="60" width="10" height="10" rx="2.5"/><rect x="0" y="48" width="10" height="10" rx="2.5"/><rect x="12" y="48" width="10" height="10" rx="2.5"/><rect x="24" y="48" width="10" height="10" rx="2.5"/><rect x="36" y="48" width="10" height="10" rx="2.5"/><rect x="48" y="48" width="10" height="10" rx="2.5"/><rect x="60" y="48" width="10" height="10" rx="2.5"/><rect x="72" y="48" width="10" height="10" rx="2.5"/><rect x="84" y="48" width="10" height="10" rx="2.5"/><rect x="96" y="48" width="10" height="10" rx="2.5"/><rect x="108" y="48" width="10" height="10" rx="2.5"/><rect x="0" y="36" width="10" height="10" rx="2.5"/><rect x="12" y="36" width="10" height="10" rx="2.5"/><rect x="24" y="36" width="10" height="10" rx="2.5"/><rect x="36" y="36" width="10" height="10" rx="2.5"/><rect x="48" y="36" width="10" height="10" rx="2.5"/><rect x="60" y="36" width="10" height="10" rx="2.5"/><rect x="72" y="36" width="10" height="10" rx="2.5"/><rect x="84" y="36" width="10" height="10" rx="2.5"/><rect x="96" y="36" width="10" height="10" rx="2.5"/><rect x="108" y="36" width="10" height="10" rx="2.5"/><rect x="0" y="24" width="10" height="10" rx="2.5"/><rect x="12" y="24" width="10" height="10" rx="2.5"/><rect x="24" y="24" width="10" height="10" rx="2.5"/><rect x="36" y="24" width="10" height="10" rx="2.5"/><rect x="48" y="24" width="10" height="10" rx="2.5"/><rect x="60" y="24" width="10" height="10" rx="2.5"/><rect x="72" y="24" width="10" height="10" rx="2.5"/><rect x="84" y="24" width="10" height="10" rx="2.5"/><rect x="96" y="24" width="10" height="10" rx="2.5"/><rect x="108" y="24" width="10" height="10" rx="2.5"/><rect x="0" y="12" width="10" height="10" rx="2.5"/><rect x="12" y="12" width="10" height="10" rx="2.5"/><rect x="24" y="12" width="10" height="10" rx="2.5"/><rect x="36" y="12" width="10" height="10" rx="2.5"/><rect x="48" y="12" width="10" height="10" rx="2.5"/><rect x="60" y="12" width="10" height="10" rx="2.5"/><rect x="72" y="12" width="10" height="10" rx="2.5"/><rect x="84" y="12" width="10" height="10" rx="2.5"/><rect x="96" y="12" width="10" height="10" rx="2.5"/><rect x="108" y="12" width="10" height="10" rx="2.5"/><rect x="0" y="0" width="10" height="10" rx="2.5"/><rect x="12" y="0" width="10" height="10" rx="2.5"/><rect x="24" y="0" width="10" height="10" rx="2.5"/><rect x="36" y="0" width="10" height="10" rx="2.5"/><rect x="48" y="0" width="10" height="10" rx="2.5"/><rect x="60" y="0" width="10" height="10" rx="2.5"/><rect x="72" y="0" width="10" height="10" rx="2.5"/><rect x="84" y="0" width="10" height="10" rx="2.5"/><rect x="96" y="0" width="10" height="10" rx="2.5"/><rect x="108" y="0" width="10" height="10" rx="2.5"/></svg><span>dans l’ensemble de la population</span></div></div>
+<p class="leg">Ménages sous le seuil de pauvreté, sur cent.</p></div>
+<div class="g"><h3>Mais il est concentré dans certains quartiers</h3>
+<div class="paire"><div><b class="nb">45 %</b><svg class="gaufre" viewBox="0 0 118 118" role="img" aria-label="45 logements sociaux sur 100 à déplacer aujourd’hui, 54 en 2006"><rect x="0" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="12" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="24" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="36" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="48" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="60" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="72" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="84" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="96" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="108" y="108" width="10" height="10" rx="2.5" class="b"/><rect x="0" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="12" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="24" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="36" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="48" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="60" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="72" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="84" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="96" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="108" y="96" width="10" height="10" rx="2.5" class="b"/><rect x="0" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="12" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="24" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="36" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="48" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="60" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="72" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="84" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="96" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="108" y="84" width="10" height="10" rx="2.5" class="b"/><rect x="0" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="12" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="24" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="36" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="48" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="60" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="72" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="84" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="96" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="108" y="72" width="10" height="10" rx="2.5" class="b"/><rect x="0" y="60" width="10" height="10" rx="2.5" class="b"/><rect x="12" y="60" width="10" height="10" rx="2.5" class="b"/><rect x="24" y="60" width="10" height="10" rx="2.5" class="b"/><rect x="36" y="60" width="10" height="10" rx="2.5" class="b"/><rect x="48" y="60" width="10" height="10" rx="2.5" class="b"/><rect x="60" y="60" width="10" height="10" rx="2.5" class="b2"/><rect x="72" y="60" width="10" height="10" rx="2.5" class="b2"/><rect x="84" y="60" width="10" height="10" rx="2.5" class="b2"/><rect x="96" y="60" width="10" height="10" rx="2.5" class="b2"/><rect x="108" y="60" width="10" height="10" rx="2.5" class="b2"/><rect x="0" y="48" width="10" height="10" rx="2.5" class="b2"/><rect x="12" y="48" width="10" height="10" rx="2.5" class="b2"/><rect x="24" y="48" width="10" height="10" rx="2.5" class="b2"/><rect x="36" y="48" width="10" height="10" rx="2.5" class="b2"/><rect x="48" y="48" width="10" height="10" rx="2.5"/><rect x="60" y="48" width="10" height="10" rx="2.5"/><rect x="72" y="48" width="10" height="10" rx="2.5"/><rect x="84" y="48" width="10" height="10" rx="2.5"/><rect x="96" y="48" width="10" height="10" rx="2.5"/><rect x="108" y="48" width="10" height="10" rx="2.5"/><rect x="0" y="36" width="10" height="10" rx="2.5"/><rect x="12" y="36" width="10" height="10" rx="2.5"/><rect x="24" y="36" width="10" height="10" rx="2.5"/><rect x="36" y="36" width="10" height="10" rx="2.5"/><rect x="48" y="36" width="10" height="10" rx="2.5"/><rect x="60" y="36" width="10" height="10" rx="2.5"/><rect x="72" y="36" width="10" height="10" rx="2.5"/><rect x="84" y="36" width="10" height="10" rx="2.5"/><rect x="96" y="36" width="10" height="10" rx="2.5"/><rect x="108" y="36" width="10" height="10" rx="2.5"/><rect x="0" y="24" width="10" height="10" rx="2.5"/><rect x="12" y="24" width="10" height="10" rx="2.5"/><rect x="24" y="24" width="10" height="10" rx="2.5"/><rect x="36" y="24" width="10" height="10" rx="2.5"/><rect x="48" y="24" width="10" height="10" rx="2.5"/><rect x="60" y="24" width="10" height="10" rx="2.5"/><rect x="72" y="24" width="10" height="10" rx="2.5"/><rect x="84" y="24" width="10" height="10" rx="2.5"/><rect x="96" y="24" width="10" height="10" rx="2.5"/><rect x="108" y="24" width="10" height="10" rx="2.5"/><rect x="0" y="12" width="10" height="10" rx="2.5"/><rect x="12" y="12" width="10" height="10" rx="2.5"/><rect x="24" y="12" width="10" height="10" rx="2.5"/><rect x="36" y="12" width="10" height="10" rx="2.5"/><rect x="48" y="12" width="10" height="10" rx="2.5"/><rect x="60" y="12" width="10" height="10" rx="2.5"/><rect x="72" y="12" width="10" height="10" rx="2.5"/><rect x="84" y="12" width="10" height="10" rx="2.5"/><rect x="96" y="12" width="10" height="10" rx="2.5"/><rect x="108" y="12" width="10" height="10" rx="2.5"/><rect x="0" y="0" width="10" height="10" rx="2.5"/><rect x="12" y="0" width="10" height="10" rx="2.5"/><rect x="24" y="0" width="10" height="10" rx="2.5"/><rect x="36" y="0" width="10" height="10" rx="2.5"/><rect x="48" y="0" width="10" height="10" rx="2.5"/><rect x="60" y="0" width="10" height="10" rx="2.5"/><rect x="72" y="0" width="10" height="10" rx="2.5"/><rect x="84" y="0" width="10" height="10" rx="2.5"/><rect x="96" y="0" width="10" height="10" rx="2.5"/><rect x="108" y="0" width="10" height="10" rx="2.5"/></svg><span>des logements sociaux à déplacer pour une répartition égale</span></div></div>
+<p class="leg"><i class="c b2"></i>En plus clair, le niveau de 2006 : 54 %.</p></div>
+<div class="g"><h3>Mieux répartir ses locataires ferait reculer la ségrégation</h3>
+<div class="paire"><div><b class="nb">−14 %</b><svg class="gaufre" viewBox="0 0 118 118" role="img" aria-label="La ségrégation baisserait de 14 %"><rect x="0" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="108" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="96" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="84" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="72" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="60" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="48" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="36" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="84" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="96" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="108" y="24" width="10" height="10" rx="2.5" class="n"/><rect x="0" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="12" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="24" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="36" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="48" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="60" y="12" width="10" height="10" rx="2.5" class="n"/><rect x="72" y="12" width="10" height="10" rx="2.5" class="f"/><rect x="84" y="12" width="10" height="10" rx="2.5" class="f"/><rect x="96" y="12" width="10" height="10" rx="2.5" class="f"/><rect x="108" y="12" width="10" height="10" rx="2.5" class="f"/><rect x="0" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="12" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="24" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="36" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="48" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="60" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="72" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="84" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="96" y="0" width="10" height="10" rx="2.5" class="f"/><rect x="108" y="0" width="10" height="10" rx="2.5" class="f"/></svg><span>de ségrégation, si les locataires étaient répartis sans distinction de revenus</span></div></div>
+<p class="leg"><i class="c f"></i>En clair, la part qui disparaîtrait.</p></div>
+</div>
+<p class="note">Source : Insee Analyses n° 121, juin 2026, sur les 34 agglomérations de plus de 200 000 habitants. <a href="https://www.insee.fr/fr/statistiques/8997500">Lire l’étude de l’Insee</a></p>
+</div></section>
+
+<section id="outil" class="gris"><div class="w"><h2>Comment on s’y prend.</h2>
+<div class="deux hautes">
+<div class="orbite"><div class="anneau"></div><img src="photos/brest-rond.jpg" width="520" height="520" loading="lazy" alt="Immeubles d'habitation à Brest, quartier de Recouvrance"><ul><li style="--a:0deg"><span>Revenus des ménages</span></li><li style="--a:51deg"><span>Cluster de pauvreté</span></li><li style="--a:103deg"><span>Logement social</span></li><li style="--a:154deg"><span>Copropriétés anciennes</span></li><li style="--a:206deg"><span>Transports</span></li><li style="--a:257deg"><span>Écoles, santé, culture</span></li><li style="--a:309deg"><span>Emplois</span></li></ul></div>
+<ol class="pas">
+<li><h3>On part de votre terrain</h3><p>Une adresse ou un contour dessiné sur la carte, et le programme envisagé : combien de logements, de quel type.</p></li>
+<li><h3>On mesure tout ce qui l’entoure</h3><p>Dans un rayon de 500 mètres : qui habite là, combien de logements sociaux, quelles copropriétés, quels équipements, quels transports, quels emplois, et l’évolution du quartier depuis dix ans. On regarde aussi s’il touche un cluster de pauvreté, c’est-à-dire un ensemble d’îlots voisins où les ménages à bas revenus sont déjà concentrés.</p></li>
+<li><h3>On cherche les quartiers jumeaux</h3><p>Parmi 4 507 opérations de logement social déjà livrées en France, on retient celles posées dans des quartiers qui avaient le même profil que le vôtre.</p></li>
+<li><h3>On regarde ce qu’ils sont devenus</h3><p>Avant, après, et par rapport à des quartiers de même profil où rien n’a été construit. C’est ce qui sépare l’effet du programme de la tendance générale.</p></li>
+<li><h3>On vous rend une fiche</h3><p>Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.</p></li></ol></div>
+</div></section>
+
+<section class="photo fin" id="contact"><div class="w"><h2>Chaque territoire mérite une analyse à sa mesure.</h2>
+<p>Collectivités, bailleurs sociaux et aménageurs, nous vous accompagnons dans l’évaluation des enjeux sociaux et territoriaux de vos projets de logement abordable.</p>
+<p><button class="btn" id="etude-ouvrir" type="button" aria-expanded="false" aria-controls="etude">Demander une étude personnalisée</button></p>
+<form class="scan etude" id="etude" hidden>
+<label>Type d’organisme<select id="et-organisme" required><option value="" disabled selected>Choisir</option><option>Collectivité</option><option>Bailleur social</option><option>Aménageur</option><option>Promoteur</option><option>Service de l’État</option><option>Autre</option></select></label>
+<label>Territoire concerné<input id="et-territoire" required maxlength="120" placeholder="commune, quartier, intercommunalité"></label>
+<label class="large">Nature du projet<input id="et-projet" required maxlength="200" placeholder="ex. 120 logements sociaux sur une friche"></label>
+<label class="large">Besoin ou problématique<textarea id="et-besoin" required maxlength="1500" rows="3" placeholder="Ce que vous cherchez à savoir ou à sécuriser"></textarea></label>
+<label class="large">Adresse e-mail professionnelle<input id="et-mail" type="email" required maxlength="120" autocomplete="email" placeholder="prenom.nom@organisme.fr"></label>
+<button id="et-go" type="submit">Envoyer la demande</button>
+<p class="petit" id="et-etat" aria-live="polite">Votre demande nous parvient directement. Elle n’est utilisée que pour vous répondre.</p></form></div></section>
+
+</main>
+<div class="pied"><div class="w"><footer>Relief. Données : Insee, répertoire du parc social, registre des copropriétés, valeurs foncières.<br>
+Photos d’illustration, sans lien avec les résultats présentés (Wikimedia Commons) : Toulouse vue du ciel, Caroline Léna Becker, CC BY 3.0 · Brest, Recouvrance, Gary Houston, CC0 · Lyon vue du ciel, David Monniaux, CC BY-SA 3.0. Images recadrées et assombries.</footer></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const box=document.getElementById('cine'),et=document.getElementById('c-et'),ad=document.getElementById('c-ad'),ph=document.getElementById('c-ph'),poly=document.getElementById('c-poly'),glyphe=document.getElementById('c-glyphe');
+if(!box||!window.THREE)return;const T=THREE;let r;try{r=new T.WebGLRenderer({antialias:true})}catch(e){return}
+r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;box.prepend(r.domElement);
+const C=c=>new T.Color(c).convertSRGBToLinear(),CIEL=C(0xe4e0d8),SOL=C(0xcfc9bd),DALLE=C(0xdedad0),BASE=C(0xfbf9f4),CHAUD=C(0xe6ad98),ROUGE=C(0xd9442b),BLEU=C(0x58789d),OCRE=C(0xc8a04a),ENCRE=C(0x2b3440),ARBRE=C(0x9db497),SARC=C(0x2a9d8f);
+const sc=new T.Scene();sc.background=CIEL;sc.fog=new T.Fog(CIEL,38,120);
+const cam=new T.PerspectiveCamera(32,1,.1,200);
+sc.add(new T.HemisphereLight(0xffffff,0xb9b2a4,.5));const sol=new T.DirectionalLight(0xfff1df,1.25);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.bias=-.0006;sol.shadow.radius=4;sc.add(sol);sc.add(sol.target);
+const terre=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:SOL}));terre.rotation.x=-Math.PI/2;terre.receiveShadow=true;sc.add(terre);
+const hz=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},borne=v=>Math.max(0,Math.min(1,v)),doux=v=>{v=borne(v);return v*v*(3-2*v)},rebond=v=>{v=borne(v);return v>=1?1:1-Math.pow(2,-10*v)};
+// la ville : 49 quartiers inventés, chacun fait de 16 îlots séparés par des rues
+const S=4.6,PAS=.82,B=[],D=[],A=[];
+for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const main=!a&&!b,tw=b===-1?(a===-1?1:a===1?2:0):0,g=a*31+b*17,dist=Math.hypot(a,b)*S,parc=[Math.floor(hz(g,3)*4),Math.floor(hz(g,7)*4)];
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const cx=a*S+(i-1.5)*PAS,cz=b*S+(j-1.5)*PAS,terrain=i===2&&j===1;
+  D.push({x:cx,z:cz,D:dist,main:main,tw:tw,terrain:terrain});
+  if(!terrain&&i===parc[0]&&j===parc[1]){for(let k=0;k<5;k++)A.push({x:cx+(hz(g+k,i)-.5)*.5,z:cz+(hz(i,g+k)-.5)*.5,s:.09+.06*hz(k,g),D:dist,main:main,tw:tw});continue}
+  for(let u=0;u<2;u++)for(let v=0;v<2;v++){const n=hz(i*4+u+g,j*4+v-g);if(!terrain&&n<.16)continue;if(terrain&&(main||!tw))continue;
+   const o={x:cx+(u-.5)*.32,z:cz+(v-.5)*.32,w:.2+.09*hz(u+g,i),d:.2+.09*hz(v-g,j),h:.16+.75*n*hz(j+g,i+u),D:dist,e:(i+u/2)/3.5,rd:Math.hypot(i-1.5,j-1.5)/2.2,main:main,tw:tw,prog:terrain,k:u+v};
+   o.soc=!terrain&&hz(i-g,j+g*2+u)<.08+.3*o.e;o.cop=!terrain&&!o.soc&&hz(i*3+g+v,j*5-g)<.15;
+   if(terrain){o.h=tw===1?1.35:.55+.2*u;o.w=o.d=.26}
+   if(tw===2&&!terrain&&hz(i+9+u,j+4+v)<.17){o.nv=true;o.h=.5}
+   B.push(o)}}}
+const mk=(geo,n)=>{const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:0xffffff}),n);m.castShadow=m.receiveShadow=true;sc.add(m);return m};
+const bat=mk(new T.BoxGeometry(1,1,1),B.length),dal=mk(new T.BoxGeometry(1,1,1),D.length),arb=mk(new T.IcosahedronGeometry(1,1),A.length);dal.castShadow=false;
+const plat=(geo,col,op)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op||0,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;sc.add(m);return m};
+const tx=document.createElement('canvas');tx.width=tx.height=256;const g2=tx.getContext('2d'),gr=g2.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(217,68,43,.75)');gr.addColorStop(.55,'rgba(217,68,43,.3)');gr.addColorStop(1,'rgba(217,68,43,0)');g2.fillStyle=gr;g2.fillRect(0,0,256,256);
+const poche=new T.Mesh(new T.PlaneGeometry(3.6,3.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(tx),transparent:true,opacity:0,depthWrite:false}));poche.rotation.x=-Math.PI/2;poche.position.set(2.7,.05,-.3);sc.add(poche);
+const terrain=plat(new T.PlaneGeometry(.66,.66),ROUGE);terrain.position.set(.5*PAS,.06,-.5*PAS);
+const ligne=plat(new T.PlaneGeometry(3.6,.05),ENCRE);ligne.position.set(0,.05,0);
+const bus=new T.Mesh(new T.BoxGeometry(.2,.09,.09),new T.MeshLambertMaterial({color:ENCRE}));bus.castShadow=true;sc.add(bus);
+const arrets=[-1.4,-.5,.5,1.4].map(x=>{const m=new T.Mesh(new T.CylinderGeometry(.07,.07,.03,20),new T.MeshLambertMaterial({color:ENCRE}));m.position.set(x,.03,0);sc.add(m);return m});
+const epingles=[[-1.2,-1.25],[1.25,-.42],[-.4,1.2],[1.2,1.25]].map(p=>{const g=new T.Group(),tige=new T.Mesh(new T.CylinderGeometry(.012,.012,.9,6),new T.MeshLambertMaterial({color:ENCRE})),tete=new T.Mesh(new T.SphereGeometry(.1,20,20),new T.MeshLambertMaterial({color:SARC}));tige.position.y=.45;tete.position.y=.95;tete.castShadow=true;g.add(tige,tete);g.position.set(p[0],0,p[1]);sc.add(g);return g});
+const ondes=[0,1].map(()=>{const m=plat(new T.RingGeometry(.985,1,128),ENCRE);m.position.y=.04;return m});
+const balayage=plat(new T.RingGeometry(.99,1,160),ENCRE);balayage.position.y=.045;
+const an=[-1,1].map(k=>{const m=plat(new T.CircleGeometry(2.25,72),0xffffff);m.position.set(k*S,.02,-S);return m});
+const NOMS=['Revenus des ménages','Cluster de pauvreté','Logement social','Copropriétés anciennes','Transports','Écoles, santé, culture','Emplois'],PUCES=['#e6ad98','#d9442b','#58789d','#c8a04a','#2b3440','#2a9d8f','#2b3440'],RAY=[.92,.7,.55,.82,.48,.66,.78];
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches,d=new T.Object3D(),c=new T.Color(),v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3(),DUREE=34;let dernier='';
+const apparait=el=>{if(calme||!el.animate)return;el.animate([{opacity:0,transform:'translateY(.35em)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})};
+function dire(a,b,p,puce){const k=a+b+p;if(k===dernier)return;dernier=k;if(et.textContent!==a){et.textContent=a;apparait(et)}if(ad.textContent!==b){ad.textContent=b;apparait(ad)}if(ph.textContent!==p){ph.textContent=p;apparait(ph)}if(puce)ad.style.setProperty('--puce',puce);else ad.removeAttribute('style')}
+function image(t){t=t%DUREE;const fin=doux((DUREE-.3-t)/1),L=NOMS.map((_,k)=>doux((t-2.2-k*1.6)/.9)),fo=1-borne((t-15.2)/1.2),efface=doux((t-19)/1.3);
+ const leve=o=>o.main?doux(t/1.3-(o.rd||0)*.25):doux(((t-15.4)*5.5-o.D)/1.6);
+ B.forEach((o,n)=>{let sy=leve(o);c.copy(BASE);
+  if(o.main){c.lerp(CHAUD,.8*L[0]*o.e);if(o.soc)c.lerp(BLEU,L[2]);if(o.cop)c.lerp(OCRE,L[3]);c.lerp(SOL,.7*efface)}
+  else if(o.prog){sy*=rebond((t-21.8-o.k*.15)/1.1)*(t>21.8?1:0);c.copy(o.tw===1||o.k%2?BLEU:ENCRE)}
+  else if(o.nv){sy*=rebond((t-25.6-o.k*.2)/1.2)*(t>25.6?1:0);c.copy(ENCRE)}
+  else if(o.tw===1)c.lerp(ROUGE,.88*borne((t-25)*.42-o.rd*1.1));
+  else if(!o.tw)c.lerp(SOL,.78*efface);
+  sy=Math.max(.0001,sy*fin*o.h);const lg=sy<.003?0:1;d.position.set(o.x,sy/2+.03,o.z);d.scale.set(o.w*lg,sy,o.d*lg);d.rotation.set(0,0,0);d.updateMatrix();bat.setMatrixAt(n,d.matrix);bat.setColorAt(n,c)});
+ D.forEach((o,n)=>{const k=leve(o)*fin;c.copy(DALLE);if(!o.main&&!o.tw)c.lerp(SOL,.7*efface);if(o.main)c.lerp(SOL,.5*efface);d.position.set(o.x,.015,o.z);d.scale.set(.7*k,.03,.7*k);d.updateMatrix();dal.setMatrixAt(n,d.matrix);dal.setColorAt(n,c)});
+ A.forEach((o,n)=>{const k=leve(o)*fin*o.s;c.copy(ARBRE);if(!o.tw)c.lerp(SOL,.75*efface*(o.main?.8:1));d.position.set(o.x,.03+k*1.1,o.z);d.scale.set(k,k*1.25,k);d.updateMatrix();arb.setMatrixAt(n,d.matrix);arb.setColorAt(n,c)});
+ for(const m of [bat,dal,arb]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+ terrain.material.opacity=(.5+.3*Math.sin(t*4.5))*doux(t/1.5)*fo;
+ poche.material.opacity=L[1]*(.85+.15*Math.sin(t*3))*fo;
+ ligne.material.opacity=.85*L[4]*fo;arrets.forEach((m,k)=>m.scale.setScalar(Math.max(.001,rebond((t-8.7-k*.12)/.5)*(t>8.7?1:0)*fo)));
+ bus.visible=L[4]*fo>.5;bus.position.set(Math.sin(t*.9)*1.5,.08,0);
+ epingles.forEach((g,k)=>g.scale.setScalar(Math.max(.001,rebond((t-10.3-k*.15)/.6)*(t>10.3?1:0)*fo)));
+ ondes.forEach((m,k)=>{const f=(t*.45+k*.5)%1;m.scale.setScalar(2.4+f*4.5);m.material.opacity=.35*L[6]*fo*(1-f)});
+ const bal=(t-15.4)*5.5;balayage.scale.setScalar(Math.max(.001,bal));balayage.material.opacity=t>15.4&&bal<22?.3:0;
+ an.forEach(m=>m.material.opacity=.75*doux((t-19.2)/.9)*fin);
+ poly.setAttribute('points',RAY.map((q,k)=>{const a=-Math.PI/2+k*2*Math.PI/7,m=42*q*L[k];return (Math.cos(a)*m).toFixed(1)+','+(Math.sin(a)*m).toFixed(1)}).join(' '));
+ glyphe.style.opacity=doux((t-2.2)/.6)*fin;
+ if(t<2.2)dire('Votre terrain','Un quartier, un projet de logements','');
+ else if(t<13.4){const k=Math.min(6,Math.floor((t-2.2)/1.6));dire('On mesure le voisinage',NOMS[k],'',PUCES[k])}
+ else if(t<15.4)dire('Résultat',"L'empreinte du quartier",'Tout ce qui le caractérise, réuni en une seule forme.');
+ else if(t<19)dire('Le rapprochement','Des milliers d\'opérations déjà livrées','On cherche les quartiers qui avaient la même empreinte avant qu\'on y construise.');
+ else if(t<21.8)dire('Le rapprochement','Deux quartiers avaient la même empreinte','');
+ else if(t<25)dire("Ce qu'on y a construit",'Deux programmes différents','À gauche, un grand programme social, seul. À droite, un programme mixte, accompagné de logements privés (en sombre).');
+ else dire('Quelques années plus tard','Deux histoires différentes',"À gauche, en rouge, les ménages à bas revenus se sont concentrés. À droite, le quartier a gardé sa mixité.");
+ const a=.7+t*.075,w12=doux((t-15)/3.2),w23=doux((t-21.2)/2.8);
+ v1.set(Math.cos(a)*6.4,4.3,Math.sin(a)*6.4).lerp(v2.set(0,24,21),w12).lerp(v3.set(0,etroit?19:11.5,-S+(etroit?16:10.5)),w23);cam.position.copy(v1);
+ v1.set(0,.25,0).lerp(v2.set(0,0,-1.5),w12).lerp(v3.set(0,.2,-S),w23);cam.lookAt(v1);
+ const R=4+18*w12-10*w23,o=sol.shadow.camera;o.left=o.bottom=-R;o.right=o.top=R;o.near=1;o.far=90;o.updateProjectionMatrix();sol.target.position.copy(v1);sol.position.set(v1.x-14,26,v1.z+10);
+ r.render(sc,cam)}
+let etroit=false;function taille(){const w=box.clientWidth,h=box.clientHeight;etroit=w<600;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=etroit?46:32;cam.updateProjectionMatrix()}
+taille();addEventListener('resize',taille);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){image(14.5);return}
+r.domElement.setAttribute('aria-hidden','true');const PB=document.getElementById('c-pause');let enpause=false;
+PB.addEventListener('click',()=>{enpause=!enpause;t0=null;PB.textContent=enpause?'Lecture':'Pause';PB.setAttribute('aria-pressed',enpause);document.documentElement.classList.toggle('fige',enpause)});
+const vitesse=t=>{t=t%DUREE;return t<13.4?1.6:t<15.4?1.25:t<19?1.3:t<21.8?1.6:1.05};let visible=false,t0=null,ecoule=0;new IntersectionObserver(e=>{visible=e[0].isIntersecting;t0=null},{threshold:.25}).observe(box);
+window.__cine=image;
+(function boucle(ts){if(visible&&!enpause){if(t0!==null)ecoule+=Math.min(.1,(ts-t0)/1000)*vitesse(ecoule);t0=ts;image(ecoule)}requestAnimationFrame(boucle)})(0);image(14.5)})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),F=$('e-form'),n=id=>Math.max(0,parseInt($(id).value)||0);
+// Le scan se fait sur la carte : on y emmène l'adresse et le programme, et le scan part tout seul
+F.addEventListener('submit',ev=>{ev.preventDefault();const social=n('e-social'),inter=Math.min(n('e-inter'),social);
+ location.href='/scan?'+new URLSearchParams({adresse:$('e-adresse').value.trim(),plus:social-inter,pls:inter,accession:n('e-accession')})});
+$('p-form').addEventListener('submit',ev=>{ev.preventDefault();location.href='/scan?'+new URLSearchParams({texte:$('p-texte').value.trim()})});
+})();
+(function(){const o=document.getElementById('etude-ouvrir'),f=document.getElementById('etude'),e=document.getElementById('et-etat'),go=document.getElementById('et-go');if(!o||!f)return;
+o.addEventListener('click',()=>{f.hidden=false;o.setAttribute('aria-expanded','true');o.parentNode.hidden=true;document.getElementById('et-organisme').focus()});
+f.addEventListener('submit',async ev=>{ev.preventDefault();go.disabled=true;e.textContent='Envoi…';
+const v=id=>document.getElementById(id).value.trim(),d={organisme:v('et-organisme'),territoire:v('et-territoire'),projet:v('et-projet'),besoin:v('et-besoin'),mail:v('et-mail')};
+try{const r=await fetch('/etude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();
+if(j.erreur){e.textContent=j.erreur;go.disabled=false}else{f.querySelectorAll('label,button').forEach(x=>x.hidden=true);e.textContent='Merci. Nous revenons vers vous sous quelques jours à l’adresse indiquée.'}}
+catch(err){e.textContent='L’envoi a échoué. Réessayez dans un instant.';go.disabled=false}})})();
+</script>

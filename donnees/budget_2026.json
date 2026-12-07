@@ -1,0 +1,266 @@
+{
+ "lu_le": "2026-12-06",
+ "apl": {
+  "reference": "Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au logement, version en vigueur au 6 décembre 2026 (articles 7, 9, 13 et 14 modifiés par l'arrêté du 28 septembre 2026, en vigueur au 1er octobre 2026 ; article 15 en vigueur depuis le 1er janvier 2025 ; articles 10 à 12 inchangés depuis 2019). Formule : articles D. 823-16 et D. 823-17 du code de la construction et de l'habitation.",
+  "sources": {
+   "arrete": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039160329/",
+   "plafonds_de_loyer_caf": "https://caf.fr/professionnels/offres-et-services/accompagnement-des-allocataires/bareme-aides-au-logement",
+   "formule_et_exemple": "https://www.ecologie.gouv.fr/sites/default/files/documents/Brochure-bareme-2024-APL.pdf"
+  },
+  "plafonds_loyer": {
+   "I": {
+    "seul": 336.97,
+    "couple": 406.4,
+    "pac1": 459.32,
+    "par_pac": 66.65
+   },
+   "II": {
+    "seul": 293.68,
+    "couple": 359.47,
+    "pac1": 404.49,
+    "par_pac": 58.88
+   },
+   "III": {
+    "seul": 275.25,
+    "couple": 333.67,
+    "pac1": 374.13,
+    "par_pac": 53.62
+   }
+  },
+  "forfait_charges": {
+   "base": 61.29,
+   "par_pac": 13.9
+  },
+  "p0_taux": 0.085,
+  "p0_min": 40.01,
+  "tf": {
+   "seul": 2.83,
+   "couple": 3.15,
+   "pac": [
+    2.7,
+    2.38,
+    2.01,
+    1.85,
+    1.79,
+    1.73
+   ],
+   "par_pac_sup": -0.06
+  },
+  "tl": {
+   "seuil_1": 45,
+   "seuil_2": 75,
+   "taux_1": 0.45,
+   "taux_2": 0.68
+  },
+  "r0": {
+   "seul": 5235,
+   "couple": 7501,
+   "pac": [
+    8947,
+    9148,
+    9498,
+    9851,
+    10202,
+    10554
+   ],
+   "par_pac_sup": 346
+  },
+  "degressivite": {
+   "I": [
+    3.4,
+    4.0
+   ],
+   "II": [
+    2.5,
+    3.1
+   ],
+   "III": [
+    2.5,
+    3.1
+   ]
+  },
+  "minoration": 5,
+  "seuil_versement": 0,
+  "crds": 0.005
+ },
+ "apl_2024_controle": {
+  "note": "Barème au 1er janvier 2024, pour rejouer l'exemple chiffré de la brochure du ministère (édition avril 2024, page 22) : couple, deux enfants, zone II, loyer 500 €, ressources 11 500 € → aide versée 406 €.",
+  "plafonds_loyer": {
+   "I": {
+    "seul": 319.3,
+    "couple": 385.09,
+    "pac1": 435.24,
+    "par_pac": 63.15
+   },
+   "II": {
+    "seul": 278.28,
+    "couple": 340.62,
+    "pac1": 383.28,
+    "par_pac": 55.79
+   },
+   "III": {
+    "seul": 260.82,
+    "couple": 316.17,
+    "pac1": 354.51,
+    "par_pac": 50.81
+   }
+  },
+  "forfait_charges": {
+   "base": 58.08,
+   "par_pac": 13.17
+  },
+  "p0_taux": 0.085,
+  "p0_min": 37.91,
+  "tf": {
+   "seul": 2.83,
+   "couple": 3.15,
+   "pac": [
+    2.7,
+    2.38,
+    2.01,
+    1.85,
+    1.79,
+    1.73
+   ],
+   "par_pac_sup": -0.06
+  },
+  "tl": {
+   "seuil_1": 45,
+   "seuil_2": 75,
+   "taux_1": 0.45,
+   "taux_2": 0.68
+  },
+  "r0": {
+   "seul": 5186,
+   "couple": 7430,
+   "pac": [
+    8862,
+    9061,
+    9408,
+    9758,
+    10105,
+    10454
+   ],
+   "par_pac_sup": 343
+  },
+  "degressivite": {
+   "I": [
+    3.4,
+    4.0
+   ],
+   "II": [
+    2.5,
+    3.1
+   ],
+   "III": [
+    2.5,
+    3.1
+   ]
+  },
+  "minoration": 5,
+  "seuil_versement": 10,
+  "crds": 0.005
+ },
+ "taux_effort": {
+  "reference": "Arrêté du 10 mars 2011 fixant la méthode de calcul du taux d'effort mentionné à l'article R.* 441-3-1 du code de la construction et de l'habitation : (loyer principal + loyer des annexes + charges récupérables − aide au logement) / ressources des personnes qui vivront au foyer. Le texte ne fixe ni plafond de taux d'effort ni reste à vivre.",
+  "source": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000023724291/",
+  "repere_pct": 30
+ },
+ "charges": {
+  "euros_m2_mois": 3.0,
+  "reference": "Banque des Territoires, Éclairages n° 37 (juillet 2026), page 7 : 3 € par m² et par mois, d'après une étude de l'Ancols (2020, enquête nationale logement 2013) qui estime à 3,1 € par m² les charges payées par les locataires du parc social (énergie, parties communes, etc.).",
+  "source": "https://www.banquedesterritoires.fr/sites/default/files/2026-07/Banque-des-territoires-eclairages-37-HD.pdf"
+ },
+ "revenus": {
+  "annee": 2021,
+  "reference": "Insee, Filosofi 2021 : revenu disponible par unité de consommation (niveau de vie), par quartier (IRIS, communes de 5 000 habitants ou plus) et par commune. Millésime le plus récent : l'Insee n'a pas diffusé 2022.",
+  "sources": {
+   "iris": "https://www.insee.fr/fr/statistiques/8229323",
+   "communes": "https://www.insee.fr/fr/statistiques/7756855"
+  },
+  "mediane_metropole": 23080,
+  "seuil_bas_revenus_annuel": 13848,
+  "prix": {
+   "coefficient": 1.1362,
+   "reference": "Indice des prix à la consommation, ensemble des ménages, France (Insee, série 001759970) : moyenne 2021 = 106,449 ; moyenne 2025 = 120,952.",
+   "source": "https://www.insee.fr/fr/statistiques/serie/001759970"
+  },
+  "composition": {
+   "reference": "Insee, Filosofi 2021, France métropolitaine : composition du revenu disponible par tranche de niveau de vie (fichier FILO2021_TRDECILES_DISP_METROPOLE). Part retenue pour l'aide au logement = 90 % des revenus d'activité et des pensions (abattement de 10 %) + revenus du patrimoine, en pourcentage du revenu disponible.",
+   "source": "https://www.insee.fr/fr/statistiques/7756855",
+   "deciles_2021": [
+    12080,
+    15420,
+    18260,
+    20700,
+    23080,
+    25690,
+    28790,
+    33100,
+    41230
+   ],
+   "assiette_pct": [
+    58.5,
+    74.7,
+    86.3,
+    92.2,
+    95.8,
+    98.4,
+    101.1,
+    104.0,
+    107.8,
+    118.1
+   ]
+  }
+ },
+ "marche": {
+  "reference": "Carte des loyers 2025 (ministère chargé du logement, ANIL) : loyer d'annonce charges comprises, par m², pour un bien type mis en location au 3e trimestre 2025 ; appartements de 1 ou 2 pièces (37 m²) et de 3 pièces ou plus (72 m²). Estimation par commune, ou par groupe de communes voisines quand les annonces manquent.",
+  "source": "https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025"
+ },
+ "zonage": {
+  "reference": "Zones I, I bis, II, III : arrêté du 17 mars 1978 modifié (liste des communes publiée par le ministère). Zones A bis, A, B1, B2, C : arrêté du 1er août 2014 modifié, liste en vigueur depuis le 26 juin 2026.",
+  "sources": {
+   "zones_1_2_3": "https://www.ecologie.gouv.fr/politiques-publiques/zonage-1-2-3",
+   "zones_abc": "https://www.data.gouv.fr/datasets/liste-des-communes-selon-le-zonage-abc"
+  }
+ },
+ "surface_moyenne_operation": 65,
+ "menages": [
+  {
+   "cle": "seul",
+   "nom": "Personne seule",
+   "court": "une personne seule",
+   "logement": "deux-pièces de 45 m²",
+   "surface": 45,
+   "couple": false,
+   "pac": 0,
+   "uc": 1.0,
+   "categorie": 0,
+   "marche": "app12"
+  },
+  {
+   "cle": "mono2",
+   "nom": "Parent seul, deux enfants",
+   "court": "un parent seul avec deux enfants",
+   "logement": "trois-pièces de 65 m²",
+   "surface": 65,
+   "couple": false,
+   "pac": 2,
+   "uc": 1.6,
+   "categorie": 3,
+   "marche": "app3"
+  },
+  {
+   "cle": "couple2",
+   "nom": "Couple, deux enfants",
+   "court": "un couple avec deux enfants",
+   "logement": "quatre-pièces de 80 m²",
+   "surface": 80,
+   "couple": true,
+   "pac": 2,
+   "uc": 2.1,
+   "categorie": 3,
+   "marche": "app3"
+  }
+ ]
+}

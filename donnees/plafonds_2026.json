@@ -1,0 +1,37 @@
+{
+ "reference": "Arrêté du 29 juillet 1987 modifié par l'arrêté du 19 décembre 2025 (JO du 24 décembre 2025). Plafonds applicables à compter du 1er janvier 2026, à comparer au revenu fiscal de référence de 2024.",
+ "sources": {
+  "plai_plus": "https://www.anil.org/aj-plafonds-ressources-2026-logement-social/",
+  "pls": "https://www.anil.org/aj-plafond-pls-2026/",
+  "lli": "https://www.actionlogement.fr/sites/default/files/2026-01/20260109_Plafonds-ressources-locatifs_Janv26.pdf",
+  "communes_limitrophes": "https://www.actionlogement.fr/sites/default/files/2026-01/20260109_Plafonds-ressources-locatifs_Janv26-PLAI.pdf"
+ },
+ "lu_le": "2026-12-01",
+ "categories": ["1 personne seule", "2 personnes sans personne à charge", "3 personnes, ou 1 personne seule avec 1 personne à charge", "4 personnes, ou 1 personne seule avec 2 personnes à charge", "5 personnes, ou 1 personne seule avec 3 personnes à charge", "6 personnes, ou 1 personne seule avec 4 personnes à charge"],
+ "zones": ["Paris et communes limitrophes", "Île-de-France hors Paris et communes limitrophes", "Autres régions"],
+ "plai": {
+  "Paris et communes limitrophes": [14811, 24140, 31643, 34637, 41203, 46369],
+  "Île-de-France hors Paris et communes limitrophes": [14811, 24140, 29018, 31860, 37719, 42444],
+  "Autres régions": [12870, 18753, 22551, 25092, 29359, 33086]
+ },
+ "plus": {
+  "Paris et communes limitrophes": [26920, 40233, 52740, 62968, 74919, 84304],
+  "Île-de-France hors Paris et communes limitrophes": [26920, 40233, 48362, 57930, 68577, 77171],
+  "Autres régions": [23403, 31254, 37584, 45374, 53376, 60156]
+ },
+ "pls": {
+  "Paris et communes limitrophes": [34996, 52303, 68562, 81858, 97395, 109595],
+  "Île-de-France hors Paris et communes limitrophes": [34996, 52303, 62871, 75309, 89150, 100322],
+  "Autres régions": [30424, 40630, 48859, 58986, 69389, 78203]
+ },
+ "lli": {
+  "note": "Logement locatif intermédiaire (PLI) financé depuis le 1er janvier 2015. Montants au 1er janvier 2025 ; le document d'Action Logement de janvier 2026 les indique « en attente d'actualisation pour 2026 ». Le zonage A bis / A / B1 / B2 et C de la commune n'est pas déterminé par l'outil.",
+  "Zone A bis": [43953, 65691, 86112, 102812, 122326, 137649],
+  "Zone A": [43953, 65691, 78963, 94585, 111971, 126001],
+  "Zone B1": [35825, 47842, 57531, 69455, 81705, 92080],
+  "Zones B2 et C": [32243, 43056, 51778, 62510, 73535, 82873]
+ },
+ "communes_limitrophes": ["Aubervilliers", "Bagnolet", "Boulogne-Billancourt", "Charenton-le-Pont", "Clichy", "Fontenay-sous-Bois", "Gentilly", "Issy-les-Moulineaux", "Ivry-sur-Seine", "Joinville-le-Pont", "Le Kremlin-Bicêtre", "Les Lilas", "Le Pré-Saint-Gervais", "Levallois-Perret", "Malakoff", "Montreuil", "Montrouge", "Neuilly-sur-Seine", "Nogent-sur-Marne", "Pantin", "Puteaux", "Saint-Cloud", "Saint-Denis", "Saint-Mandé", "Saint-Maurice", "Saint-Ouen", "Suresnes", "Vanves", "Vincennes"],
+ "loyers_maximaux": null,
+ "loyers_note": "Les loyers maximaux par financement et par zone (avis annuel du ministère du Logement) ne sont pas intégrés : le document officiel n'a pas pu être lu."
+}
