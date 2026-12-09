@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 
 ICI = Path(__file__).resolve().parent; H = ICI / 'hebergement'
-CODE = ['atlas_fr.py', 'budget.py', 'cartes.py', 'interface.py', 'fiche.css']
+CODE = ['atlas_fr.py', 'budget.py', 'cartes.py', 'interface.py', 'interface_page.html', 'export_tableur.py', 'fiche.css']
 DONNEES = ['socle.parquet', 'ilots_poches.parquet', 'emplois_communes.parquet', 'arrets.parquet', 'arrets_osm.parquet', 'budget_2026.json', 'budget_communes.parquet', 'budget_iris.parquet', 'ventes_sur_plan.parquet', 'coproprietes.parquet', 'temoins.parquet', 'poches.parquet',
            'operations_acces.parquet', 'agglomerations.csv', 'recul_long.csv', 'plafonds_2026.json', 'loyers_2026.json', 'lieux_operations.json']
 BPE = ICI.parents[2] / '2026-12-01/housing-atlas-empreinte/donnees/BPE25.parquet'
@@ -27,7 +27,7 @@ shutil.copy2(ICI / 'site_relief' / 'relief.html', H / 'site_relief' / 'relief.ht
 for f in (ICI / 'site_relief' / 'photos').glob('*.jpg'):
     shutil.copy2(f, H / 'site_relief' / 'photos' / f.name)
 
-(H / 'requirements.txt').write_text('numpy\npandas\npyarrow\npyproj\nscipy\nrequests\npillow\n', encoding='utf8')
+(H / 'requirements.txt').write_text('numpy\npandas\npyarrow\npyproj\nscipy\nrequests\npillow\nopenpyxl\n', encoding='utf8')
 (H / 'Dockerfile').write_text('''FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
