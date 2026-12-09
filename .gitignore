@@ -42,3 +42,4 @@ site_relief/photos/candidats/
 
 # Local design-tool cache
 .impeccable/hook.cache.json
+deploiement/*.tar.gz
