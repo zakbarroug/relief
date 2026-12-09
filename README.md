@@ -78,6 +78,11 @@ to the English page (`/en`), which presents France as the case study and offers 
 of the scan. `traduire_site.py` builds the English page from the French one. The tool and the report are
 in French. Nothing has been sold yet.
 
+Once a site is scanned, the map of the tool shows its 40 twin neighbourhoods: the past operations whose
+surroundings and programme looked most like it. Each one is coloured by what happened next (low-income
+share rising much faster than at control sites, slightly faster, or slower), and a click flies the camera
+to it, with its 500 m zone and its figures.
+
 ## Running it
 
 Python 3.11 or later. The engine loads about 1.7 GB of prepared data into memory, so the first request

@@ -203,7 +203,7 @@ class Serveur(BaseHTTPRequestHandler):
                 (PUBLICS / (nom + '.json')).write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
                 purger_publics()
                 essai_deja_fait('v:' + uuid.uuid4().hex, marquer=True)      # compté pour le plafond du jour, seulement si la fiche a été produite
-                b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)], fichier='public/' + nom + '.html'), ensure_ascii=False).encode('utf8')
+                b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)], fichier='public/' + nom + '.html', jumeaux=r.get('jumeaux', [])), ensure_ascii=False).encode('utf8')
                 return self.envoyer(200, b)
             if sum(prog[k] for k in A.SOCIAL) == 0:
                 raise ValueError('Indiquez au moins un nombre de logements sociaux (PLAI, PLUS, PLS ou PLI).')
@@ -218,7 +218,7 @@ class Serveur(BaseHTTPRequestHandler):
             (A.ICI / 'fiches' / nom).write_text(h, encoding='utf8')
             if self.path != '/comparer':        # les données du scan, pour les exports en tableur
                 (A.ICI / 'fiches' / nom).with_suffix('.json').write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
-            self.envoyer(200, json.dumps(dict(html=h, lat=r['lat'], lon=r['lon'], secondes=sec, fichier='fiches/' + nom, libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)]), ensure_ascii=False))
+            self.envoyer(200, json.dumps(dict(html=h, lat=r['lat'], lon=r['lon'], secondes=sec, fichier='fiches/' + nom, libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)], jumeaux=[] if self.path == '/comparer' else r.get('jumeaux', [])), ensure_ascii=False))
         except ValueError as e:
             self.envoyer(200, json.dumps({'erreur': str(e)}, ensure_ascii=False))
         except Exception as e:

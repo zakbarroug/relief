@@ -32,11 +32,9 @@ PHENOMENE = '''<section id="phenomene"><div class="w">
 <p class="amorce">The uneven distribution of households between the neighbourhoods of a city, most often by income.</p>
 <div class="deux hautes">
 <div><h3 class="grand">Where housing gets built shapes it for decades</h3>
-<p>Affordable housing tends to go where land is cheapest. That is often where low-income households already live, or far from jobs, transport and services.</p>
-<p>Each programme makes sense on its own. Added up, they can turn a neighbourhood into one that households leave as soon as they can afford to.</p></div>
-<div><h3 class="grand">Where Relief comes from: Tamesna</h3>
-<p>Tamesna is a new town outside Rabat, Morocco, planned to house 250,000 people in affordable homes. The homes arrived ahead of the roads, transport and public services meant to surround them. In 2013 the government launched a recovery plan to catch up.</p>
-<p>Relief asks the question earlier. Before the first building goes up: what became of the neighbourhoods that looked like this one?</p></div>
+<p>Affordable housing tends to go where land is cheapest. That is often where low-income households already live, or far from jobs, transport and services.</p></div>
+<div><h3 class="grand">Each programme makes sense on its own</h3>
+<p>Added up, they can turn a neighbourhood into one that households leave as soon as they can afford to. Relief asks the question before the first building goes up: what became of the neighbourhoods that looked like this one?</p></div>
 </div>
 </div></section>'''
 

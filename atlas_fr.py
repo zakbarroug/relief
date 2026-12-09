@@ -364,6 +364,15 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
     with ThreadPoolExecutor(4) as ex:
         r['exemples'] = list(ex.map(lambda t: raconter(*t), [(o, 'défavorable') for o in mauvais] + [(o, 'favorable') for o in bons]))
     r['vivier'] = dict(n=int(len(vivier)), mal=int((vivier.ecart_d_pauvrete > 3).sum()), bien=int((vivier.ecart_d_pauvrete < 0).sum()))
+    # les mêmes opérations, placées sur la carte de l'outil : où elles sont, et ce que leur voisinage est devenu
+    cites = {o.name: e for o, e in zip(mauvais + bons, r['exemples'])}
+
+    def jumeau(o):
+        lo, la = VERS_WGS.transform(o.x, o.y); e = float(o.ecart_d_pauvrete); c = cites.get(o.name)
+        return dict(lat=round(float(la), 5), lon=round(float(lo), 5), commune=str(o.commune), lieu=c['lieu'] if c else None, departement=c['departement'] if c else None,
+                    annee=int(o.annee), logements=int(o.logements), poids=float(o.poids), avant=float(o.pauvrete_15), apres=float(o.pauvrete_21), ecart=e,
+                    poche=bool(o.poche_arrive), niveau='alerte' if e > 3 else 'favorable' if e < 0 else 'vigilance')
+    r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows()]
     # recul long : opérations 2011-2014 de poids comparable
     L = d['long']; w = r['poids']; lab = 'poids ' + ('< 2 %' if w < 2 else '2–5 %' if w < 5 else '5–10 %' if w < 10 else '10–20 %' if w < 20 else '> 20 %')
     l = L[L.groupe == lab]

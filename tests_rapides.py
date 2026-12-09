@@ -194,6 +194,17 @@ verifier("Les cinq barres de l'étude de cas France reprennent donnees/effets.cs
 verifier("Le total affiché (4,507 programmes) est celui du fichier", '<b>4,507</b>' in en and sum(poids['n']) == 4507)
 verifier("La phrase sur le logement intermédiaire (38 % contre 18 %) est celle du fichier", [round(v) for v in inter['forte_hausse_pct']] == [38, 18] and 'followed 38% of those with no intermediate housing, against 18%' in en)
 
+print('\n— Quartiers jumeaux sur la carte de l\u2019outil')
+import json
+r, lib, h = scan('Rue Paul Doumer, Les Mureaux', plai=30, plus=60, pli=30); J = r['jumeaux']; niv = lambda k: sum(o['niveau'] == k for o in J)
+verifier("Le scan renvoie les opérations les plus ressemblantes, avec les mêmes décomptes que la fiche", len(J) == r['vivier']['n'] and niv('alerte') == r['vivier']['mal'] and niv('favorable') == r['vivier']['bien'],
+         f"{len(J)} jumeaux : {niv('alerte')} en forte hausse, {niv('vigilance')} en hausse modérée, {niv('favorable')} en évolution meilleure")
+verifier("Chaque jumeau est placé en France métropolitaine, et la liste passe telle quelle au navigateur", all(41 < o['lat'] < 51.5 and -5.5 < o['lon'] < 9.8 for o in J) and bool(json.dumps(J, allow_nan=False)))
+verifier("Les exemples racontés dans la fiche sont repérés par leur rue", sorted(o['lieu'] for o in J if o['lieu']) == sorted(x['lieu'] for x in r['exemples']), ' ; '.join(o['lieu'] for o in J if o['lieu']))
+page = (A.ICI / 'interface_page.html').read_text(encoding='utf8'); serveur = (A.ICI / 'interface.py').read_text(encoding='utf8')
+verifier("La page de l'outil porte les couches et la carte de sélection des jumeaux, et le serveur les envoie pour le scan comme pour l'essai",
+         all(x in page for x in ("id:'jx-points'", "id:'jx-zone-fond'", 'id="jumeaux"', 'id="voir-jumeaux"')) and serveur.count('jumeaux=') == 2)
+
 if '--lecture' in sys.argv:
     import lecture_ia
     print('\n— Lecture par Claude (abonnement)')
