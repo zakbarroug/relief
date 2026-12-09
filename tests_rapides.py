@@ -182,6 +182,18 @@ verifier('Versailles : le ménage médian du quartier dépasse les plafonds du P
 r, lib, h = scan('Rue Paul Doumer, Les Mureaux', pli=30)
 verifier('Programme sans PLAI, PLUS ni PLS : pas de volet, la fiche reste complète', r['budget'] is None and 'Budget des ménages' not in h and '<section id="programme">' in h and '<section id="methode"' in h)
 
+print('\n— Page d\u2019accueil anglaise')
+import re, pandas as pd, traduire_site
+n = traduire_site.construire(); en = (traduire_site.SITE / 'relief_en.html').read_text(encoding='utf8')
+verifier("La page anglaise se construit à partir de la page française, sans texte français restant", n > 50000 and 'Request a study' in en and 'Scanner ce terrain' not in en)
+verifier("Elle garde l'ouverture et l'animation, et remplace le scan par la demande d'étude", all(x in en for x in ('id="hx-video"', 'id="cine"', 'id="et-pays"')) and 'id="e-adresse"' not in en)
+poids = pd.read_csv(A.D / 'effets.csv', encoding='utf-8-sig'); inter = poids[poids['groupe'].str.contains('interm') & poids['groupe'].str.startswith('poids')]; poids = poids[poids['groupe'].str.startswith('poids') & ~poids['groupe'].str.contains('interm')]
+barres = [float(v) for v in re.findall(r'--v:([\d.]+)', en)]; effectifs = [int(v.replace(',', '')) for v in re.findall(r'data-n="([\d,]+) programmes"', en)]
+verifier("Les cinq barres de l'étude de cas France reprennent donnees/effets.csv (parts et effectifs)", barres == [round(v, 1) for v in poids['forte_hausse_pct']] and effectifs == list(poids['n']),
+         f"{barres} et {effectifs}")
+verifier("Le total affiché (4,507 programmes) est celui du fichier", '<b>4,507</b>' in en and sum(poids['n']) == 4507)
+verifier("La phrase sur le logement intermédiaire (38 % contre 18 %) est celle du fichier", [round(v) for v in inter['forte_hausse_pct']] == [38, 18] and 'followed 38% of those with no intermediate housing, against 18%' in en)
+
 if '--lecture' in sys.argv:
     import lecture_ia
     print('\n— Lecture par Claude (abonnement)')

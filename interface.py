@@ -37,7 +37,36 @@ def localiser(q):
 
 
 SITE = A.ICI / 'site_relief'; ESSAIS = A.D / 'essais_gratuits.json'; DEMANDES = A.D / 'demandes_etude.json'; VERROU = threading.Lock()
-ENTETE = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>'
+ADRESSE = 'https://relief.city'            # adresse publique du site, pour les liens entre les deux versions
+DESCRIPTIONS = {'fr': "Identifiez les territoires jumeaux de votre projet de logement. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.",
+                'en': "Find the twin neighbourhoods of your housing project. See which programmes were built there, and how social mix and living conditions changed afterwards."}
+
+
+def entete(langue='fr'):
+    return (f'<!doctype html><html lang="{langue}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta name="description" content="{DESCRIPTIONS[langue]}"><link rel="canonical" href="{ADRESSE}/{"en" if langue == "en" else ""}">'
+            f'<link rel="alternate" hreflang="fr" href="{ADRESSE}/"><link rel="alternate" hreflang="en" href="{ADRESSE}/en"><link rel="alternate" hreflang="x-default" href="{ADRESSE}/">'
+            '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>')
+
+
+def page_anglaise():
+    """La page d'accueil anglaise, reconstruite si la page française ou la traduction ont changé. En ligne, elle est livrée toute faite."""
+    en = SITE / 'relief_en.html'
+    try:
+        import traduire_site
+        sources = [SITE / 'relief.html', Path(traduire_site.__file__)]
+        if not en.exists() or en.stat().st_mtime < max(f.stat().st_mtime for f in sources):
+            traduire_site.construire()
+    except ImportError:
+        pass
+    except (Exception, SystemExit) as e:            # un texte français a changé : on sert la dernière page anglaise construite, et on le dit
+        print(f'Page anglaise non reconstruite : {e}', flush=True)
+    return en.read_text(encoding='utf8')
+
+
+# Langue de l'accueil : la France et ses territoires d'outre-mer en français, le reste du monde en anglais (pays vu par Cloudflare)
+FRANCE = {'FR', 'GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF', 'WF', 'TF'}
+ROBOTS = re.compile(r'bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|linkedin|slack|telegram|discord|embed', re.I)
 TYPES = {'.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json'}
 
 
@@ -76,12 +105,36 @@ class Serveur(BaseHTTPRequestHandler):
         b = corps if isinstance(corps, bytes) else corps.encode('utf8')
         self.send_response(code); self.send_header('Content-Type', type_); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 
+    def rediriger(self, vers, temoin=None):
+        self.send_response(302); self.send_header('Location', vers); self.send_header('Cache-Control', 'no-store')
+        if temoin:
+            self.send_header('Set-Cookie', temoin)
+        self.send_header('Content-Length', '0'); self.end_headers()
+
+    def langue_voulue(self):
+        """Langue de l'accueil pour ce visiteur : son choix s'il en a fait un, sinon son pays ; None si rien ne tranche (robots, pays inconnu, accès direct)."""
+        choix = re.search(r'(?:^|;\s*)langue=(fr|en)\b', self.headers.get('Cookie', ''))
+        if choix:
+            return choix.group(1)
+        pays = (self.headers.get('CF-IPCountry') or '').upper()
+        if len(pays) != 2 or pays in ('XX', 'T1') or ROBOTS.search(self.headers.get('User-Agent', '')):
+            return None
+        return 'fr' if pays in FRANCE else 'en'
+
     def do_GET(self):
         if self.path == '/favicon.ico':
             self.send_response(204); self.end_headers(); return
         chemin = self.path.split('?')[0]
+        if chemin in ('/', '/index.html', '/en'):
+            choix = re.search(r'[?&]langue=(fr|en)(?:&|$)', self.path)
+            if choix:                                  # clic sur FR ou EN : on retient le choix un an et on revient à l'adresse propre
+                return self.rediriger('/en' if choix.group(1) == 'en' else '/', f'langue={choix.group(1)}; Path=/; Max-Age=31536000; SameSite=Lax')
+            if self.public and chemin != '/en' and self.langue_voulue() == 'en':
+                return self.rediriger('/en')
         if chemin == '/relief' or (self.public and chemin in ('/', '/index.html')):
-            return self.envoyer(200, ENTETE + (SITE / 'relief.html').read_text(encoding='utf8') + '</body></html>', 'text/html; charset=utf-8')
+            return self.envoyer(200, entete('fr') + (SITE / 'relief.html').read_text(encoding='utf8') + '</body></html>', 'text/html; charset=utf-8')
+        if chemin == '/en':
+            return self.envoyer(200, entete('en') + page_anglaise() + '</body></html>', 'text/html; charset=utf-8')
         if chemin.startswith('/photos/'):
             f = SITE / 'photos' / Path(chemin).name                       # nom de fichier seul : pas de remontée dans les dossiers
             return self.envoyer(200, f.read_bytes(), TYPES.get(f.suffix, 'application/octet-stream')) if f.is_file() and f.suffix in TYPES else self.envoyer(404, '{}')
@@ -98,15 +151,18 @@ class Serveur(BaseHTTPRequestHandler):
             q = json.loads(self.rfile.read(taille) or b'{}')
             if self.path == '/etude':
                 # Demande d'étude personnalisée : gardée dans un fichier privé (jamais servi), avec l'heure de réception
-                champs = {k: str(q.get(k) or '').strip()[:n] for k, n in (('organisme', 60), ('territoire', 120), ('projet', 200), ('besoin', 1500), ('mail', 120))}
-                if not all(champs.values()) or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', champs['mail']):
-                    return self.envoyer(200, json.dumps({'erreur': 'Merci de remplir chaque champ, avec une adresse e-mail valide.'}, ensure_ascii=False))
+                en = q.get('langue') == 'en'
+                champs = {k: str(q.get(k) or '').strip()[:n] for k, n in (('pays', 60), ('organisme', 120), ('territoire', 120), ('projet', 200), ('besoin', 1500), ('mail', 120))}
+                requis = ('pays', 'organisme', 'besoin', 'mail') if en else ('organisme', 'territoire', 'projet', 'besoin', 'mail')
+                if not all(champs[k] for k in requis) or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', champs['mail']):
+                    return self.envoyer(200, json.dumps({'erreur': 'Please fill in every field, with a valid e-mail address.' if en else 'Merci de remplir chaque champ, avec une adresse e-mail valide.'}, ensure_ascii=False))
+                champs = {'langue': 'en' if en else 'fr', **{k: v for k, v in champs.items() if v}}
                 with VERROU:
                     liste = json.loads(DEMANDES.read_text(encoding='utf8')) if DEMANDES.exists() else []
                     if len(liste) >= 5000:
-                        return self.envoyer(200, json.dumps({'erreur': 'Trop de demandes en attente. Réessayez plus tard.'}, ensure_ascii=False))
+                        return self.envoyer(200, json.dumps({'erreur': 'Too many requests are waiting. Please try again later.' if en else 'Trop de demandes en attente. Réessayez plus tard.'}, ensure_ascii=False))
                     liste.append({'recue_le': time.strftime('%Y-%m-%d %H:%M'), **champs}); DEMANDES.write_text(json.dumps(liste, ensure_ascii=False, indent=1), encoding='utf8')
-                print(f"Demande d'étude reçue de {champs['organisme']} ({champs['territoire']}) → {DEMANDES.name}")
+                print(f"Demande d'étude reçue de {champs['organisme']} ({champs.get('territoire') or champs.get('pays')}) → {DEMANDES.name}")
                 return self.envoyer(200, '{"ok": true}')
             if self.path == '/lire':
                 if self.public:                                   # visiteurs : lecture par règles, sans IA

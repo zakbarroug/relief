@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or updates Relief on an Ubuntu server. Run as root from the folder holding:
-#   relief.tar.gz (the hebergement/ package), tunnel.json (Cloudflare tunnel credentials)
+#   relief.tar.gz (the hebergement/ package) and, on first install, tunnel.json (Cloudflare tunnel credentials)
 # The public site listens on 127.0.0.1:7860 behind the firewall; only the Cloudflare tunnel reaches it.
 set -euo pipefail
 TUNNEL=244291cc-7b47-4360-abb8-93a61dca9eee
@@ -55,7 +55,7 @@ if ! command -v cloudflared >/dev/null; then
   apt-get update -q && apt-get install -y -q cloudflared
 fi
 mkdir -p /etc/cloudflared
-install -m 600 "$ICI/tunnel.json" /etc/cloudflared/$TUNNEL.json
+PREMIERE=0; if [ -f "$ICI/tunnel.json" ]; then PREMIERE=1; install -m 600 "$ICI/tunnel.json" /etc/cloudflared/$TUNNEL.json; fi
 cat > /etc/cloudflared/config.yml <<CONF
 tunnel: $TUNNEL
 credentials-file: /etc/cloudflared/$TUNNEL.json
@@ -70,6 +70,7 @@ CONF
 
 systemctl daemon-reload
 systemctl enable --now relief
-systemctl restart relief cloudflared
+systemctl restart relief
+[ "$PREMIERE" = 1 ] && systemctl restart cloudflared
 rm -f "$ICI/tunnel.json"
 echo "Installation terminée"

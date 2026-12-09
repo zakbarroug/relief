@@ -24,6 +24,8 @@ for f in DONNEES:
     shutil.copy2(ICI / 'donnees' / f, H / 'donnees' / f)
 shutil.copy2(BPE, H / 'donnees' / 'BPE25.parquet')
 shutil.copy2(ICI / 'site_relief' / 'relief.html', H / 'site_relief' / 'relief.html')
+import traduire_site; traduire_site.construire()          # la page anglaise, reconstruite à partir de la page française
+shutil.copy2(ICI / 'site_relief' / 'relief_en.html', H / 'site_relief' / 'relief_en.html')
 for f in (ICI / 'site_relief' / 'photos').glob('*.jpg'):
     shutil.copy2(f, H / 'site_relief' / 'photos' / f.name)
 

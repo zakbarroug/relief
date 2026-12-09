@@ -137,6 +137,33 @@
         ],
         "createdAt": "2026-12-07T15:52:45.414Z",
         "reason": "agent: backup copy of interface_page.html, where the same finding is already ignored (the rounded shell holding white cards follows the reference layout the user supplied for the tool)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-motion.html"
+        ],
+        "createdAt": "2026-12-09T15:34:39.113Z",
+        "reason": "backup copy of relief.html (not served); same padding already measured in browser on the live page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief_en.html"
+        ],
+        "createdAt": "2026-12-09T20:31:39.380Z",
+        "reason": "generated from relief.html: same sections, whose padding-block is a clamp() the static scan cannot resolve; screenshots at 1440 and 390 px show 56 to 100 px of inset"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site_relief/relief.avant-anglais.html"
+        ],
+        "createdAt": "2026-12-09T20:31:39.633Z",
+        "reason": "backup copy of relief.html (not served); same padding already measured in browser on the live page"
       }
     ]
   }
