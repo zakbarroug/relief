@@ -164,6 +164,15 @@
         ],
         "createdAt": "2026-12-09T20:31:39.633Z",
         "reason": "backup copy of relief.html (not served); same padding already measured in browser on the live page"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "interface_page.avant-jumeaux.html"
+        ],
+        "createdAt": "2026-12-09T21:12:16.015Z",
+        "reason": "Copie de sauvegarde de interface_page.html avant les quartiers jumeaux : meme exception que la page (panneaux flottants sur la carte), fichier non publie"
       }
     ]
   }
