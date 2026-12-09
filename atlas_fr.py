@@ -23,6 +23,14 @@ def pts(v, d=1, signe=True, mot='point'):
 SITE = ['pauvrete_15', 'ecart_agglo_15', 'niveau_vie_relatif_15', 'social_15', 'collectif_15', 'proprietaires_15', 'seuls_15',
         'familles_nombreuses_15', 'monoparentaux_15', 'jeunes_15', 'ages_15', 'l_menages', 'l_agglo', 'l_poche']
 
+# Ressemblance entre un site et une opération passée : le profil des habitants et du logement (SITE), plus ce que le site annonce mesurer autour, à savoir
+# les grandes copropriétés anciennes, les transports, les équipements et les emplois.
+AUTOUR = ['copro_anciennes', 'l_arrets', 'l_vie', 'l_emplois']; JUMEAU = SITE + AUTOUR
+NOMS_INDICATEURS = {'pauvrete_15': 'ménages à bas revenus', 'ecart_agglo_15': "écart de revenus avec l'agglomération", 'niveau_vie_relatif_15': 'niveau de vie', 'social_15': 'logement social',
+                    'collectif_15': 'part de logements collectifs', 'proprietaires_15': 'part de propriétaires', 'seuls_15': 'personnes seules', 'familles_nombreuses_15': 'familles nombreuses',
+                    'monoparentaux_15': 'familles monoparentales', 'jeunes_15': 'moins de 18 ans', 'ages_15': '65 ans et plus', 'l_menages': 'nombre de ménages autour', 'l_agglo': "taille de l'agglomération",
+                    'l_poche': 'distance au secteur de concentration', 'copro_anciennes': 'grandes copropriétés anciennes', 'l_arrets': 'transports', 'l_vie': 'commerces et équipements', 'l_emplois': 'emplois accessibles'}
+
 ICI = Path(__file__).resolve().parent; D = ICI / 'donnees'
 EMP = Path(os.environ['RELIEF_BPE']) if os.environ.get('RELIEF_BPE') else ICI.parents[2] / '2026-12-01/housing-atlas-empreinte/donnees'      # en ligne : dossier donné par l'hébergeur
 VERS_3035 = Transformer.from_crs(4326, 3035, always_xy=True); VERS_WGS = Transformer.from_crs(3035, 4326, always_xy=True)
@@ -49,6 +57,10 @@ def donnees():
     men_com = s.groupby('insee_com').men_21.sum(); hz = (O.aav == 'CSZ').to_numpy()
     if hz.any():
         O.loc[hz, 'l_agglo'] = np.log(men_com.reindex(s.insee_com.to_numpy()[arbre.query(O.loc[hz, ['x', 'y']].to_numpy())[1]]).to_numpy().clip(min=50))
+    # Indicateurs d'alentour des opérations, mesurés comme pour un site scanné
+    ga = co[(co.logements >= 100) & co.periode.isin(['DE_1949_A_1960', 'DE_1961_A_1974'])]; lg = ga.logements.to_numpy()
+    O['copro_anciennes'] = (np.array([lg[v].sum() for v in cKDTree(ga[['x', 'y']].to_numpy()).query_ball_point(O[['x', 'y']].to_numpy(), 500)]) / O.menages.to_numpy() * 100).clip(max=100)
+    O['l_arrets'] = np.log1p(O.arrets_500m); O['l_vie'] = np.log1p(1000 * (O.eq_commerces + O.eq_services + O.eq_sport_culture) / O.menages); O['l_emplois'] = np.log(O.emplois_par_menage_10km.clip(lower=0.05))
     # Arrêts d'OpenStreetMap complétés par le fichier national (étape 14), rangés par mode. Sans ce fichier, seul le décompte du fichier national de 2021 est disponible.
     ao = pd.read_parquet(D / 'arrets_osm.parquet') if (D / 'arrets_osm.parquet').exists() else None
     transports = {m: (g.nom.to_numpy(), cKDTree(g[['x', 'y']].to_numpy())) for m, g in ao.groupby('mode')} if ao is not None else None
@@ -325,8 +337,11 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
     O = d['O']; bande = O[(O.poids >= r['poids'] / 2) & (O.poids <= r['poids'] * 2)]
     if len(bande) < 60:
         bande = O.assign(e=(np.log(O.poids) - np.log(r['poids'])).abs()).nsmallest(60, 'e')
-    mu, sd = O[SITE].mean(), O[SITE].std(); v = (pd.Series(prof)[SITE] - mu) / sd
-    bande = bande.assign(distance=np.sqrt((((bande[SITE] - mu) / sd - v) ** 2).sum(axis=1)))
+    eq = r['equipements']; complet = {**prof, 'copro_anciennes': min(100.0, r['copros']['part_grandes_anciennes']), 'l_arrets': float(np.log1p(r['arrets_500m'])),
+                                      'l_vie': float(np.log1p(1000 * (eq['commerces'] + eq['services'] + eq['sport et culture']) / men)), 'l_emplois': float(np.log(max(r['emplois_par_menage_10km'], 0.05)))}
+    cles = [k for k in JUMEAU if k != 'l_arrets' or r['arrets_fiables']]          # là où le fichier des arrêts ignore le réseau local, les transports ne départagent pas
+    mu, sd = O[cles].mean(), O[cles].std(); v = (pd.Series(complet)[cles] - mu) / sd; ecarts = ((bande[cles] - mu) / sd - v).abs()
+    bande = bande.assign(distance=np.sqrt((ecarts ** 2).sum(axis=1)), ecart_max=ecarts.max(axis=1))
     proches, vivier = bande.nsmallest(20, 'distance'), bande.nsmallest(40, 'distance')
     st = lambda g: dict(n=int(len(g)), ecart=float(g.ecart_d_pauvrete.mean()), sd=float(g.ecart_d_pauvrete.std()), forte_hausse=float(100 * g.forte_hausse.mean()), poche_arrive=float(100 * g.poche_arrive.mean()),
                         entourage=float(g.entourage.mean()), ameliore=float(100 * g.entourage_s_ameliore.mean()), avant=float(g.pauvrete_15.mean()), apres=float(g.pauvrete_21.mean()),
@@ -369,7 +384,8 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
 
     def jumeau(o):
         lo, la = VERS_WGS.transform(o.x, o.y); e = float(o.ecart_d_pauvrete); c = cites.get(o.name)
-        return dict(lat=round(float(la), 5), lon=round(float(lo), 5), commune=str(o.commune), lieu=c['lieu'] if c else None, departement=c['departement'] if c else None,
+        z = ecarts.loc[o.name]; loin = z[z > 1].sort_values(ascending=False)
+        return dict(lat=round(float(la), 5), lon=round(float(lo), 5), commune=str(o.commune), indicateurs=len(cles), differe=[NOMS_INDICATEURS[k] for k in loin.index], ecart_max=float(z.max()), lieu=c['lieu'] if c else None, departement=c['departement'] if c else None,
                     annee=int(o.annee), logements=int(o.logements), poids=float(o.poids), avant=float(o.pauvrete_15), apres=float(o.pauvrete_21), ecart=e,
                     poche=bool(o.poche_arrive), niveau='alerte' if e > 3 else 'favorable' if e < 0 else 'vigilance')
     r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows()]
@@ -771,7 +787,7 @@ def graphique_precedents(r):
 SIGNE = '<svg class="signe" viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="0.0,-9.2 5.5,-4.4 5.4,1.2 3.6,7.4 -2.1,4.3 -6.4,1.5 -6.1,-4.9" fill="currentColor"/></svg>'
 MOIS = ('janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre')
 POLICES = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">')
+           '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">')
 # Sommaire : le défilement est fait à la main, parce que la fiche est aussi affichée dans un cadre intégré où un lien « #partie » rechargerait la page hôte.
 SCRIPT_SOMMAIRE = '''<script>(function () {
   var nav = document.querySelector('.sommaire'); if (!nav) return;

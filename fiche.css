@@ -1,11 +1,11 @@
-/* Fiche Relief : un rapport à lire. Couverture sombre avec la marque, parties nommées, sommaire, titres en Source Serif 4, texte en Source Sans 3.
-   Couleurs reprises du site (papier chaud, encre, rouge brique, bleu acier). */
+/* Fiche Relief : un rapport à lire. Couverture sombre avec la marque, parties nommées, sommaire, titres et texte en Inter Tight, la police du logo.
+   Couleurs calmes : papier neutre, encre noire, couverture noire comme la bannière. */
 :root {
-  --fond: #f5f2ec; --surface: #fffdf9; --creux: #e9e3d8; --encre: #10161f; --encre-2: #555e6d; --trait: #dcd5c9;
-  --nuit: #0b111c; --clair: #ffffff; --clair-2: #c9d1dc;
-  --serie: #355c8e; --serie-pale: #b3c4d8; --faible: #1c6340; --modere: #7d5110; --eleve: #a92f1b;
-  --faible-fond: #dfeee4; --modere-fond: #f5e8cc; --eleve-fond: #f8dfd7;
-  --titre: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif; --texte: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --fond: #f5f5f3; --surface: #ffffff; --creux: #eaeae7; --encre: #111214; --encre-2: #55575c; --trait: #dddcd8;
+  --nuit: #000000; --clair: #ffffff; --clair-2: #c9d1dc;
+  --serie: #33404f; --serie-pale: #c2c8d0; --faible: #2c6a4d; --modere: #7d5a14; --eleve: #a23c28;
+  --faible-fond: #e4eee8; --modere-fond: #f3ecda; --eleve-fond: #f4e3de;
+  --titre: "Inter Tight", "Segoe UI", system-ui, sans-serif; --texte: "Inter Tight", "Segoe UI", system-ui, sans-serif;
   --bord: max(20px, env(safe-area-inset-left, 0px));
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -27,11 +27,11 @@ body { margin: 0; background: var(--fond); color: var(--encre); font: 400 17px/1
   clip-path: polygon(50% 4%, 77.5% 28%, 77% 56%, 68% 87%, 39.5% 71.5%, 18% 57.5%, 19.5% 25.5%); pointer-events: none }
 .couv-in, .page { max-width: 59rem; margin-inline: auto; position: relative; z-index: 1 }
 .entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 0; max-width: none }
-.marque { font-weight: 600; font-size: 1.35rem; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 0.45rem }
+.marque { font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 0.45rem }
 .signe { width: 1.15em; height: 1.15em; flex: none }
 .entete .doc { font-size: 0.9rem; color: var(--clair-2) }
 .couv-txt { margin-top: 3.6rem; display: flex; flex-direction: column; gap: 1.1rem }
-h1, h2 { font-family: var(--titre); font-weight: 600; text-wrap: balance; margin: 0 }
+h1, h2 { font-family: var(--titre); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; margin: 0 }
 h1 { font-size: clamp(2rem, 1.25rem + 3vw, 3.1rem); line-height: 1.08; letter-spacing: -0.015em; max-width: 22ch }
 .sans-rail h1 { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.4rem); max-width: 30ch }
 .chapo { font-size: 1.15rem; line-height: 1.5; color: var(--clair-2); max-width: 52ch }
