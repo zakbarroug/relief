@@ -72,10 +72,11 @@ Everything is an association with matched controls, not a proof of cause. The re
 
 ## Current state
 
-The engine, the private tool and the public site run locally from one Python server. The public site has
-been shown to a first circle through a temporary tunnel; durable hosting is the next step, together with
-a professional contact address. Nothing has been sold yet. The report, the method notes and the site are
-all in French.
+The public site is live at https://relief.city, served by one Python process on a small VPS behind a
+Cloudflare tunnel. Visitors in France get the French page and the live scan; visitors elsewhere are sent
+to the English page (`/en`), which presents France as the case study and offers a tailored study instead
+of the scan. `traduire_site.py` builds the English page from the French one. The tool and the report are
+in French. Nothing has been sold yet.
 
 ## Running it
 
