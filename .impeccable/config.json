@@ -173,6 +173,24 @@
         ],
         "createdAt": "2026-12-09T21:12:16.015Z",
         "reason": "Copie de sauvegarde de interface_page.html avant les quartiers jumeaux : meme exception que la page (panneaux flottants sur la carte), fichier non publie"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "interface_page.avant-da.html"
+        ],
+        "createdAt": "2026-12-09T21:43:55.119Z",
+        "reason": "Copie de sauvegarde de interface_page.html : meme exception que la page, fichier non publie"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "fiche.avant-da.css"
+        ],
+        "createdAt": "2026-12-09T21:43:55.378Z",
+        "reason": "Copie de sauvegarde de fiche.css : meme exception que la feuille, fichier non publie"
       }
     ]
   }
