@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json, sys, traceback
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 import atlas_fr as A
+import atlas_en as E, traduire_outil            # la fiche et la page de l'outil en anglais
 
 PAGE_FICHIER = A.ICI / 'interface_page.html'      # la page de l'outil (carte 3D sombre, panneaux flottants)
 
@@ -155,15 +156,18 @@ class Serveur(BaseHTTPRequestHandler):
             return self.envoyer(200, f.read_bytes(), TYPES.get(f.suffix, 'application/octet-stream')) if f.is_file() and f.suffix in TYPES else self.envoyer(404, '{}')
         if chemin == '/scan':                     # la carte de l'outil ; sur le port public, en version visiteur (essai gratuit)
             page = PAGE_FICHIER.read_text(encoding='utf8')
+            if re.search(r'[?&]langue=en(?:&|$)', self.path) or (self.public and not re.search(r'[?&]langue=fr(?:&|$)', self.path) and self.langue_voulue() == 'en'):
+                import traduire_outil; page = traduire_outil.page_en(page)          # visiteur anglophone : même outil, textes en anglais
             return self.envoyer(200, page.replace('</head>', '<script>window.RELIEF_PUBLIC=true</script></head>', 1) if self.public else page, 'text/html; charset=utf-8')
         self.envoyer(200, PAGE_FICHIER.read_text(encoding='utf8'), 'text/html; charset=utf-8') if chemin in ('/', '/index.html') and not self.public else self.envoyer(404, '{}')
 
     def do_POST(self):
+        en = False                                   # vrai quand la page qui appelle est la version anglaise de l'outil
         try:
             taille = int(self.headers.get('Content-Length', 0))
             if (self.public and self.path not in ('/essai', '/tableur', '/etude', '/lire')) or taille > 20000:
                 return self.envoyer(404, '{}')
-            q = json.loads(self.rfile.read(taille) or b'{}')
+            q = json.loads(self.rfile.read(taille) or b'{}'); en = isinstance(q, dict) and q.get('langue') == 'en' and self.path != '/etude'
             if self.path == '/etude':
                 # Demande d'étude personnalisée : gardée dans un fichier privé (jamais servi), avec l'heure de réception
                 en = q.get('langue') == 'en'
@@ -208,17 +212,17 @@ class Serveur(BaseHTTPRequestHandler):
             if self.path == '/essai':
                 # Scans gratuits, sans limite par visiteur pendant le lancement ; seul un plafond journalier protège la machine
                 if self.public and essais_du_jour() >= PLAFOND_JOUR:
-                    return self.envoyer(200, json.dumps({'erreur': 'Trop de demandes aujourd\'hui. Revenez demain, ou écrivez-nous.'}, ensure_ascii=False))
+                    return self.envoyer(200, json.dumps({'erreur': 'Too many requests today. Come back tomorrow, or write to us.' if en else 'Trop de demandes aujourd\'hui. Revenez demain, ou écrivez-nous.'}, ensure_ascii=False))
                 if sum(prog[k] for k in A.SOCIAL) == 0 or max(prog.values()) > 2000:
                     raise ValueError('Indiquez au moins un logement social (2 000 logements au plus).')
                 contour = q.get('contour') if isinstance(q.get('contour'), list) and 3 <= len(q['contour']) <= 60 else None
                 q = {'adresse': str(q.get('adresse') or '')[:200].strip(), 'point': q.get('point') if isinstance(q.get('point'), list) and len(q['point']) == 2 else None, 'contour': contour}
-                la, lo, lib, cc, contour = localiser(q); r = A.scanner(la, lo, prog, cc, contour); h = A.fiche(r, lib)
+                la, lo, lib, cc, contour = localiser(q); r = A.scanner(la, lo, prog, cc, contour); h = E.fiche(r, lib) if en else A.fiche(r, lib)
                 nom = f'{A.nom_fichier(lib)[:50]}-{uuid.uuid4().hex[:12]}'; PUBLICS.mkdir(parents=True, exist_ok=True)     # données gardées pour l'export Excel ou CSV
                 (PUBLICS / (nom + '.json')).write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
                 purger_publics()
                 essai_deja_fait('v:' + uuid.uuid4().hex, marquer=True)      # compté pour le plafond du jour, seulement si la fiche a été produite
-                b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)], fichier='public/' + nom + '.html', jumeaux=r.get('jumeaux', [])), ensure_ascii=False).encode('utf8')
+                b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=E.libelle_en(lib) if en else lib, controles=[[n, t] for n, t, _ in (E.alertes(r) if en else A.alertes(r))], fichier='public/' + nom + '.html', jumeaux=E.jumeaux(r.get('jumeaux', [])) if en else r.get('jumeaux', [])), ensure_ascii=False).encode('utf8')
                 return self.envoyer(200, b)
             if sum(prog[k] for k in A.SOCIAL) == 0:
                 raise ValueError('Indiquez au moins un nombre de logements sociaux (PLAI, PLUS, PLS ou PLI).')
@@ -229,15 +233,15 @@ class Serveur(BaseHTTPRequestHandler):
                 la2, lo2, lib2, cc2 = A.geocoder(q['adresse2']); r2 = A.scanner(la2, lo2, prog, cc2)
                 h = A.comparaison(r, lib, r2, lib2); nom = f'comparaison-{A.nom_fichier(lib)[:25]}-{A.nom_fichier(lib2)[:25]}.html'; sec = round(r['secondes'] + r2['secondes'], 1)
             else:
-                h = A.fiche(r, lib); nom = A.nom_fichier(lib) + '.html'; sec = r['secondes']
+                h = E.fiche(r, lib) if en else A.fiche(r, lib); nom = A.nom_fichier(lib) + '.html'; sec = r['secondes']
             (A.ICI / 'fiches' / nom).write_text(h, encoding='utf8')
             if self.path != '/comparer':        # les données du scan, pour les exports en tableur
                 (A.ICI / 'fiches' / nom).with_suffix('.json').write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
-            self.envoyer(200, json.dumps(dict(html=h, lat=r['lat'], lon=r['lon'], secondes=sec, fichier='fiches/' + nom, libelle=lib, controles=[[n, t] for n, t, _ in A.alertes(r)], jumeaux=[] if self.path == '/comparer' else r.get('jumeaux', [])), ensure_ascii=False))
+            self.envoyer(200, json.dumps(dict(html=h, lat=r['lat'], lon=r['lon'], secondes=sec, fichier='fiches/' + nom, libelle=E.libelle_en(lib) if en else lib, controles=[[n, t] for n, t, _ in (E.alertes(r) if en else A.alertes(r))], jumeaux=[] if self.path == '/comparer' else E.jumeaux(r.get('jumeaux', [])) if en else r.get('jumeaux', [])), ensure_ascii=False))
         except ValueError as e:
-            self.envoyer(200, json.dumps({'erreur': str(e)}, ensure_ascii=False))
+            self.envoyer(200, json.dumps({'erreur': traduire_outil.erreur_en(e) if en else str(e)}, ensure_ascii=False))
         except Exception as e:
-            traceback.print_exc(); self.envoyer(500, json.dumps({'erreur': f'Erreur interne : {type(e).__name__}'}, ensure_ascii=False))
+            traceback.print_exc(); self.envoyer(500, json.dumps({'erreur': f'{"Internal error" if en else "Erreur interne"} : {type(e).__name__}'}, ensure_ascii=False))
 
     def log_message(self, *a):
         pass

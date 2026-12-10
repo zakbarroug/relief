@@ -188,6 +188,20 @@ n = traduire_site.construire(); en = (traduire_site.SITE / 'relief_en.html').rea
 verifier("La page anglaise se construit à partir de la page française, sans texte français restant", n > 50000 and 'Scan this site' in en and 'Scanner ce terrain' not in en)
 verifier("Elle garde tous les blocs de la page française : ouverture, scan, animation, méthode, contact", all(x in en for x in ('id="ov-video"', 'id="e-adresse"', 'id="cine"', 'id="demo-video"', 'id="etude"', 'contact@relief.city')))
 
+print('\n— Outil et fiche en anglais')
+import atlas_en as E, traduire_outil
+page_en = traduire_outil.page_en((A.ICI / 'interface_page.html').read_text(encoding='utf8'))
+verifier("La page de l'outil se traduit entièrement : chaque texte de la table est trouvé, il ne reste que l'exemple de phrase en français", 'Scan the site' in page_en and "langue:'en'" in page_en and set(traduire_outil.restes(page_en)) <= {'intermédiaire', 'à'}, str(traduire_outil.restes(page_en)))
+francais = re.compile(r"\b(?:ménages?|logements?|voisinage|quartiers?|témoins|pauvreté|hausse|loyers?|opérations?|agglomération|secteur de concentration|bas revenus)\b", re.I)
+for adresse, prog in [('Rue Paul Doumer, Les Mureaux', dict(plai=30, plus=60, pli=30)), ('Avenue Jean Jaurès, Argenteuil', dict(plai=30, plus=60, pls=30, accession=20)), ('Place de la République, Gramat', dict(plus=12))]:
+    prog = {k: prog.get(k, 0) for k in A.FINANCEMENTS}; lat, lon, lib, cc = A.geocoder(adresse); r = A.scanner(lat, lon, prog, cc); h = E.fiche(r, lib)
+    texte = re.sub(r'<(style|script)\b.*?</\1>', ' ', h, flags=re.S); texte = re.sub(r'<[^>]+>', ' ', texte); restes = sorted(set(m.lower() for m in francais.findall(texte)))
+    fr_al, en_al = A.alertes(r), E.alertes(r)
+    verifier(f"{adresse} : la fiche anglaise ne garde aucun mot français courant", not restes and 'Site scan' in h, str(restes))
+    verifier(f"{adresse} : mêmes contrôles et mêmes niveaux que la fiche française", [n for n, _, _ in fr_al] == [n for n, _, _ in en_al] and len(en_al) >= 5, ', '.join(f'{n} {t}' for n, t, _ in en_al))
+verifier("Les erreurs courantes sont rendues en anglais", traduire_outil.erreur_en('Adresse introuvable : xyz').startswith('Address not found: xyz') and traduire_outil.erreur_en('Placez le site sur la carte ou saisissez une adresse.').startswith('Place the site'))
+verifier("Les noms d'indicateurs des jumeaux ont tous leur traduction", set(E.NOMS_FR) == set(A.NOMS_INDICATEURS.values()) and E.jumeaux([{'differe': ['transports']}])[0]['differe'] == ['transport'])
+
 print('\n— Quartiers jumeaux sur la carte de l\u2019outil')
 import json
 r, lib, h = scan('Rue Paul Doumer, Les Mureaux', plai=30, plus=60, pli=30); J = r['jumeaux']; niv = lambda k: sum(o['niveau'] == k for o in J)

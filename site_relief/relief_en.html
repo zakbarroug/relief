@@ -273,8 +273,8 @@ body{margin:0}
 <button id="e-go" type="submit">Scan this site</button></form>
 <p class="ou">or describe your project in one sentence</p>
 <form class="scan phrase" id="p-form"><label class="large">Your project, with its address (in French for now)<input id="p-texte" required maxlength="400" autocomplete="off" placeholder="120 logements dont 30 % d’intermédiaire, allée de Gagny à Clichy-sous-Bois"></label><button id="p-go" type="submit">Scan</button></form>
-<p class="petit"><a href="/scan" class="vers-carte">Or pick the site on the map, or draw it</a></p>
-<p class="petit" id="e-petit">Free scans during launch, no sign-up, for sites in mainland France. The tool and its diagnostic are in French for now. The address is only used for the calculation and is not stored.</p></div></section>
+<p class="petit"><a href="/scan?langue=en" class="vers-carte">Or pick the site on the map, or draw it</a></p>
+<p class="petit" id="e-petit">Free scans during launch, no sign-up, for sites in mainland France. The address is only used for the calculation and is not stored.</p></div></section>
 <main>
 
 <section class="gris"><div class="w"><h2>Protect the social balance of a neighbourhood</h2>
@@ -428,8 +428,8 @@ window.__cine=image;
 (function(){const $=id=>document.getElementById(id),F=$('e-form'),n=id=>Math.max(0,parseInt($(id).value)||0);
 // Le scan se fait sur la carte : on y emmène l'adresse et le programme, et le scan part tout seul
 F.addEventListener('submit',ev=>{ev.preventDefault();const social=n('e-social'),inter=Math.min(n('e-inter'),social);
- location.href='/scan?'+new URLSearchParams({adresse:$('e-adresse').value.trim(),plus:social-inter,pls:inter,accession:n('e-accession')})});
-$('p-form').addEventListener('submit',ev=>{ev.preventDefault();location.href='/scan?'+new URLSearchParams({texte:$('p-texte').value.trim()})});
+ location.href='/scan?langue=en&'+new URLSearchParams({adresse:$('e-adresse').value.trim(),plus:social-inter,pls:inter,accession:n('e-accession')})});
+$('p-form').addEventListener('submit',ev=>{ev.preventDefault();location.href='/scan?langue=en&'+new URLSearchParams({texte:$('p-texte').value.trim()})});
 })();
 (function(){const o=document.getElementById('etude-ouvrir'),f=document.getElementById('etude'),e=document.getElementById('et-etat'),go=document.getElementById('et-go');if(!o||!f)return;
 o.addEventListener('click',()=>{f.hidden=false;o.setAttribute('aria-expanded','true');o.parentNode.hidden=true;document.getElementById('et-organisme').focus()});
