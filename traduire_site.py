@@ -2,11 +2,10 @@
 
     python traduire_site.py
 
-La page anglaise reprend telle quelle la mise en page, l'ouverture en vidéo et l'animation de la page française.
-Seuls changent les textes (table PAIRES) et quatre blocs : le scan devient une demande d'étude, les chiffres de
-l'Insee deviennent une explication sans pays, la méthode devient l'étude de cas France, le bloc final renvoie au
-formulaire. Si un texte français de la table n'est plus dans la page, le script s'arrête et le nomme : il faut
-alors mettre la table à jour. Le serveur relance ce script tout seul quand la page française change.
+La page anglaise est la page française entière, traduite : même mise en page, mêmes blocs, mêmes formulaires.
+Seuls changent les textes (table PAIRES). L'outil de scan et la fiche restent en français, la page le dit.
+Si un texte français de la table n'est plus dans la page, le script s'arrête et le nomme : il faut alors mettre
+la table à jour. Le serveur relance ce script tout seul quand la page française change.
 """
 from pathlib import Path
 import re, sys
@@ -14,122 +13,108 @@ import re, sys
 SITE = Path(__file__).resolve().parent / 'site_relief'
 B = chr(92)          # la barre oblique inversée des chaînes JavaScript de la page
 
-# ---------------------------------------------------------------- blocs propres à la version anglaise
-DEMANDE = '''<section class="photo hx-scan" id="demande"><div class="w hero">
-<h2>Request a study for your city.</h2>
-<p>The live scan runs on France, where the method was built and tested. For any other country, we apply it as a tailored study, starting with a review of the data your country publishes.</p>
-<form class="scan etude" id="etude">
-<label>Country<input id="et-pays" required maxlength="60" autocomplete="country-name" placeholder="e.g. Morocco"></label>
-<label>Organisation<input id="et-organisme" required maxlength="120" autocomplete="organization" placeholder="e.g. city housing department"></label>
-<label class="large">What you would like to know<textarea id="et-besoin" required maxlength="1500" rows="3" placeholder="The city or site, the housing planned, the question you want answered"></textarea></label>
-<label class="large">Work e-mail<input id="et-mail" type="email" required maxlength="120" autocomplete="email" placeholder="name@organisation.org"></label>
-<button id="et-go" type="submit">Send request</button>
-<p class="petit" id="et-etat" aria-live="polite">Your request reaches us directly. It is only used to reply to you.</p></form>
-</div></section>'''
-
-PHENOMENE = '''<section id="phenomene"><div class="w">
-<h2>What is residential segregation?</h2>
-<p class="amorce">The uneven distribution of households between the neighbourhoods of a city, most often by income.</p>
-<div class="deux hautes">
-<div><h3 class="grand">Where housing gets built shapes it for decades</h3>
-<p>Affordable housing tends to go where land is cheapest. That is often where low-income households already live, or far from jobs, transport and services.</p></div>
-<div><h3 class="grand">Each programme makes sense on its own</h3>
-<p>Added up, they can turn a neighbourhood into one that households leave as soon as they can afford to. Relief asks the question before the first building goes up: what became of the neighbourhoods that looked like this one?</p></div>
-</div>
-</div></section>'''
-
-# Les cinq barres viennent de donnees/effets.csv (colonne forte_hausse_pct, par poids du programme) ; n = nombre d'opérations du groupe
-FRANCE = '''<section id="france" class="gris"><div class="w">
-<h2>France, our test country.</h2>
-<p class="def">France publishes what the method needs: household incomes on a 200-metre grid, and a register of every social home with its delivery date. We used both to test the idea on a whole country.</p>
-<div class="cas">
-<ul class="faits">
-<li><b>2.47M</b><span>200-metre cells covering mainland France, measured at four dates between 2015 and 2021.</span></li>
-<li><b>4,507</b><span>social-housing programmes delivered between 2016 and 2019, each followed for six years and compared with similar places where nothing was built.</span></li>
-<li><b>&lt; 1 s</b><span>for the live tool to turn a French address into a full diagnostic.</span></li>
-</ul>
-<div class="mesure"><h3 class="grand">The heavier the programme, the more often poverty rose sharply around it</h3>
-<ul class="barres">
-<li tabindex="0" data-n="994 programmes"><span>Under 2% of nearby households</span><div><i style="--v:5.2"></i><b>5%</b></div></li>
-<li tabindex="0" data-n="1,505 programmes"><span>2 to 5%</span><div><i style="--v:11"></i><b>11%</b></div></li>
-<li tabindex="0" data-n="1,092 programmes"><span>5 to 10%</span><div><i style="--v:18.1"></i><b>18%</b></div></li>
-<li tabindex="0" data-n="655 programmes"><span>10 to 20%</span><div><i style="--v:27.3"></i><b>27%</b></div></li>
-<li tabindex="0" data-n="261 programmes"><span>Over 20%</span><div><i style="--v:44.4"></i><b>44%</b></div></li>
-</ul>
-<p class="leg">Share of programmes followed, six years on, by a rise in the neighbourhood’s poverty rate at least 3 points above that of comparable places with no programme. A programme’s weight is its number of social homes, as a share of the households living within 500 metres.</p></div>
-<p class="autres">Two other results held up. Among programmes weighing more than 10% of nearby households, a sharp rise followed 38% of those with no intermediate housing, against 18% of those with at least 30%. And programmes built between 300 metres and 1 kilometre from an existing poverty cluster were absorbed into it within six years in 19% of cases, against 12% of similar places at the same distance where nothing was built.</p>
-</div>
-<p class="note">These are associations measured against matched control places, not proof of cause. Part of the rise is mechanical: the households who move into social housing have modest incomes.</p>
-<p class="suite"><a href="/scan" hreflang="fr">Try the live tool on a French address</a> (interface in French).</p>
-</div></section>'''
-
-CONTACT = '''<section class="photo fin" id="contact"><div class="w"><h2>Every territory deserves an analysis built for it.</h2>
-<p>City governments, housing agencies, developers and funders: we help you weigh the social and territorial stakes of your affordable-housing projects.</p>
-<p>What we can measure depends on the data your country publishes. Every study starts with a review of that data, at no cost, so you know what is possible before you commit.</p>
-<p><a class="btn" href="#demande">Request a tailored study</a></p>
-<p class="courriel">Or write to us directly: <a href="mailto:contact@relief.city">contact@relief.city</a></p>
-</div></section>'''
-
-SCRIPT = '''<script>
-(function(){const $=id=>document.getElementById(id),f=$('etude'),e=$('et-etat'),go=$('et-go');if(!f)return;
-// Les boutons « Request a study » mènent au formulaire et placent le curseur dans son premier champ
-document.querySelectorAll('a[href="#demande"]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>$('et-pays').focus({preventScroll:true}),700)));
-f.addEventListener('submit',async ev=>{ev.preventDefault();go.disabled=true;e.textContent='Sending…';
-const v=id=>$(id).value.trim(),d={langue:'en',pays:v('et-pays'),organisme:v('et-organisme'),besoin:v('et-besoin'),mail:v('et-mail')};
-try{const r=await fetch('/etude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();
-if(j.erreur){e.textContent=j.erreur;go.disabled=false}else{f.querySelectorAll('label,button').forEach(x=>x.hidden=true);e.textContent='Thank you. We will reply within a few days at the address you gave.'}}
-catch(err){e.textContent='Sending failed. Please try again in a moment.';go.disabled=false}})})();
-</script>'''
-
-STYLE = '''
-/* ===== Version anglaise : demande d'étude et étude de cas France ===== */
-.hx-scan h2{max-width:20ch;margin-bottom:0}
-.faits{list-style:none;margin:0;padding:0;display:grid;gap:1.7rem}
-.faits li{display:grid;grid-template-columns:7.5rem 1fr;gap:1.2rem;align-items:baseline}
-.faits b{font-size:2rem;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.faits span{color:var(--doux);font-size:.97rem}
-@media(max-width:480px){.faits li{grid-template-columns:1fr;gap:.3rem}}
-.barres{list-style:none;margin:1.3rem 0 0;padding:0;display:grid;gap:.9rem}
-.barres li{display:grid;gap:.3rem;position:relative;border-radius:6px}
-.barres li:focus-visible{outline:2px solid var(--encre);outline-offset:5px}
-.barres span{font-size:.9rem;color:var(--doux);line-height:1.35}
-.barres div{display:flex;align-items:center;gap:.6rem}
-.barres i{display:block;flex:none;height:1.5rem;width:calc((100% - 3.6rem)*var(--v)/46);min-width:4px;border-radius:0 4px 4px 0;background:var(--pauvre)}
-.barres b{font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.barres li::after{content:attr(data-n);position:absolute;right:0;top:0;font-size:.82rem;line-height:1.5;color:var(--doux);opacity:0;transition:opacity .2s cubic-bezier(.16,1,.3,1)}
-.barres li:hover::after,.barres li:focus-visible::after{opacity:1}
-.cas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"faits mesure" "autres mesure";gap:2.6rem clamp(1.5rem,5vw,4.5rem);align-items:start;margin-bottom:2.4rem}
-.cas .faits{grid-area:faits}.cas .mesure{grid-area:mesure;min-width:0}.cas .autres{grid-area:autres;margin:0;color:var(--doux)}
-@media(max-width:760px){.cas{grid-template-columns:minmax(0,1fr);grid-template-areas:"faits" "mesure" "autres"}}
-.suite{margin:1.6rem 0 0}.suite a{font-weight:600}
-@media(prefers-reduced-motion:reduce){.barres li::after{transition:none}}
-'''
-
-# ---------------------------------------------------------------- blocs français remplacés : (nom, début, fin, remplaçant)
-BLOCS = [
-    ('le scan', '<section class="photo hx-scan" id="scanner">', '</section>', DEMANDE),
-    ('la fiche de l\u2019essai', '<section id="essai" hidden>', '</section>', ''),
-    ('le phénomène', '<section id="phenomene">', '</section>', PHENOMENE),
-    ('la méthode', '<section id="outil" class="gris">', '</section>', FRANCE),
-    ('le contact', '<section class="photo fin" id="contact">', '</section>', CONTACT),
-]
-DEBUT_SCRIPT = "(function(){const $=id=>document.getElementById(id),F=$('e-form')"          # le script du scan et du formulaire français
-
 # ---------------------------------------------------------------- textes : (français, anglais). Espaces et apostrophes sont comparés sans tenir compte de leur typographie.
+# Les textes longs passent avant les courts qu'ils contiennent.
 PAIRES = [
-    ('<a class="saut" href="#e-form">Aller au scan</a>', '<a class="saut" href="#demande">Skip to the study request</a>'),
+    # ouverture
+    ('<a class="saut" href="#e-form">Aller au scan</a>', '<a class="saut" href="#e-form">Skip to the scan</a>'),
     ('<a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a>',
-     '<a href="#phenomene">What is residential segregation?</a><a href="#france">France, our test country</a>'),
+     '<a href="#phenomene">What is residential segregation?</a><a href="#outil">How it works</a>'),
     ('<a class="ov-b fin" href="/en?langue=en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="ov-b fin" href="#contact">Contact</a><a class="ov-b plein" href="#e-form">Scanner ce terrain</a>',
-     '<a class="ov-b fin" href="/?langue=fr" hreflang="fr" lang="fr" aria-label="Version française">FR</a><a class="ov-b plein" href="#demande">Request a study</a>'),
+     '<a class="ov-b fin" href="/?langue=fr" hreflang="fr" lang="fr" aria-label="Version française">FR</a><a class="ov-b fin" href="#contact">Contact</a><a class="ov-b plein" href="#e-form">Scan this site</a>'),
     ('<a class="ov-b plein grand" href="#e-form">Scanner ce terrain</a><a class="ov-b fin grand" href="#outil">Comment on s’y prend</a>',
-     '<a class="ov-b plein grand" href="#demande">Request a study</a><a class="ov-b fin grand" href="#france">France, our test country</a>'),
-    ('L’outil Relief : les quartiers jumeaux d’un terrain d’Argenteuil apparaissent sur la carte, puis la vue plonge sur deux d’entre eux avec leurs chiffres.',
-     'The Relief tool, shown on France: the twin neighbourhoods of a site in Argenteuil appear on the map, then the view dives onto two of them with their figures.'),
-    ("'Lire':'Pause'", "'Play':'Pause'"),
+     '<a class="ov-b plein grand" href="#e-form">Scan this site</a><a class="ov-b fin grand" href="#outil">How it works</a>'),
     ('Avant de construire ici,<br> découvrez ce qui s’est passé ailleurs.', 'Before you build here,<br> see what happened elsewhere.'),
     ('Identifiez les territoires jumeaux de votre projet. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.',
      'Find the twin neighbourhoods of your project. See which housing programmes were built there, and how social mix and living conditions changed afterwards.'),
+    ('L’outil Relief : les quartiers jumeaux d’un terrain d’Argenteuil apparaissent sur la carte, puis la vue plonge sur deux d’entre eux avec leurs chiffres.',
+     'The Relief tool: the twin neighbourhoods of a site in Argenteuil, near Paris, appear on the map, then the view dives onto two of them with their figures.'),
+    ("'Lire':'Pause'", "'Play':'Pause'"),
+    # le scan
+    ('Adresse du terrain<input', 'Site address<input'),
+    ('Logements sociaux prévus<input', 'Social homes planned<input'),
+    ('placeholder="ex. 80"', 'placeholder="e.g. 80"'),
+    ('Dont intermédiaires<input', 'Of which intermediate<input'),
+    ('En accession<input', 'Homes for sale<input'),
+    ('>Scanner ce terrain</button>', '>Scan this site</button>'),
+    ('ou décrivez votre projet en une phrase', 'or describe your project in one sentence'),
+    ('Votre projet, avec son adresse<input', 'Your project, with its address (in French for now)<input'),
+    ('placeholder="ex. 120 logements dont 30 % d’intermédiaire, allée de Gagny à Clichy-sous-Bois"', 'placeholder="120 logements dont 30 % d’intermédiaire, allée de Gagny à Clichy-sous-Bois"'),
+    ('>Scanner</button>', '>Scan</button>'),
+    ('Ou choisissez le terrain sur la carte, ou dessinez-le', 'Or pick the site on the map, or draw it'),
+    ('Scans gratuits pendant le lancement, sans inscription, en France métropolitaine. L’adresse sert au calcul et n’est pas conservée.',
+     'Free scans during launch, no sign-up, for sites in mainland France. The tool and its diagnostic are in French for now. The address is only used for the calculation and is not stored.'),
+    ('<h2>Votre fiche</h2>', '<h2>Your diagnostic</h2>'),
+    ('title="Fiche du terrain"', 'title="Site diagnostic"'),
+    ('L’adresse du terrain sert uniquement au calcul et n’est pas conservée.', 'The site address is only used for the calculation and is not stored.'),
+    # le phénomène
+    ('<h2>Qu’est-ce que la ségrégation résidentielle ?</h2>', '<h2>What is residential segregation?</h2>'),
+    ('Selon l’Insee, la ségrégation résidentielle se traduit par « une répartition inégale des habitants entre les différents quartiers notamment selon le niveau de vie ».',
+     'According to Insee, the French statistics office, residential segregation shows as “an uneven distribution of residents between neighbourhoods, notably by standard of living”.'),
+    ('Le parc social loge surtout des ménages à bas revenus', 'Social housing mostly houses low-income households'),
+    ('34 ménages sur 100 sous le seuil de pauvreté dans le parc social', '34 households in 100 below the poverty line in social housing'),
+    ('14 ménages sur 100 sous le seuil de pauvreté dans l’ensemble de la population', '14 households in 100 below the poverty line in the whole population'),
+    ('<span>dans le parc social</span>', '<span>in social housing</span>'),
+    ('<span>dans l’ensemble de la population</span>', '<span>in the whole population</span>'),
+    ('Ménages sous le seuil de pauvreté, sur cent.', 'Households below the poverty line, per hundred.'),
+    ('Mais il est concentré dans certains quartiers', 'But it is concentrated in certain neighbourhoods'),
+    ('45 logements sociaux sur 100 à déplacer aujourd’hui, 54 en 2006', '45 social homes in 100 would have to move today, 54 in 2006'),
+    ('<span>des logements sociaux à déplacer pour une répartition égale</span>', '<span>of social homes would have to move for an even spread</span>'),
+    ('En plus clair, le niveau de 2006 : 54 %.', 'In lighter shade, the 2006 level: 54%.'),
+    ('Mieux répartir ses locataires ferait reculer la ségrégation', 'Spreading its tenants more evenly would reduce segregation'),
+    ('La ségrégation baisserait de 14 %', 'Segregation would fall by 14%'),
+    ('<span>de ségrégation, si les locataires étaient répartis sans distinction de revenus</span>', '<span>segregation, if tenants were spread regardless of income</span>'),
+    ('En clair, la part qui disparaîtrait.', 'In lighter shade, the share that would disappear.'),
+    ('Source : Insee Analyses n° 121, juin 2026, sur les 34 agglomérations de plus de 200 000 habitants.', 'Source: Insee Analyses No. 121, June 2026, on the 34 French urban areas of more than 200,000 inhabitants.'),
+    ('Lire l’étude de l’Insee', 'Read the Insee study (in French)'),
+    ('class="nb">34 %</b>', 'class="nb">34%</b>'), ('class="nb">14 %</b>', 'class="nb">14%</b>'), ('class="nb">45 %</b>', 'class="nb">45%</b>'), ('class="nb">−14 %</b>', 'class="nb">−14%</b>'),
+    # comment on s'y prend
+    ('<h2>Comment on s’y prend.</h2>', '<h2>How it works.</h2>'),
+    ('Un scan filmé dans l’outil : l’adresse et le programme sont saisis, la fiche de diagnostic s’ouvre, puis les quartiers jumeaux s’affichent sur la carte, colorés selon leur évolution.',
+     'A scan filmed in the tool: the address and the programme are entered, the diagnostic opens, then the twin neighbourhoods appear on the map, coloured by how they changed.'),
+    ('Un vrai scan, filmé dans l’outil : 120 logements avenue Jean Jaurès, à Argenteuil. La fiche de diagnostic s’ouvre, puis les quartiers jumeaux s’affichent sur la carte. C’est ce que vous recevez.',
+     'A real scan, filmed in the tool: 120 homes on avenue Jean Jaurès in Argenteuil, near Paris. The diagnostic opens, then the twin neighbourhoods appear on the map. This is what you receive.'),
+    ('aria-label="Ce que le scan mesure"', 'aria-label="What the scan measures"'),
+    ('<li>Revenus des ménages</li><li>Cluster de pauvreté</li><li>Logement social</li><li>Copropriétés anciennes</li><li>Transports</li><li>Écoles, santé, culture</li><li>Emplois</li>',
+     '<li>Household incomes</li><li>Poverty cluster</li><li>Social housing</li><li>Older condominiums</li><li>Transport</li><li>Schools, health, culture</li><li>Jobs</li>'),
+    ('On part de votre terrain', 'We start from your site'),
+    ('Une adresse ou un contour dessiné sur la carte, et le programme envisagé : combien de logements, de quel type.',
+     'An address or an outline drawn on the map, and the programme you have in mind: how many homes, of which type.'),
+    ('On mesure tout ce qui l’entoure', 'We measure everything around it'),
+    ('Dans un rayon de 500 mètres : qui habite là, combien de logements sociaux, quelles copropriétés, quels équipements, quels transports, quels emplois, et l’évolution du quartier depuis dix ans. On regarde aussi s’il touche un cluster de pauvreté, c’est-à-dire un ensemble d’îlots voisins où les ménages à bas revenus sont déjà concentrés.',
+     'Within 500 metres: who lives there, how much social housing, which condominiums, which services, transport and jobs, and how the neighbourhood has changed over ten years. We also check whether it touches a poverty cluster, a group of adjacent blocks where low-income households are already concentrated.'),
+    ('On cherche les quartiers jumeaux', 'We look for its twin neighbourhoods'),
+    ('Parmi 4 507 opérations de logement social déjà livrées en France, on retient celles posées dans des quartiers qui avaient le même profil que le vôtre.',
+     'Among 4,507 social-housing programmes already delivered in France, we keep those built in neighbourhoods that had the same profile as yours.'),
+    ('On regarde ce qu’ils sont devenus', 'We look at what became of them'),
+    ('Avant, après, et par rapport à des quartiers de même profil où rien n’a été construit. C’est ce qui sépare l’effet du programme de la tendance générale.',
+     'Before, after, and against neighbourhoods of the same profile where nothing was built. That is what separates the effect of the programme from the general trend.'),
+    ('On vous rend un diagnostic détaillé', 'You get a detailed diagnostic'),
+    ('Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.',
+     'Points of attention ranked as alert, watch or favourable, each with its figures and real examples, named by town and street.'),
+    # le contact
+    ('Chaque territoire mérite une analyse à sa mesure.', 'Every territory deserves an analysis built for it.'),
+    ('Collectivités, bailleurs sociaux et aménageurs, nous vous accompagnons dans l’évaluation des enjeux sociaux et territoriaux de vos projets de logement abordable.',
+     'Local authorities, social landlords and developers: we help you weigh the social and territorial stakes of your affordable-housing projects.'),
+    ('Demander une étude personnalisée', 'Request a tailored study'),
+    ('Ou écrivez-nous directement :', 'Or write to us directly:'),
+    ('Type d’organisme<select', 'Type of organisation<select'),
+    ('<option value="" disabled selected>Choisir</option><option>Collectivité</option><option>Bailleur social</option><option>Aménageur</option><option>Promoteur</option><option>Service de l’État</option><option>Autre</option>',
+     '<option value="" disabled selected>Choose</option><option>Local authority</option><option>Social landlord</option><option>Urban developer</option><option>Property developer</option><option>Government department</option><option>Other</option>'),
+    ('Territoire concerné<input', 'Area concerned<input'),
+    ('placeholder="commune, quartier, intercommunalité"', 'placeholder="town, neighbourhood, metropolitan area"'),
+    ('Nature du projet<input', 'The project<input'),
+    ('placeholder="ex. 120 logements sociaux sur une friche"', 'placeholder="e.g. 120 social homes on a brownfield site"'),
+    ('Besoin ou problématique<textarea', 'What you need<textarea'),
+    ('placeholder="Ce que vous cherchez à savoir ou à sécuriser"', 'placeholder="What you want to know or to secure"'),
+    ('Adresse e-mail professionnelle<input', 'Work e-mail<input'),
+    ('placeholder="prenom.nom@organisme.fr"', 'placeholder="name@organisation.org"'),
+    ('>Envoyer la demande</button>', '>Send request</button>'),
+    ('Votre demande nous parvient directement. Elle n’est utilisée que pour vous répondre.', 'Your request reaches us directly. It is only used to reply to you.'),
+    ("e.textContent='Envoi…'", "e.textContent='Sending…'"),
+    ('if(j.erreur){e.textContent=j.erreur;', "if(j.erreur){e.textContent='Please fill in every field, with a valid e-mail address.';"),
+    ("'Merci. Nous revenons vers vous sous quelques jours à l’adresse indiquée.'", "'Thank you. We will reply within a few days at the address you gave.'"),
+    ("'L’envoi a échoué. Réessayez dans un instant.'", "'Sending failed. Please try again in a moment.'"),
     # l'animation
     ('Préserver les équilibres sociaux du territoire', 'Protect the social balance of a neighbourhood'),
     ('En étudiant les opérations réalisées dans des contextes comparables, Relief vous aide à identifier les facteurs de fragilisation d’un territoire et les conditions favorables à son développement.',
@@ -175,23 +160,12 @@ def texte_visible(page):
 
 def construire():
     s = (SITE / 'relief.html').read_text(encoding='utf8')
-    for nom, debut, fin, neuf in BLOCS:
-        i = s.find(debut); j = s.find(fin, i)
-        if i < 0 or j < 0:
-            raise SystemExit(f'Bloc introuvable dans relief.html ({nom}) : {debut}')
-        s = s[:i] + neuf + s[j + len(fin):]
-    i = s.find(DEBUT_SCRIPT); a = s.rfind('<script>', 0, i); b = s.find('</script>', i)
-    if min(i, a, b) < 0:
-        raise SystemExit('Script du scan introuvable dans relief.html')
-    s = s[:a] + SCRIPT + s[b + len('</script>'):]
     for fr, en in PAIRES:
         s, n = re.subn(motif(fr), lambda _: en, s)
         if not n:
             raise SystemExit(f'Texte français introuvable dans relief.html : {fr[:90]}')
-    if '</style>' not in s:
-        raise SystemExit('Feuille de style introuvable dans relief.html')
-    s = s.replace('</style>', STYLE + '</style>', 1)
     reste = sorted(set(re.findall(r'[^\s<>]*[àâçéèêëîïôùûœÀÉÈÊÔ][^\s<>]*', texte_visible(s))))
+    reste = [m for m in reste if m.strip('.,;:') not in ('Jaurès',)]          # noms propres
     if reste:
         raise SystemExit('Du texte français reste dans la page anglaise : ' + ', '.join(reste[:12]))
     s = '<!-- Page construite par traduire_site.py à partir de relief.html : ne pas la modifier à la main -->\n' + s
