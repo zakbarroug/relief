@@ -17,6 +17,7 @@ B = chr(92)          # la barre oblique inversée des chaînes JavaScript de la 
 # Les textes longs passent avant les courts qu'ils contiennent.
 PAIRES = [
     # films tournés dans l'outil en anglais
+    ('aria-label="Relief sur LinkedIn"', 'aria-label="Relief on LinkedIn"'),
     ('photos/ouverture-nuit.mp4', 'photos/ouverture-nuit-en.mp4'), ('photos/ouverture-nuit.jpg', 'photos/ouverture-nuit-en.jpg'),
     ('photos/demo-outil.mp4', 'photos/demo-outil-en.mp4'), ('photos/demo-outil.jpg', 'photos/demo-outil-en.jpg'),
     # ouverture

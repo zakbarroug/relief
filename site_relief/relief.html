@@ -40,6 +40,7 @@ svg.m{width:34px;height:34px;fill:var(--calme);flex:none}svg.m.r{fill:var(--soci
 .e::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.4rem;background:currentColor}
 .a{color:var(--pauvre)}.v{color:var(--vigil)}.f{color:var(--bon)}
 .fin .courriel{font-size:.98rem}.fin .courriel a{color:#fff;font-weight:600;text-underline-offset:3px}
+.fin .linkedin{display:inline-flex;margin-top:.2rem;color:#fff;opacity:.8;transition:opacity .2s}.fin .linkedin:hover{opacity:1}.fin .linkedin:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:3px}
 .fin{background-image:linear-gradient(rgba(8,13,22,.78),rgba(8,13,22,.78)),url(photos/brest.jpg);background-color:var(--nuit)}
 .fin h2{max-width:20ch}
 .cine{position:relative;aspect-ratio:16/9;min-height:360px;border-radius:18px;overflow:hidden;background:var(--nuit);margin-top:2.5rem}
@@ -325,6 +326,7 @@ body{margin:0}
 <p>Collectivités, bailleurs sociaux et aménageurs, nous vous accompagnons dans l’évaluation des enjeux sociaux et territoriaux de vos projets de logement abordable.</p>
 <p><button class="btn" id="etude-ouvrir" type="button" aria-expanded="false" aria-controls="etude">Demander une étude personnalisée</button></p>
 <p class="courriel">Ou écrivez-nous directement : <a href="mailto:contact@relief.city">contact@relief.city</a></p>
+<a class="linkedin" href="https://www.linkedin.com/company/reliefcity" target="_blank" rel="noopener" aria-label="Relief sur LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
 <form class="scan etude" id="etude" hidden>
 <label>Type d’organisme<select id="et-organisme" required><option value="" disabled selected>Choisir</option><option>Collectivité</option><option>Bailleur social</option><option>Aménageur</option><option>Promoteur</option><option>Service de l’État</option><option>Autre</option></select></label>
 <label>Territoire concerné<input id="et-territoire" required maxlength="120" placeholder="commune, quartier, intercommunalité"></label>
