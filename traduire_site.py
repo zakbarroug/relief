@@ -16,6 +16,9 @@ B = chr(92)          # la barre oblique inversée des chaînes JavaScript de la 
 # ---------------------------------------------------------------- textes : (français, anglais). Espaces et apostrophes sont comparés sans tenir compte de leur typographie.
 # Les textes longs passent avant les courts qu'ils contiennent.
 PAIRES = [
+    # films tournés dans l'outil en anglais
+    ('photos/ouverture-nuit.mp4', 'photos/ouverture-nuit-en.mp4'), ('photos/ouverture-nuit.jpg', 'photos/ouverture-nuit-en.jpg'),
+    ('photos/demo-outil.mp4', 'photos/demo-outil-en.mp4'), ('photos/demo-outil.jpg', 'photos/demo-outil-en.jpg'),
     # ouverture
     ('<a class="saut" href="#e-form">Aller au scan</a>', '<a class="saut" href="#e-form">Skip to the scan</a>'),
     ('<a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a>',

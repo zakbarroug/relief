@@ -68,6 +68,7 @@ PAIRES = [
      "alerte:['Sharp rise','More than 3 points above control places'],vigilance:['Moderate rise','Up to 3 points above control places'],favorable:['Better trend','Below control places']"),
     ("x.toLocaleString('fr-FR'", "x.toLocaleString('en-GB'"),
     ("k<0?v.length+' affichés':(k+1)+' sur '+v.length", "k<0?v.length+' shown':(k+1)+' of '+v.length"),
+    ("content:'Votre site'", "content:'Your site'"),
     ("jx.length+' quartiers jumeaux'", "jx.length+' twin neighbourhoods'"),
     ("'<span class=\"large\">Voir les </span>'+jx.length+' <span class=\"large\">quartiers </span>jumeaux'", "'<span class=\"large\">See the </span>'+jx.length+' twin<span class=\"large\"> neighbourhood</span>s'"),
     ("o.logements+' logements sociaux livrés en '+o.annee+', soit '+nb(o.poids)+' % des ménages du voisinage.'", "o.logements+' social homes delivered in '+o.annee+', that is '+nb(o.poids)+'% of households in the surroundings.'"),

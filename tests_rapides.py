@@ -1,3 +1,4 @@
+import os
 """Essais du moteur, sans navigateur. Chaque ligne annonce ce qui est attendu et dit si c'est obtenu.
 
     python tests_rapides.py            # tout, sauf la lecture par Claude
@@ -187,6 +188,7 @@ import re, pandas as pd, traduire_site
 n = traduire_site.construire(); en = (traduire_site.SITE / 'relief_en.html').read_text(encoding='utf8')
 verifier("La page anglaise se construit à partir de la page française, sans texte français restant", n > 50000 and 'Scan this site' in en and 'Scanner ce terrain' not in en)
 verifier("Elle garde tous les blocs de la page française : ouverture, scan, animation, méthode, contact", all(x in en for x in ('id="ov-video"', 'id="e-adresse"', 'id="cine"', 'id="demo-video"', 'id="etude"', 'contact@relief.city')))
+verifier("Ses deux films montrent l'outil en anglais, et les fichiers existent", all(('photos/' + x) in en and os.path.exists('site_relief/photos/' + x) for x in ('ouverture-nuit-en.mp4', 'ouverture-nuit-en.jpg', 'demo-outil-en.mp4', 'demo-outil-en.jpg')) and 'photos/demo-outil.mp4' not in en)
 
 print('\n— Outil et fiche en anglais')
 import atlas_en as E, traduire_outil
