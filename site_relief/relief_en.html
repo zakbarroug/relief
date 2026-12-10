@@ -226,6 +226,15 @@ button.btn{border:0;font:inherit;cursor:pointer}
 }
 @media(max-width:430px){.hx-pill:not(.lime):not(.lang){display:none}}
 @media(prefers-reduced-motion:reduce){.hx-ring{animation:none}.hx *,.hx-loader{transition:none!important}}
+.demo{margin:2.2rem 0 clamp(2.4rem,5vw,3.6rem)}
+.demo-cadre{position:relative;border-radius:22px;overflow:hidden;background:#dcdcd8;box-shadow:0 24px 60px rgba(16,22,31,.16)}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.demo-pause{position:absolute;right:.9rem;bottom:.9rem;border:0;border-radius:999px;padding:.55rem 1rem;font:inherit;font-size:.85rem;font-weight:600;color:#fff;background:rgba(17,18,20,.78);cursor:pointer}
+.demo-pause:hover{background:#111214}.demo-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.demo figcaption{display:grid;gap:1rem;margin-top:1.3rem}.demo figcaption p{margin:0;max-width:62ch;color:var(--doux)}
+.demo-mesures{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.demo-mesures li{background:var(--fond);color:var(--encre);font-size:.88rem;font-weight:500;padding:.4em .9em;border-radius:999px}
+#outil .pas{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:1.9rem clamp(1.5rem,4vw,3rem)}
 
 /* ===== Version anglaise : demande d'étude et étude de cas France ===== */
 .hx-scan h2{max-width:20ch;margin-bottom:0}
@@ -480,3 +489,10 @@ try{const r=await fetch('/etude',{method:'POST',headers:{'Content-Type':'applica
 if(j.erreur){e.textContent=j.erreur;go.disabled=false}else{f.querySelectorAll('label,button').forEach(x=>x.hidden=true);e.textContent='Thank you. We will reply within a few days at the address you gave.'}}
 catch(err){e.textContent='Sending failed. Please try again in a moment.';go.disabled=false}})})();
 </script>
+<script>(function(){var v=document.getElementById('demo-video'),b=document.getElementById('demo-pause');if(!v||!b)return;
+var calme=matchMedia('(prefers-reduced-motion: reduce)').matches,voulu=!calme,vu=false;
+function maj(){b.textContent=v.paused?'Lire':'Pause';b.setAttribute('aria-pressed',String(v.paused))}
+function jouer(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+b.addEventListener('click',function(){voulu=v.paused;if(voulu)jouer();else v.pause()});v.addEventListener('play',maj);v.addEventListener('pause',maj);maj();
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vu=e[0].isIntersecting;if(vu&&voulu)jouer();else v.pause()},{threshold:.35}).observe(v);
+})()</script>

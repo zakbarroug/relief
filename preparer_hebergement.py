@@ -26,7 +26,7 @@ shutil.copy2(BPE, H / 'donnees' / 'BPE25.parquet')
 shutil.copy2(ICI / 'site_relief' / 'relief.html', H / 'site_relief' / 'relief.html')
 import traduire_site; traduire_site.construire()          # la page anglaise, reconstruite à partir de la page française
 shutil.copy2(ICI / 'site_relief' / 'relief_en.html', H / 'site_relief' / 'relief_en.html')
-for f in (ICI / 'site_relief' / 'photos').glob('*.jpg'):
+for f in [*(ICI / 'site_relief' / 'photos').glob('*.jpg'), *(ICI / 'site_relief' / 'photos').glob('*.mp4')]:
     shutil.copy2(f, H / 'site_relief' / 'photos' / f.name)
 
 (H / 'requirements.txt').write_text('numpy\npandas\npyarrow\npyproj\nscipy\nrequests\npillow\nopenpyxl\n', encoding='utf8')

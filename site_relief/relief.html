@@ -225,6 +225,15 @@ button.btn{border:0;font:inherit;cursor:pointer}
 }
 @media(max-width:430px){.hx-pill:not(.lime):not(.lang){display:none}}
 @media(prefers-reduced-motion:reduce){.hx-ring{animation:none}.hx *,.hx-loader{transition:none!important}}
+.demo{margin:2.2rem 0 clamp(2.4rem,5vw,3.6rem)}
+.demo-cadre{position:relative;border-radius:22px;overflow:hidden;background:#dcdcd8;box-shadow:0 24px 60px rgba(16,22,31,.16)}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.demo-pause{position:absolute;right:.9rem;bottom:.9rem;border:0;border-radius:999px;padding:.55rem 1rem;font:inherit;font-size:.85rem;font-weight:600;color:#fff;background:rgba(17,18,20,.78);cursor:pointer}
+.demo-pause:hover{background:#111214}.demo-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.demo figcaption{display:grid;gap:1rem;margin-top:1.3rem}.demo figcaption p{margin:0;max-width:62ch;color:var(--doux)}
+.demo-mesures{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.demo-mesures li{background:var(--fond);color:var(--encre);font-size:.88rem;font-weight:500;padding:.4em .9em;border-radius:999px}
+#outil .pas{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:1.9rem clamp(1.5rem,4vw,3rem)}
 </style>
 
 <a class="saut" href="#e-form">Aller au scan</a>
@@ -288,14 +297,18 @@ button.btn{border:0;font:inherit;cursor:pointer}
 </div></section>
 
 <section id="outil" class="gris"><div class="w"><h2>Comment on s’y prend.</h2>
-<div class="deux hautes">
-<div class="orbite"><div class="anneau"></div><img src="photos/brest-rond.jpg" width="520" height="520" loading="lazy" alt="Immeubles d'habitation à Brest, quartier de Recouvrance"><ul><li style="--a:0deg"><span>Revenus des ménages</span></li><li style="--a:51deg"><span>Cluster de pauvreté</span></li><li style="--a:103deg"><span>Logement social</span></li><li style="--a:154deg"><span>Copropriétés anciennes</span></li><li style="--a:206deg"><span>Transports</span></li><li style="--a:257deg"><span>Écoles, santé, culture</span></li><li style="--a:309deg"><span>Emplois</span></li></ul></div>
+<figure class="demo">
+<div class="demo-cadre"><video id="demo-video" poster="photos/demo-outil.jpg" muted playsinline loop preload="none" width="1280" height="800" aria-label="Un scan filmé dans l’outil : l’adresse et le programme sont saisis, la fiche de diagnostic s’ouvre, puis les quartiers jumeaux s’affichent sur la carte, colorés selon leur évolution."><source src="photos/demo-outil.mp4" type="video/mp4"></video>
+<button class="demo-pause" id="demo-pause" type="button" aria-pressed="false">Pause</button></div>
+<figcaption><p>Un vrai scan, filmé dans l’outil : 120 logements avenue Jean Jaurès, à Argenteuil. La fiche de diagnostic s’ouvre, puis les quartiers jumeaux s’affichent sur la carte. C’est ce que vous recevez.</p>
+<ul class="demo-mesures" aria-label="Ce que le scan mesure"><li>Revenus des ménages</li><li>Cluster de pauvreté</li><li>Logement social</li><li>Copropriétés anciennes</li><li>Transports</li><li>Écoles, santé, culture</li><li>Emplois</li></ul></figcaption>
+</figure>
 <ol class="pas">
 <li><h3>On part de votre terrain</h3><p>Une adresse ou un contour dessiné sur la carte, et le programme envisagé : combien de logements, de quel type.</p></li>
 <li><h3>On mesure tout ce qui l’entoure</h3><p>Dans un rayon de 500 mètres : qui habite là, combien de logements sociaux, quelles copropriétés, quels équipements, quels transports, quels emplois, et l’évolution du quartier depuis dix ans. On regarde aussi s’il touche un cluster de pauvreté, c’est-à-dire un ensemble d’îlots voisins où les ménages à bas revenus sont déjà concentrés.</p></li>
 <li><h3>On cherche les quartiers jumeaux</h3><p>Parmi 4 507 opérations de logement social déjà livrées en France, on retient celles posées dans des quartiers qui avaient le même profil que le vôtre.</p></li>
 <li><h3>On regarde ce qu’ils sont devenus</h3><p>Avant, après, et par rapport à des quartiers de même profil où rien n’a été construit. C’est ce qui sépare l’effet du programme de la tendance générale.</p></li>
-<li><h3>On vous rend un diagnostic détaillé</h3><p>Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.</p></li></ol></div>
+<li><h3>On vous rend un diagnostic détaillé</h3><p>Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.</p></li></ol>
 </div></section>
 
 <section class="photo fin" id="contact"><div class="w"><h2>Chaque territoire mérite une analyse à sa mesure.</h2>
@@ -465,3 +478,10 @@ try{const r=await fetch('/etude',{method:'POST',headers:{'Content-Type':'applica
 if(j.erreur){e.textContent=j.erreur;go.disabled=false}else{f.querySelectorAll('label,button').forEach(x=>x.hidden=true);e.textContent='Merci. Nous revenons vers vous sous quelques jours à l’adresse indiquée.'}}
 catch(err){e.textContent='L’envoi a échoué. Réessayez dans un instant.';go.disabled=false}})})();
 </script>
+<script>(function(){var v=document.getElementById('demo-video'),b=document.getElementById('demo-pause');if(!v||!b)return;
+var calme=matchMedia('(prefers-reduced-motion: reduce)').matches,voulu=!calme,vu=false;
+function maj(){b.textContent=v.paused?'Lire':'Pause';b.setAttribute('aria-pressed',String(v.paused))}
+function jouer(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+b.addEventListener('click',function(){voulu=v.paused;if(voulu)jouer();else v.pause()});v.addEventListener('play',maj);v.addEventListener('pause',maj);maj();
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vu=e[0].isIntersecting;if(vu&&voulu)jouer();else v.pause()},{threshold:.35}).observe(v);
+})()</script>

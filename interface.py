@@ -67,7 +67,7 @@ def page_anglaise():
 # Langue de l'accueil : la France et ses territoires d'outre-mer en français, le reste du monde en anglais (pays vu par Cloudflare)
 FRANCE = {'FR', 'GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'BL', 'MF', 'NC', 'PF', 'WF', 'TF'}
 ROBOTS = re.compile(r'bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|linkedin|slack|telegram|discord|embed', re.I)
-TYPES = {'.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json'}
+TYPES = {'.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.mp4': 'video/mp4'}
 
 
 def essai_deja_fait(cle, marquer=False):
@@ -105,6 +105,19 @@ class Serveur(BaseHTTPRequestHandler):
         b = corps if isinstance(corps, bytes) else corps.encode('utf8')
         self.send_response(code); self.send_header('Content-Type', type_); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 
+    def envoyer_film(self, f):
+        """Un film se lit par morceaux : les navigateurs (Safari surtout) demandent des plages d'octets."""
+        b = f.read_bytes(); n = len(b); m = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range', '').strip())
+        if m and (m.group(1) or m.group(2)):
+            a = int(m.group(1)) if m.group(1) else max(0, n - int(m.group(2))); z = min(int(m.group(2)), n - 1) if m.group(1) and m.group(2) else n - 1
+            if a > z or a >= n:
+                self.send_response(416); self.send_header('Content-Range', f'bytes */{n}'); self.send_header('Content-Length', '0'); return self.end_headers()
+            self.send_response(206); self.send_header('Content-Range', f'bytes {a}-{z}/{n}'); b = b[a:z + 1]
+        else:
+            self.send_response(200)
+        self.send_header('Content-Type', 'video/mp4'); self.send_header('Accept-Ranges', 'bytes'); self.send_header('Cache-Control', 'public, max-age=86400')
+        self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+
     def rediriger(self, vers, temoin=None):
         self.send_response(302); self.send_header('Location', vers); self.send_header('Cache-Control', 'no-store')
         if temoin:
@@ -137,6 +150,8 @@ class Serveur(BaseHTTPRequestHandler):
             return self.envoyer(200, entete('en') + page_anglaise() + '</body></html>', 'text/html; charset=utf-8')
         if chemin.startswith('/photos/'):
             f = SITE / 'photos' / Path(chemin).name                       # nom de fichier seul : pas de remontée dans les dossiers
+            if f.is_file() and f.suffix == '.mp4':
+                return self.envoyer_film(f)
             return self.envoyer(200, f.read_bytes(), TYPES.get(f.suffix, 'application/octet-stream')) if f.is_file() and f.suffix in TYPES else self.envoyer(404, '{}')
         if chemin == '/scan':                     # la carte de l'outil ; sur le port public, en version visiteur (essai gratuit)
             page = PAGE_FICHIER.read_text(encoding='utf8')
