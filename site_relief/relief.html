@@ -39,6 +39,7 @@ svg.m{width:34px;height:34px;fill:var(--calme);flex:none}svg.m.r{fill:var(--soci
 .e{font-weight:500;font-size:.82rem;padding-top:.2rem}
 .e::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.4rem;background:currentColor}
 .a{color:var(--pauvre)}.v{color:var(--vigil)}.f{color:var(--bon)}
+.fin .courriel{font-size:.98rem}.fin .courriel a{color:#fff;font-weight:600;text-underline-offset:3px}
 .fin{background-image:linear-gradient(rgba(8,13,22,.78),rgba(8,13,22,.78)),url(photos/brest.jpg);background-color:var(--nuit)}
 .fin h2{max-width:20ch}
 .cine{position:relative;aspect-ratio:16/9;min-height:360px;border-radius:18px;overflow:hidden;background:var(--nuit);margin-top:2.5rem}
@@ -234,25 +235,34 @@ button.btn{border:0;font:inherit;cursor:pointer}
 .demo-mesures{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .demo-mesures li{background:var(--fond);color:var(--encre);font-size:.88rem;font-weight:500;padding:.4em .9em;border-radius:999px}
 #outil .pas{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:1.9rem clamp(1.5rem,4vw,3rem)}
+
+.ov{--n:#000;--b:#fff;--g:#a4a6ab;background:var(--n);color:var(--b);font-family:"Inter Tight","Segoe UI",system-ui,sans-serif;padding:0 max(22px,env(safe-area-inset-left,0px)) clamp(2.5rem,6vw,5rem)}
+.ov-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;max-width:1240px;margin:0 auto;padding:1.2rem 0}
+.ov-marque{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.3rem;letter-spacing:-.02em;color:inherit;text-decoration:none;justify-self:start}.ov-marque svg{width:1.15em;height:1.15em}
+.ov-liens{display:flex;gap:1.8rem;font-size:.95rem}.ov-liens a{color:var(--g);text-decoration:none}.ov-liens a:hover{color:var(--b)}
+.ov-actions{display:flex;gap:.5rem;justify-self:end}
+.ov-b{display:inline-flex;align-items:center;border-radius:999px;padding:.6rem 1.05rem;font-weight:600;font-size:.92rem;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.ov-b.plein{background:var(--b);color:var(--n)}.ov-b.plein:hover{background:#e4e4e1}.ov .ov-b.fin{background:transparent;color:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}.ov-b.fin:hover{box-shadow:inset 0 0 0 1px var(--b)}
+.ov-b.grand{padding:.9rem 1.5rem;font-size:1.02rem}.ov a:focus-visible,.ov button:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+.ov h1{margin:0;font-weight:700;letter-spacing:-.04em;line-height:1.02;text-wrap:balance;font-size:clamp(2.3rem,6.2vw,5.2rem)}
+.ov-texte p{margin:0;color:var(--g);font-size:clamp(1.02rem,1.5vw,1.2rem);line-height:1.5;max-width:56ch}
+.ov-choix{display:flex;flex-wrap:wrap;gap:.7rem}
+.ov-film{position:relative;border-radius:24px;overflow:hidden;background:#1b1c1e;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 90px rgba(0,0,0,.55)}
+.ov-film video{display:block;width:100%;height:auto;aspect-ratio:1162/1146}
+body{margin:0}
+.ov-pause{position:absolute;right:.9rem;top:.9rem;border:0;border-radius:999px;padding:.5rem .95rem;font:inherit;font-size:.85rem;font-weight:600;color:#fff;background:rgba(17,18,20,.8);cursor:pointer}
+@media(max-width:900px){.ov-liens{display:none}.ov-nav{grid-template-columns:1fr auto}}
+@media(max-width:480px){.ov-actions .fin{display:none}}
+.ov{min-height:100svh;display:flex;flex-direction:column}.ov-deux{flex:1;max-width:1240px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding-top:clamp(1.5rem,4vw,3rem)}
+.ov-texte{display:grid;gap:1.6rem}.ov h1{font-size:clamp(2.2rem,4.6vw,4.2rem)}
+.ov-film{background:#0b0c0e;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+@media(max-width:900px){.ov-deux{grid-template-columns:1fr}}
 </style>
 
 <a class="saut" href="#e-form">Aller au scan</a>
-<div class="hx" id="hx">
-<div class="hx-loader" id="hx-loader" aria-hidden="true"><div class="hx-orb"><div class="hx-mark"><div class="hx-ring"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i></div><svg viewBox="-10 -10 20 20"><polygon points="0.0,-9.2 5.5,-4.4 5.4,1.2 3.6,7.4 -2.1,4.3 -6.4,1.5 -6.1,-4.9" fill="currentColor"/></svg></div><div class="hx-name">Relief</div></div></div>
-<div class="hx-track" id="hx-track"><div class="hx-scene">
-<video id="hx-video" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/33150b94-09f7-47da-a7c9-3ae76c2dd7eb.jpg" aria-hidden="true" tabindex="-1"></video>
-<div class="hx-shade"></div>
-<nav class="hx-nav" aria-label="Navigation">
-<div class="hx-links"><a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a></div>
-<a class="hx-brand" href="#hx" aria-label="Relief"><svg viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="0.0,-9.2 5.5,-4.4 5.4,1.2 3.6,7.4 -2.1,4.3 -6.4,1.5 -6.1,-4.9" fill="currentColor"/></svg>Relief</a>
-<div class="hx-actions"><a class="hx-pill lang" href="/en?langue=en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="hx-pill" href="#contact">Contact</a><a class="hx-pill lime" href="#e-form">Scanner ce terrain</a></div>
-</nav>
-<div class="hx-copy"><div class="hx-head" id="hx-head"><h1>Avant de construire ici,<br> découvrez ce qui s’est passé ailleurs.</h1>
-<p>Identifiez les territoires jumeaux de votre projet. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.</p></div></div>
-<div class="hx-cue" id="hx-cue" aria-hidden="true"><span>Comment on s’y prend<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1v10M2 7l4 4 4-4"/></svg></span><i></i></div>
-<ol class="hx-steps" id="hx-steps"><li class="hx-step on"><span class="hx-num">01</span><p class="hx-title">On part de votre terrain</p><div class="hx-body"><div><p>Une adresse ou un contour dessiné sur la carte, et le programme envisagé : combien de logements, de quel type.</p></div></div></li><li class="hx-step"><span class="hx-num">02</span><p class="hx-title">On mesure tout ce qui l’entoure</p><div class="hx-body"><div><p>Dans un rayon de 500 mètres : qui habite là, combien de logements sociaux, quelles copropriétés, quels équipements, quels transports, quels emplois, et l’évolution du quartier depuis dix ans. On regarde aussi s’il touche un cluster de pauvreté, c’est-à-dire un ensemble d’îlots voisins où les ménages à bas revenus sont déjà concentrés.</p></div></div></li><li class="hx-step"><span class="hx-num">03</span><p class="hx-title">On cherche les quartiers jumeaux</p><div class="hx-body"><div><p>Parmi 4 507 opérations de logement social déjà livrées en France, on retient celles posées dans des quartiers qui avaient le même profil que le vôtre.</p></div></div></li><li class="hx-step"><span class="hx-num">04</span><p class="hx-title">On regarde ce qu’ils sont devenus</p><div class="hx-body"><div><p>Avant, après, et par rapport à des quartiers de même profil où rien n’a été construit. C’est ce qui sépare l’effet du programme de la tendance générale.</p></div></div></li><li class="hx-step"><span class="hx-num">05</span><p class="hx-title">On vous rend un diagnostic détaillé</p><div class="hx-body"><div><p>Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.</p></div></div></li></ol>
-</div></div>
-</div>
+<header class="ov" id="ov"><nav class="ov-nav" aria-label="Navigation"><a class="ov-marque" href="#ov" aria-label="Relief"><svg viewBox="-10 -10 20 20" aria-hidden="true"><polygon points="0.0,-9.2 5.5,-4.4 5.4,1.2 3.6,7.4 -2.1,4.3 -6.4,1.5 -6.1,-4.9" fill="currentColor"/></svg>Relief</a>
+<div class="ov-liens"><a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a></div>
+<div class="ov-actions"><a class="ov-b fin" href="/en?langue=en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="ov-b fin" href="#contact">Contact</a><a class="ov-b plein" href="#e-form">Scanner ce terrain</a></div></nav><div class="ov-deux"><div class="ov-texte"><h1>Avant de construire ici,<br> découvrez ce qui s’est passé ailleurs.</h1><p>Identifiez les territoires jumeaux de votre projet. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.</p><p class="ov-choix"><a class="ov-b plein grand" href="#e-form">Scanner ce terrain</a><a class="ov-b fin grand" href="#outil">Comment on s’y prend</a></p></div><div class="ov-film"><video id="ov-video" poster="photos/ouverture-nuit.jpg" muted playsinline loop preload="metadata" width="1162" height="1146" aria-label="L’outil Relief : les quartiers jumeaux d’un terrain d’Argenteuil apparaissent sur la carte, puis la vue plonge sur deux d’entre eux avec leurs chiffres."><source src="photos/ouverture-nuit.mp4" type="video/mp4"></video><button class="ov-pause" id="ov-pause" type="button">Pause</button></div></div></header>
 <section class="photo hx-scan" id="scanner"><div class="w hero">
 <form class="scan" id="e-form">
 <label class="large">Adresse du terrain<input id="e-adresse" required placeholder="12 rue des Lilas, Trappes" autocomplete="off"></label>
@@ -314,6 +324,7 @@ button.btn{border:0;font:inherit;cursor:pointer}
 <section class="photo fin" id="contact"><div class="w"><h2>Chaque territoire mérite une analyse à sa mesure.</h2>
 <p>Collectivités, bailleurs sociaux et aménageurs, nous vous accompagnons dans l’évaluation des enjeux sociaux et territoriaux de vos projets de logement abordable.</p>
 <p><button class="btn" id="etude-ouvrir" type="button" aria-expanded="false" aria-controls="etude">Demander une étude personnalisée</button></p>
+<p class="courriel">Ou écrivez-nous directement : <a href="mailto:contact@relief.city">contact@relief.city</a></p>
 <form class="scan etude" id="etude" hidden>
 <label>Type d’organisme<select id="et-organisme" required><option value="" disabled selected>Choisir</option><option>Collectivité</option><option>Bailleur social</option><option>Aménageur</option><option>Promoteur</option><option>Service de l’État</option><option>Autre</option></select></label>
 <label>Territoire concerné<input id="et-territoire" required maxlength="120" placeholder="commune, quartier, intercommunalité"></label>
@@ -324,61 +335,10 @@ button.btn{border:0;font:inherit;cursor:pointer}
 <p class="petit" id="et-etat" aria-live="polite">Votre demande nous parvient directement. Elle n’est utilisée que pour vous répondre.</p></form></div></section>
 
 </main>
-<script>
-(function(){
-// ---- Ouverture : le défilement pilote le clip, le titre, les étapes ----
-'use strict';
-var root=document.getElementById('hx');if(!root)return;
-var track=document.getElementById('hx-track'),v=document.getElementById('hx-video'),head=document.getElementById('hx-head'),steps=document.getElementById('hx-steps'),rows=[].slice.call(steps.children),cue=document.getElementById('hx-cue'),cueLine=cue.querySelector('i'),loader=document.getElementById('hx-loader');
-var Q=new URLSearchParams(location.search),REC=Q.get('rec')==='1',FIXE=Q.has('p')?Math.max(0,Math.min(1,parseFloat(Q.get('p'))||0)):null;
-var calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function clamp(x){return x<0?0:x>1?1:x}
-function eio(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
-function etendue(){return track.offsetHeight-innerHeight}
-function haut(){return track.getBoundingClientRect().top+scrollY}
-function progres(){var r=etendue();return r>0?clamp((scrollY-haut())/r):0}
-function aller(x){scrollTo(0,haut()+x*etendue())}
-v.src=matchMedia('(max-width:900px)').matches?'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/9a30e5e9-9f03-4755-9bc1-7bcf1510aab3.mp4':'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/65fdef53-5686-4659-8761-52d61bf1a4f7.mp4';
-// L'interface est une pure fonction de p
-var SEUILS=[.40,.55,.70,.85],p=0,actif=0;
-function ui(){
- var h=eio(clamp(p/.38));
- head.style.transform='translateY('+(-34*h).toFixed(3)+'vh) rotateX('+(62*h).toFixed(3)+'deg) scale('+(1-.12*h).toFixed(4)+')';
- head.style.opacity=(1-clamp((p-.10)/.14)).toFixed(3);
- var o=clamp((p-.08)/.16);
- steps.style.opacity=o.toFixed(3);steps.style.transform='translateY('+((1-o)*40).toFixed(1)+'px)';
- var a=0;for(var i=0;i<SEUILS.length;i++)if(p>=SEUILS[i])a=i+1;
- if(a!==actif){actif=a;rows.forEach(function(r,k){r.classList.toggle('on',k===a)})}
- cueLine.style.transform='scaleX('+(1-clamp(p/.10)).toFixed(3)+')';
- cue.style.opacity=(1-clamp((p-.04)/.08)).toFixed(3);
-}
-// Le clip suit, avec un léger amorti ; on ne redemande une image que si la précédente est arrivée
-var duree=0,cur=0;
-function chercher(){if(!duree||v.seeking)return;if(Math.abs(cur-v.currentTime)>1/60)v.currentTime=cur}
-v.addEventListener('seeked',chercher);
-v.addEventListener('loadedmetadata',function(){duree=v.duration||0;
- if(matchMedia('(pointer: coarse)').matches){var q=v.play();if(q&&q.then)q.then(function(){v.pause()}).catch(function(){})}});
-function image(){
- p=FIXE!==null?FIXE:progres();
- var cible=p*Math.max(0,duree-1/48);
- cur=(calme||REC||FIXE!==null)?cible:cur+(cible-cur)*.2;
- chercher();ui();requestAnimationFrame(image);
-}
-// Chargement : s'efface 350 ms après la première image du clip, ou au bout de 3,5 s
-if(REC||FIXE!==null){loader.remove()}
-else{var parti=false,partir=function(d){if(parti)return;parti=true;setTimeout(function(){loader.classList.add('out')},d)};
- v.addEventListener('loadeddata',function(){partir(350)});if(v.readyState>=2)partir(350);setTimeout(function(){partir(0)},3500)}
-// Mode enregistrement (?rec=1) : une animation de 6,5 s pilote p — pause 0,55 s, survol linéaire de 5,04 s, pause
-if(REC){
- history.scrollRestoration='manual';
- var H=.55,G=5.04,T=6.5,temoin=document.createElement('i');temoin.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';root.appendChild(temoin);
- var anim=temoin.animate([{opacity:0,offset:0},{opacity:0,offset:H/T},{opacity:1,offset:(H+G)/T},{opacity:1,offset:1}],{duration:T*1000,fill:'both',easing:'linear'});
- (function mener(){aller(parseFloat(getComputedStyle(temoin).opacity)||0);if(anim.playState!=='finished')requestAnimationFrame(mener)})();
- window.__recTime=function(video,t){var x=clamp((t-H)/G);anim.pause();aller(x);p=x;ui();return x*Math.max(0,((video&&video.duration)||G)-1/48)};
-}
-ui();requestAnimationFrame(image);
-})();
-</script>
+<script>(function(){var v=document.getElementById('ov-video'),b=document.getElementById('ov-pause');if(!v||!b)return;var voulu=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function maj(){b.textContent=v.paused?'Lire':'Pause'}function jouer(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+b.addEventListener('click',function(){voulu=v.paused;if(voulu)jouer();else v.pause()});v.addEventListener('play',maj);v.addEventListener('pause',maj);maj();
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){if(e[0].isIntersecting&&voulu)jouer();else v.pause()},{threshold:.25}).observe(v)})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){

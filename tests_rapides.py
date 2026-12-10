@@ -186,7 +186,7 @@ print('\n— Page d\u2019accueil anglaise')
 import re, pandas as pd, traduire_site
 n = traduire_site.construire(); en = (traduire_site.SITE / 'relief_en.html').read_text(encoding='utf8')
 verifier("La page anglaise se construit à partir de la page française, sans texte français restant", n > 50000 and 'Request a study' in en and 'Scanner ce terrain' not in en)
-verifier("Elle garde l'ouverture et l'animation, et remplace le scan par la demande d'étude", all(x in en for x in ('id="hx-video"', 'id="cine"', 'id="et-pays"')) and 'id="e-adresse"' not in en)
+verifier("Elle garde l'ouverture et l'animation, et remplace le scan par la demande d'étude", all(x in en for x in ('id="ov-video"', 'id="cine"', 'id="et-pays"')) and 'id="e-adresse"' not in en)
 poids = pd.read_csv(A.D / 'effets.csv', encoding='utf-8-sig'); inter = poids[poids['groupe'].str.contains('interm') & poids['groupe'].str.startswith('poids')]; poids = poids[poids['groupe'].str.startswith('poids') & ~poids['groupe'].str.contains('interm')]
 barres = [float(v) for v in re.findall(r'--v:([\d.]+)', en)]; effectifs = [int(v.replace(',', '')) for v in re.findall(r'data-n="([\d,]+) programmes"', en)]
 verifier("Les cinq barres de l'étude de cas France reprennent donnees/effets.csv (parts et effectifs)", barres == [round(v, 1) for v in poids['forte_hausse_pct']] and effectifs == list(poids['n']),

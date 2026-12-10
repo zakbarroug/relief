@@ -148,15 +148,18 @@ let carte=null;try{carte=new maplibregl.Map({container:'carte',center:[2.5,46.7]
 const c=f=>{if(carte)f(carte)};          // tout ce qui touche la carte passe par ici : sans carte, rien ne casse
 if(!carte){const d=document.createElement('div');d.className='sans-carte';d.innerHTML='<p><b>La carte 3D ne peut pas s’afficher dans ce navigateur</b> (WebGL désactivé ou non pris en charge). Le scan fonctionne quand même : indiquez l’adresse du terrain et le programme, puis « Scanner le site ». La fiche contient sa propre carte.</p>';$('carte').replaceWith(d);for(const x of document.querySelectorAll('.outils,.ronds'))x.style.display='none';$('mode').textContent='Sans carte, le site se désigne par son adresse.'}
 let pret=false,point=null,marqueur=null,sommets=[],dessin=false,site=null;const vide={type:'FeatureCollection',features:[]};
-let plan=true;
+let plan=true;const nuit=new URLSearchParams(location.search).get('carte')==='nuit';     // carte de nuit : fond noir, bâtiments en gris sombre
+const NUIT=[['p-fond','background-color','#0b0c0e'],['p-resid','fill-color','#131417'],['p-vert','fill-color','#101512'],['p-parc','fill-color','#101512'],['p-eau','fill-color','#05070a'],['p-rail','line-color','#33353b'],['p-rues','line-color','#26282d'],['p-limites','line-color','#2c2e34'],['p-noms','text-color','#8f9299'],['p-noms','text-halo-color','#0b0c0e'],['jx-zone-fond','fill-opacity',['case',CHOISI,.2,.09]]];
 function habiller(){const v=x=>x?'visible':'none';for(const l of carte.getStyle().layers){if(l.id.startsWith('p-'))carte.setLayoutProperty(l.id,'visibility',v(plan))}
  carte.setLayoutProperty('photo','visibility',v(!plan));
- carte.setPaintProperty('volumes','fill-extrusion-color',plan?['interpolate',['linear'],['coalesce',['get','render_height'],6],3,'#e1e0db',15,'#c9c8c2',40,'#a9a8a1']:'#f4f1ea');
+ const sombre=plan&&nuit;if(sombre)for(const [l,k,v] of NUIT)carte.setPaintProperty(l,k,v);
+ carte.setPaintProperty('volumes','fill-extrusion-color',sombre?['interpolate',['linear'],['coalesce',['get','render_height'],6],3,'#1c1e22',15,'#2c2f35',40,'#474b53']:plan?['interpolate',['linear'],['coalesce',['get','render_height'],6],3,'#e1e0db',15,'#c9c8c2',40,'#a9a8a1']:'#f4f1ea');
  carte.setPaintProperty('volumes','fill-extrusion-opacity',plan?.95:.5);
- carte.setPaintProperty('villes','text-color',plan?'#26241f':'#ffffff');carte.setPaintProperty('villes','text-halo-color',plan?'rgba(255,255,255,.9)':'rgba(0,0,0,.65)');
- carte.setPaintProperty('jx-noms','text-color',plan?'#111214':'#ffffff');carte.setPaintProperty('jx-noms','text-halo-color',plan?'rgba(255,255,255,.95)':'rgba(0,0,0,.7)');
- carte.setPaintProperty('rayon-bord','line-color',plan?'#111214':'#ffffff');carte.setPaintProperty('terrain-bord','line-color',plan?'#111214':'#ffffff');
- document.querySelector('.gauche').classList.toggle('plan',plan);$('fond-carte').textContent=plan?'Photo aérienne':'Plan 3D'}
+ const clair=plan&&!nuit,encre=clair?'#111214':'#ffffff',halo=clair?'rgba(255,255,255,.9)':'rgba(0,0,0,.7)';
+ carte.setPaintProperty('villes','text-color',encre);carte.setPaintProperty('villes','text-halo-color',halo);carte.setPaintProperty('jx-noms','text-color',encre);carte.setPaintProperty('jx-noms','text-halo-color',halo);
+ carte.setPaintProperty('rayon-bord','line-color',encre);carte.setPaintProperty('terrain-bord','line-color',encre);
+ carte.setPaintProperty('jx-points','circle-stroke-color',clair?['case',CHOISI,'#111214','#ffffff']:['case',CHOISI,'#ffffff','#0b0c0e']);
+ document.querySelector('.gauche').classList.toggle('plan',clair);$('fond-carte').textContent=plan?'Photo aérienne':'Plan 3D'}
 c(m=>m.on('load',()=>{pret=true;habiller();habillerJumeaux();filtrer()}));$('fond-carte').onclick=()=>{plan=!plan;if(pret)habiller()};
 const donnee=(nom,d)=>c(m=>{const f=()=>m.getSource(nom).setData(d);pret?f():m.once('load',f)});
 function poser(p){if(marqueur){marqueur.remove();marqueur=null}if(p&&carte){const e=document.createElement('div');e.className='repere';marqueur=new maplibregl.Marker({element:e}).setLngLat([p[1],p[0]]).addTo(carte)}}

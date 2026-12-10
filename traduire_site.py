@@ -67,6 +67,7 @@ CONTACT = '''<section class="photo fin" id="contact"><div class="w"><h2>Every te
 <p>City governments, housing agencies, developers and funders: we help you weigh the social and territorial stakes of your affordable-housing projects.</p>
 <p>What we can measure depends on the data your country publishes. Every study starts with a review of that data, at no cost, so you know what is possible before you commit.</p>
 <p><a class="btn" href="#demande">Request a tailored study</a></p>
+<p class="courriel">Or write to us directly: <a href="mailto:contact@relief.city">contact@relief.city</a></p>
 </div></section>'''
 
 SCRIPT = '''<script>
@@ -119,28 +120,16 @@ PAIRES = [
     ('<a class="saut" href="#e-form">Aller au scan</a>', '<a class="saut" href="#demande">Skip to the study request</a>'),
     ('<a href="#phenomene">Qu’est-ce que la ségrégation résidentielle ?</a><a href="#outil">Comment on s’y prend</a>',
      '<a href="#phenomene">What is residential segregation?</a><a href="#france">France, our test country</a>'),
-    ('<a class="hx-pill lang" href="/en?langue=en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="hx-pill" href="#contact">Contact</a><a class="hx-pill lime" href="#e-form">Scanner ce terrain</a>',
-     '<a class="hx-pill lang" href="/?langue=fr" hreflang="fr" lang="fr" aria-label="Version française">FR</a><a class="hx-pill lime" href="#demande">Request a study</a>'),
+    ('<a class="ov-b fin" href="/en?langue=en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="ov-b fin" href="#contact">Contact</a><a class="ov-b plein" href="#e-form">Scanner ce terrain</a>',
+     '<a class="ov-b fin" href="/?langue=fr" hreflang="fr" lang="fr" aria-label="Version française">FR</a><a class="ov-b plein" href="#demande">Request a study</a>'),
+    ('<a class="ov-b plein grand" href="#e-form">Scanner ce terrain</a><a class="ov-b fin grand" href="#outil">Comment on s’y prend</a>',
+     '<a class="ov-b plein grand" href="#demande">Request a study</a><a class="ov-b fin grand" href="#france">France, our test country</a>'),
+    ('L’outil Relief : les quartiers jumeaux d’un terrain d’Argenteuil apparaissent sur la carte, puis la vue plonge sur deux d’entre eux avec leurs chiffres.',
+     'The Relief tool, shown on France: the twin neighbourhoods of a site in Argenteuil appear on the map, then the view dives onto two of them with their figures.'),
+    ("'Lire':'Pause'", "'Play':'Pause'"),
     ('Avant de construire ici,<br> découvrez ce qui s’est passé ailleurs.', 'Before you build here,<br> see what happened elsewhere.'),
     ('Identifiez les territoires jumeaux de votre projet. Découvrez les programmes qui y ont été réalisés et comment la mixité sociale et les conditions de vie des habitants ont évolué.',
      'Find the twin neighbourhoods of your project. See which housing programmes were built there, and how social mix and living conditions changed afterwards.'),
-    ('<span>Comment on s’y prend<svg', '<span>How it works<svg'),
-    # les cinq étapes de l'ouverture
-    ('On part de votre terrain', 'We start from your site'),
-    ('Une adresse ou un contour dessiné sur la carte, et le programme envisagé : combien de logements, de quel type.',
-     'An address or an outline drawn on the map, and the programme you have in mind: how many homes, of which type.'),
-    ('On mesure tout ce qui l’entoure', 'We measure everything around it'),
-    ('Dans un rayon de 500 mètres : qui habite là, combien de logements sociaux, quelles copropriétés, quels équipements, quels transports, quels emplois, et l’évolution du quartier depuis dix ans. On regarde aussi s’il touche un cluster de pauvreté, c’est-à-dire un ensemble d’îlots voisins où les ménages à bas revenus sont déjà concentrés.',
-     'Within 500 metres: who lives there, how much social housing, which condominiums, which services, transport and jobs, and how the neighbourhood has changed over ten years. We also check whether it touches a poverty cluster, a group of adjacent blocks where low-income households are already concentrated.'),
-    ('On cherche les quartiers jumeaux', 'We look for its twin neighbourhoods'),
-    ('Parmi 4 507 opérations de logement social déjà livrées en France, on retient celles posées dans des quartiers qui avaient le même profil que le vôtre.',
-     'Among the housing programmes already delivered, we keep those built in neighbourhoods that had the same profile as yours. In France, our test country, the catalogue holds 4,507 of them.'),
-    ('On regarde ce qu’ils sont devenus', 'We look at what became of them'),
-    ('Avant, après, et par rapport à des quartiers de même profil où rien n’a été construit. C’est ce qui sépare l’effet du programme de la tendance générale.',
-     'Before, after, and against neighbourhoods of the same profile where nothing was built. That is what separates the effect of the programme from the general trend.'),
-    ('On vous rend un diagnostic détaillé', 'You get a detailed diagnostic'),
-    ('Des points d’attention classés en alerte, vigilance ou favorable, chacun avec ses chiffres et des exemples réels, cités par commune et par rue.',
-     'Points of attention ranked as alert, watch or favourable, each with its figures and real examples, named by town and street.'),
     # l'animation
     ('Préserver les équilibres sociaux du territoire', 'Protect the social balance of a neighbourhood'),
     ('En étudiant les opérations réalisées dans des contextes comparables, Relief vous aide à identifier les facteurs de fragilisation d’un territoire et les conditions favorables à son développement.',
