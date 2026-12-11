@@ -10,6 +10,9 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q python3-venv python3-pip ufw curl ca-certificates unattended-upgrades
 
+# French time: the activity dashboard and the study requests are dated in Paris time
+timedatectl set-timezone Europe/Paris
+
 # Swap, so a memory peak does not kill the server on a small VPS
 if ! swapon --show | grep -q /swapfile; then
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile

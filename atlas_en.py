@@ -217,10 +217,12 @@ def exemples_html(r):
 </article>''')
         if cartes:
             blocs.append(f'<div class="ex-groupe"><h3 class="ex-titre">{titre}</h3>{"".join(cartes)}</div>')
-    if not blocs:
-        return ''
     v = r['vivier']
-    return f'''<p>Among the {v['n']} programmes whose surroundings and programme most resembled yours, {v['mal']} were followed by a sharp rise in poverty (more than 3 points above control places) and {v['bien']} by a better trend than the controls. Here are examples of each.</p>
+    if not blocs:                   # atypical site: say so rather than tell the story of programmes that do not resemble it
+        return (f"<p>No programme already delivered resembles your site on every one of the {v.get('indicateurs', 18)} indicators compared"
+                + (f" and had a clearly worse or better trend than the control places (there are {v['n']})" if v['n'] else '')
+                + ": the site is atypical, and no example is told here. The trends in this diagnostic rest on programmes further from your situation; read them with caution.</p>")
+    return f'''<p>Among the {v['n']} programmes whose surroundings and programme resembled yours on every one of the {v.get('indicateurs', 18)} indicators compared, {v['mal']} were followed by a sharp rise in poverty (more than 3 points above control places) and {v['bien']} by a better trend than the controls. {'Here is the only one telling enough to be described' if len(r['exemples']) == 1 else 'Here are some examples'}.</p>
   <div class="exemples">{"".join(blocs)}</div>'''
 
 

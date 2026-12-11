@@ -344,6 +344,7 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
     mu, sd = O[cles].mean(), O[cles].std(); v = (pd.Series(complet)[cles] - mu) / sd; ecarts = ((bande[cles] - mu) / sd - v).abs()
     bande = bande.assign(distance=np.sqrt((ecarts ** 2).sum(axis=1)), ecart_max=ecarts.max(axis=1))
     proches, vivier = bande.nsmallest(20, 'distance'), bande.nsmallest(40, 'distance')
+    vivier = vivier[vivier.ecart_max <= SEUIL_JUMEAU]          # jumeaux : parmi les 40 plus proches, ceux qui ressemblent au site sur chaque indicateur (carte et exemples de la fiche)
     st = lambda g: dict(n=int(len(g)), ecart=float(g.ecart_d_pauvrete.mean()), sd=float(g.ecart_d_pauvrete.std()), forte_hausse=float(100 * g.forte_hausse.mean()), poche_arrive=float(100 * g.poche_arrive.mean()),
                         entourage=float(g.entourage.mean()), ameliore=float(100 * g.entourage_s_ameliore.mean()), avant=float(g.pauvrete_15.mean()), apres=float(g.pauvrete_21.mean()),
                         menages=float(g.d_menages.mean()), pauvrete_programme=float(g.prog_pauvrete_19.mean()))
@@ -379,7 +380,7 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
     bons = choisir(vivier[(vivier.ecart_d_pauvrete < 0) & (vivier.entourage <= 0.5)].sort_values('ecart_d_pauvrete'))
     with ThreadPoolExecutor(4) as ex:
         r['exemples'] = list(ex.map(lambda t: raconter(*t), [(o, 'défavorable') for o in mauvais] + [(o, 'favorable') for o in bons]))
-    r['vivier'] = dict(n=int(len(vivier)), mal=int((vivier.ecart_d_pauvrete > 3).sum()), bien=int((vivier.ecart_d_pauvrete < 0).sum()))
+    r['vivier'] = dict(indicateurs=len(cles), n=int(len(vivier)), mal=int((vivier.ecart_d_pauvrete > 3).sum()), bien=int((vivier.ecart_d_pauvrete < 0).sum()))
     # les mêmes opérations, placées sur la carte de l'outil : où elles sont, et ce que leur voisinage est devenu
     cites = {o.name: e for o, e in zip(mauvais + bons, r['exemples'])}
 
@@ -389,7 +390,7 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
         return dict(lat=round(float(la), 5), lon=round(float(lo), 5), commune=str(o.commune), indicateurs=len(cles), differe=[NOMS_INDICATEURS[k] for k in loin.index], ecart_max=float(z.max()), lieu=c['lieu'] if c else None, departement=c['departement'] if c else None,
                     annee=int(o.annee), logements=int(o.logements), poids=float(o.poids), avant=float(o.pauvrete_15), apres=float(o.pauvrete_21), ecart=e,
                     poche=bool(o.poche_arrive), niveau='alerte' if e > 3 else 'favorable' if e < 0 else 'vigilance')
-    r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows() if ecarts.loc[o.name].max() <= SEUIL_JUMEAU]
+    r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows()]
     # recul long : opérations 2011-2014 de poids comparable
     L = d['long']; w = r['poids']; lab = 'poids ' + ('< 2 %' if w < 2 else '2–5 %' if w < 5 else '5–10 %' if w < 10 else '10–20 %' if w < 20 else '> 20 %')
     l = L[L.groupe == lab]
@@ -643,10 +644,12 @@ def exemples_html(r):
 </article>''')
         if cartes:
             blocs.append(f'<div class="ex-groupe"><h3 class="ex-titre">{titre}</h3>{"".join(cartes)}</div>')
-    if not blocs:
-        return ''
     v = r['vivier']
-    return f'''<p>Parmi les {v['n']} opérations dont le voisinage et le programme ressemblaient le plus aux vôtres, {v['mal']} ont été suivies d'une forte hausse de la pauvreté (plus de 3 points de plus que des lieux témoins) et {v['bien']} d'une évolution meilleure que celle des témoins. Voici des exemples de chaque cas.</p>
+    if not blocs:                   # site atypique : on le dit plutôt que de raconter des opérations qui ne lui ressemblent pas
+        return (f"<p>Aucune opération déjà livrée ne ressemble à votre site sur chacun des {v.get('indicateurs', 18)} indicateurs comparés"
+                + (f" et n'a connu une évolution nettement plus mauvaise ou meilleure que les lieux témoins (elles sont {v['n']})" if v['n'] else '')
+                + " : le site est atypique, et aucun exemple n'est raconté ici. Les tendances de cette fiche s'appuient sur des opérations plus éloignées de votre situation ; à lire avec prudence.</p>")
+    return f'''<p>Parmi les {v['n']} opérations dont le voisinage et le programme ressemblaient aux vôtres sur chacun des {v.get('indicateurs', 18)} indicateurs comparés, {v['mal']} ont été suivies d'une forte hausse de la pauvreté (plus de 3 points de plus que des lieux témoins) et {v['bien']} d'une évolution meilleure que celle des témoins. {'Voici le seul assez parlant pour être raconté' if len(r['exemples']) == 1 else 'En voici des exemples'}.</p>
   <div class="exemples">{"".join(blocs)}</div>'''
 
 

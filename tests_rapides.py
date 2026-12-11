@@ -32,7 +32,7 @@ for adresse, prog in [('Rue Paul Doumer, Les Mureaux', dict(plai=40, plus=80)), 
     t = time.time()
     try:
         r, lib, h = scan(adresse, **prog)
-        verifier(adresse, 'data:image/jpeg' in h and len(r['exemples']) >= 2 and not r['isole'],
+        verifier(adresse, 'data:image/jpeg' in h and (len(r['exemples']) >= 1 or 'le site est atypique' in h) and not r['isole'],
                  f"{time.time() - t:.1f} s, poids {r['poids']:.1f} %, {len(A.alertes(r))} contrôles, {len(r['exemples'])} exemples")
     except Exception as e:
         verifier(adresse, False, f'{type(e).__name__} : {e}'); traceback.print_exc(limit=2)
@@ -207,6 +207,7 @@ verifier("Les noms d'indicateurs des jumeaux ont tous leur traduction", set(E.NO
 print('\n— Quartiers jumeaux sur la carte de l\u2019outil')
 import json
 r, lib, h = scan('Rue Paul Doumer, Les Mureaux', plai=30, plus=60, pli=30); J = r['jumeaux']; niv = lambda k: sum(o['niveau'] == k for o in J)
+verifier("Aucun jumeau ne s'écarte du site de plus de 1,5 écart type sur un indicateur", J and all(o['ecart_max'] <= A.SEUIL_JUMEAU for o in J) and len(J) <= 40, f"{len(J)} jumeaux sur 40 candidats")
 verifier("Le scan renvoie les opérations les plus ressemblantes, avec les mêmes décomptes que la fiche", len(J) == r['vivier']['n'] and niv('alerte') == r['vivier']['mal'] and niv('favorable') == r['vivier']['bien'],
          f"{len(J)} jumeaux : {niv('alerte')} en forte hausse, {niv('vigilance')} en hausse modérée, {niv('favorable')} en évolution meilleure")
 verifier("Chaque jumeau est placé en France métropolitaine, et la liste passe telle quelle au navigateur", all(41 < o['lat'] < 51.5 and -5.5 < o['lon'] < 9.8 for o in J) and bool(json.dumps(J, allow_nan=False)))
