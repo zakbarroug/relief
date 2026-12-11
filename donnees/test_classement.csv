@@ -1,0 +1,8 @@
+﻿méthode,auc,forte hausse parmi les 25 % les plus à risque,opérations couvertes (%),précédents par opération,écart d’AUC avec le groupe élargi
+poids du programme seul,0.7149276700523237,33.85214007782101,100.0,0.0,+0.016 [-0.020 ; +0.049]
+étape 4 : 20 voisins sur profil + programme,0.6882527957320201,31.1284046692607,100.0,20.0,-0.010 [-0.040 ; +0.020]
+"fiche : groupe élargi (bande de poids + 18 indicateurs, 20 plus proches)",0.6986833555623952,32.295719844357976,100.0,20.0,
+fiche : jumeaux (40 plus proches sous le seuil),0.6825332614167565,32.79352226720648,96.10136452241716,23.113590263691684,-0.015 [-0.043 ; +0.013]
+variante : profil seul dans la bande de poids,0.6980814609623474,31.906614785992215,100.0,20.0,-0.001 [-0.025 ; +0.024]
+variante : 18 indicateurs + programme,0.7092643890427824,33.07392996108949,100.0,20.0,+0.010 [-0.013 ; +0.031]
+variante : 18 indicateurs + part PLAI et intermédiaire,0.697424848671386,30.739299610894943,100.0,20.0,-0.001 [-0.019 ; +0.018]

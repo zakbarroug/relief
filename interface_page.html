@@ -222,7 +222,7 @@ function libre(m){const W=m.getContainer().clientWidth,H=m.getContainer().client
 function ensemble(){marquer(-1);rang();taire();c(m=>{const v=visibles();if(!v.length)return;const b=new maplibregl.LngLatBounds(),a=libre(m);v.forEach(i=>b.extend([jx[i].lon,jx[i].lat]));if(site)b.extend([site[1],site[0]]);
  m.fitBounds(b,{padding:{top:etroit()?95:80,right:etroit()?40:95,bottom:a.bas+50,left:a.gauche+(etroit()?40:50)},pitch:0,bearing:0,maxZoom:10.5,duration:calme?0:2800})})}
 function decrire(i){const o=jx[i],a=Math.round(Math.abs(o.ecart)*10)/10;$('jx-point').style.background=COUL[o.niveau];$('jx-niveau').textContent=NOMS[o.niveau][0];$('jx-lieu').textContent=(o.lieu||o.commune)+(o.departement?' ('+o.departement+')':'');
- $('jx-prog').textContent=o.logements+' logements sociaux livrés en '+o.annee+', soit '+nb(o.poids)+' % des ménages du voisinage.';
+ $('jx-prog').textContent=o.logements+' logements sociaux livrés en '+o.annee+', soit '+nb(o.poids)+' % des ménages du voisinage. Voisinage observé '+(2021-o.annee)+' an'+(o.annee<2020?'s':'')+' après livraison.';
  $('jx-evol').textContent='Ménages à bas revenus du voisinage : '+nb(o.avant)+' % en 2015, '+nb(o.apres)+' % en 2021. '+(a?'C’est '+nb(a)+(a>=2?' points':' point')+(o.ecart>0?' de plus':' de moins')+' que dans':'La même évolution que dans')+' des lieux témoins sans programme.'+(o.poche?' Un secteur de concentration a gagné le site.':'');
  $('jx-proche').textContent=o.differe&&o.differe.length?'Un peu différent de votre site sur : '+o.differe.slice(0,4).join(', ')+(o.differe.length>4?' et '+(o.differe.length-4)+' autre'+(o.differe.length>5?'s':''):'')+'.':'Proche de votre site sur les '+(o.indicateurs||'')+' indicateurs comparés.';
  $('jx-cite').hidden=!o.lieu}

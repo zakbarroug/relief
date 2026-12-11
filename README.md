@@ -40,7 +40,10 @@ and open data on amenities, jobs and transport.
    the neighbourhood, distance to an existing pocket, slope of the neighbourhood, share of intermediate
    housing, operation alone or paired with private housing, transit access, large 1949–1974 condominiums)
    were checked against held-out urban areas and against alternative thresholds. The report only states
-   what survived those checks, and says how firmly.
+   what survived those checks, and says how firmly. The precedent engine actually shown in the report
+   (weight band + 18 indicators, twins under a resemblance threshold) was tested the same way, with outcomes
+   hidden, in `17_test_classement.py`: AUC 0.70 for sharp rises, against 0.72 for the programme's weight
+   alone, a difference within noise. Precedents show comparable cases; they do not predict better than weight.
 5. **A scan of any site.** From an address or a drawn parcel, the engine reads the neighbourhood, finds
    the most similar past operations, and writes the report in under a second. A free-text sentence such
    as « 120 logements dont 30 % d'intermédiaire, allée de Gagny à Clichy-sous-Bois » is parsed into a

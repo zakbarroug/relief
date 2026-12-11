@@ -54,6 +54,7 @@ Elles ne sont à relancer que si les données changent. Chacune lit les sorties 
 | `02_segregation.py` | Secteurs de concentration et indices de ségrégation par agglomération |
 | `03_operations.py` | 4 507 opérations de 20 logements sociaux neufs ou plus (2016-2019), profil avant et devenir, points témoins |
 | `04_rapprochement_test.py` | Comparaison aux témoins et test de la méthode sur des agglomérations mises de côté |
+| `17_test_classement.py` | Test du moteur réellement affiché (bande de poids + 18 indicateurs, jumeaux sous seuil) contre le poids seul, devenir masqué, agglomérations mises de côté → `donnees/test_classement.csv` |
 | `05_predispositions.py` | Prédispositions du quartier d'accueil, vitalité |
 | `06_controle_et_tissu.py` | Programme comparé à des quartiers du même type ; équipements gagnés par commune |
 | `08_autour.py` | Opération seule ou accompagnée de logements privés |

@@ -211,7 +211,7 @@ def exemples_html(r):
     <div><dt>Nearest poverty cluster</dt><dd>{f(x['dist_poche_15'], 0)} m <span>yours: {f(r['dist_poche'], 0)} m</span></dd></div>
     <div><dt>Standard of living ({ref(r, 'base100')})</dt><dd>{f(x['niveau_vie'], 0)} <span>yours: {f(p['niveau_vie_relatif_15'], 0)}</span></dd></div>
   </dl>
-  <p><strong>Six years on.</strong> Poverty in the surroundings went from {f(t[0])}% to {f(t[3])}% ({f(t[0])} → {f(t[1])} → {f(t[2])} → {f(t[3])}), that is <strong>{pts(x['ecart'])}</strong> against control places with no programme. The outer ring moved by {pts(x['entourage'])} and the number of households by {f(x['menages'], 0, True)}%. {poche}</p>
+  <p><strong>From 2015 to 2021, that is {2021 - x['annee']} years after delivery.</strong> Poverty in the surroundings went from {f(t[0])}% to {f(t[3])}% ({f(t[0])} → {f(t[1])} → {f(t[2])} → {f(t[3])}), that is <strong>{pts(x['ecart'])}</strong> against control places with no programme. The outer ring moved by {pts(x['entourage'])} and the number of households by {f(x['menages'], 0, True)}%. {poche}</p>
   <p>{autour}</p>
   {f'<p class="note">What differed from your project: {"; ".join(diff)}.</p>' if diff else ''}
 </article>''')
@@ -559,7 +559,8 @@ def fiche(r, libelle):
     precedents = f'''<section id="precedents">
   <h2>Precedents</h2>
   {exemples_html(r)}
-  <h3>Before and after: the 20 most similar programmes</h3>
+  <h3>Wider group: the 20 nearest programmes, twins or not</h3>
+  <p class="note">These averages cover a wider group than the twins: {pr['jumelles']} of these 20 programmes meet the resemblance threshold on every indicator{', the others differ on at least one' if pr['jumelles'] < 20 else ''}. Delivered from 2016 to 2019, they are observed two to five years after delivery.</p>
   <p>Their surroundings went from {f(pr['avant'])}% to {f(pr['apres'])}% low-income households between 2015 and 2021, that is {pts(pr['ecart'])} against control places with no programme. The outer ring (500 m to 1 km) moved by {pts(pr['entourage'])} against controls, and clearly improved in {f(pr['ameliore'], 0)}% of cases. The number of households changed by {f(pr['menages'], 0, True)}%.</p>
   <figure class="graphe">{graphique_precedents(r)}</figure>
   <details><summary>See all figures</summary>
@@ -606,7 +607,9 @@ def fiche(r, libelle):
   <p>A rise in poverty in the surroundings after delivery is partly mechanical: the households housed have modest incomes. The alerts concern what comes on top of that.</p>
   <details><summary>Definitions, sources and limits of the measure</summary>
   <ul>
-    <li>The hindsight is six years for measured poverty, eleven years for relative concentration (2010 incomes were measured differently, so they are compared by their position within the urban area).</li>
+    <li>Poverty in the surroundings is followed from 2015 to 2021. As the programmes were delivered from 2016 to 2019, the hindsight after delivery is two to five years; it is given for each example. It is eleven years for relative concentration (2010 incomes were measured differently, so they are compared by their position within the urban area).</li>
+    <li>The profile of residents and housing of past programmes is that of 2015, before delivery. Stops, amenities and jobs are measured on recent files (2021 to 2025), not at delivery date: they enter the choice of twins as lasting features of the site.</li>
+    <li>Tested on held-out urban areas (1,026 programmes with their outcome hidden), the choice of precedents shown here spots sharp rises about as well as the weight of the programme alone (AUC 0.70 against 0.72, within noise). Precedents serve to show comparable cases and to place the site; they do not predict better than the weight.</li>
     <li>Condominiums come from the national register: it describes their size, period and location, but publishes neither unpaid charges nor safety orders. Nothing here tells which ones are fragile.</li>
     <li>Off-plan sales come from deeds recorded by the tax administration since mid-2021. They undercount private construction: a block sale or a programme not yet sold does not appear as a new home.</li>
     <li>Transport and jobs describe the site; they are not among the checks. At equal weight, starting poverty and urban-area size, sharp rises were slightly less frequent near a tram, metro or railway station (about 2 points fewer, at the limit of what the measure can tell apart); the number of bus stops made no difference. Stops come from OpenStreetMap (November 2026), completed by the 2021 national file; both directions of a stop count as one, distances are as the crow flies and nothing is said about frequencies. Jobs are those of municipalities within 10 km, with no travel time.</li>

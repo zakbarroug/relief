@@ -348,7 +348,7 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
     st = lambda g: dict(n=int(len(g)), ecart=float(g.ecart_d_pauvrete.mean()), sd=float(g.ecart_d_pauvrete.std()), forte_hausse=float(100 * g.forte_hausse.mean()), poche_arrive=float(100 * g.poche_arrive.mean()),
                         entourage=float(g.entourage.mean()), ameliore=float(100 * g.entourage_s_ameliore.mean()), avant=float(g.pauvrete_15.mean()), apres=float(g.pauvrete_21.mean()),
                         menages=float(g.d_menages.mean()), pauvrete_programme=float(g.prog_pauvrete_19.mean()))
-    r['bande'], r['proches'] = st(bande), st(proches)
+    r['bande'], r['proches'] = st(bande), st(proches); r['proches']['jumelles'] = int((proches.ecart_max <= SEUIL_JUMEAU).sum())       # combien des 20 satisfont le seuil des jumeaux
     r['precedents'] = json.loads(proches[['commune', 'annee', 'logements', 'poids', 'pauvrete_15', 'pauvrete_21', 'ecart_d_pauvrete', 'entourage', 'poche_arrive', 'part_inter', 'd_menages']].to_json(orient='records'))
     r['taux_poche_1km'] = float(100 * O[(O.dist_poche_15 > 300) & (O.dist_poche_15 <= 1000)].poche_arrive.mean()); r['reperes'] = d['reperes']
     r['sans_inter'] = st(bande[bande.part_inter == 0]) if (bande.part_inter == 0).sum() >= 20 else None
@@ -638,7 +638,7 @@ def exemples_html(r):
     <div><dt>Secteur de concentration le plus proche</dt><dd>{f(x['dist_poche_15'], 0)} m <span>vous : {f(r['dist_poche'], 0)} m</span></dd></div>
     <div><dt>Niveau de vie ({ref(r, 'base100')})</dt><dd>{f(x['niveau_vie'], 0)} <span>vous : {f(p['niveau_vie_relatif_15'], 0)}</span></dd></div>
   </dl>
-  <p><strong>Six ans après.</strong> La pauvreté du voisinage est passée de {f(t[0])} % à {f(t[3])} % ({f(t[0])} → {f(t[1])} → {f(t[2])} → {f(t[3])}), soit <strong>{pts(x['ecart'])}</strong> par rapport à des lieux témoins sans programme. L'entourage a évolué de {pts(x['entourage'])} et le nombre de ménages de {f(x['menages'], 0, True)} %. {poche}</p>
+  <p><strong>De 2015 à 2021, soit {2021 - x['annee']} ans après la livraison.</strong> La pauvreté du voisinage est passée de {f(t[0])} % à {f(t[3])} % ({f(t[0])} → {f(t[1])} → {f(t[2])} → {f(t[3])}), soit <strong>{pts(x['ecart'])}</strong> par rapport à des lieux témoins sans programme. L'entourage a évolué de {pts(x['entourage'])} et le nombre de ménages de {f(x['menages'], 0, True)} %. {poche}</p>
   <p>{autour}</p>
   {f'<p class="note">Ce qui différait de votre projet : {" ; ".join(diff)}.</p>' if diff else ''}
 </article>''')
@@ -868,7 +868,8 @@ def fiche(r, libelle):
     precedents = f'''<section id="precedents">
   <h2>Précédents</h2>
   {exemples_html(r)}
-  <h3>Avant, après : les 20 opérations les plus ressemblantes</h3>
+  <h3>Groupe élargi : les 20 opérations les plus proches, jumelles ou non</h3>
+  <p class="note">Ces moyennes portent sur un groupe plus large que les jumeaux : {pr['jumelles']} de ces 20 opérations satisfont le seuil de ressemblance sur chaque indicateur{', les autres s\'en écartent sur au moins un' if pr['jumelles'] < 20 else ''}. Livrées de 2016 à 2019, elles sont observées deux à cinq ans après livraison.</p>
   <p>Leur voisinage est passé de {f(pr['avant'])} % à {f(pr['apres'])} % de ménages à bas revenus entre 2015 et 2021, soit {pts(pr['ecart'])} par rapport à des lieux témoins sans programme. L'entourage (500 m à 1 km) a évolué de {pts(pr['entourage'])} par rapport aux témoins, et s'est nettement amélioré dans {f(pr['ameliore'], 0)} % des cas. Le nombre de ménages a évolué de {f(pr['menages'], 0, True)} %.</p>
   <figure class="graphe">{graphique_precedents(r)}</figure>
   <details><summary>Voir tous les chiffres</summary>
@@ -915,7 +916,9 @@ def fiche(r, libelle):
   <p>Une hausse de la pauvreté du voisinage après livraison est en partie mécanique : les ménages logés sont modestes. Les alertes portent sur ce qui s'ajoute à cela.</p>
   <details><summary>Définitions, sources et limites de la mesure</summary>
   <ul>
-    <li>Le recul est de six ans pour la pauvreté mesurée, de onze ans pour la concentration relative (revenus de 2010 mesurés autrement, donc comparés par leur position dans l'agglomération).</li>
+    <li>La pauvreté du voisinage est suivie de 2015 à 2021. Les opérations ayant été livrées de 2016 à 2019, le recul après livraison va de deux à cinq ans ; il est indiqué pour chaque exemple. Il est de onze ans pour la concentration relative (revenus de 2010 mesurés autrement, donc comparés par leur position dans l'agglomération).</li>
+    <li>Le profil des habitants et du logement des opérations passées est celui de 2015, avant livraison. Les arrêts, équipements et emplois sont mesurés sur des fichiers récents (2021 à 2025), pas à la date de livraison : ils entrent dans le choix des jumeaux comme des traits durables du site.</li>
+    <li>Testé sur des agglomérations mises de côté (1 026 opérations dont le devenir était masqué), le choix des précédents affiché ici repère les fortes hausses à peu près aussi bien que le seul poids du programme (AUC 0,70 contre 0,72, écart dans le bruit). Les précédents servent à montrer des cas comparables et à situer le site ; ils ne prédisent pas mieux que le poids.</li>
     <li>Les copropriétés viennent du registre national : il décrit leur taille, leur époque et leur localisation, mais ne publie ni impayés de charges ni arrêtés de péril. Rien ne permet donc ici de dire lesquelles sont fragiles.</li>
     <li>Les ventes sur plan viennent des actes enregistrés par l'administration fiscale depuis mi-2021. Elles sous-comptent la construction privée : une vente en bloc ou un programme non encore vendu n'y figure pas comme logement neuf.</li>
     <li>Les transports et les emplois décrivent le site ; ils ne font pas partie des contrôles. À poids, pauvreté de départ et taille d'agglomération égaux, les fortes hausses ont été un peu moins fréquentes près d'un tramway, d'un métro ou d'une gare (environ 2 points de moins, à la limite de ce que la mesure distingue) ; le nombre d'arrêts de bus n'a rien changé. Les arrêts viennent d'OpenStreetMap (novembre 2026), complétés par le fichier national de 2021 ; les deux sens d'un même arrêt comptent pour un, les distances sont à vol d'oiseau et rien n'est dit des fréquences. Les emplois sont ceux des communes dans 10 km, sans temps de trajet.</li>

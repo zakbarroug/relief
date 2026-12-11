@@ -207,6 +207,7 @@ verifier("Les noms d'indicateurs des jumeaux ont tous leur traduction", set(E.NO
 print('\n— Quartiers jumeaux sur la carte de l\u2019outil')
 import json
 r, lib, h = scan('Rue Paul Doumer, Les Mureaux', plai=30, plus=60, pli=30); J = r['jumeaux']; niv = lambda k: sum(o['niveau'] == k for o in J)
+verifier("La fiche donne le recul réel après livraison et présente les 20 plus proches comme un groupe élargi", re.search(r'soit [2-5] ans après la livraison', h) is not None and 'Groupe élargi' in h and f"{r['proches']['jumelles']} de ces 20" in h)
 verifier("Aucun jumeau ne s'écarte du site de plus de 1,5 écart type sur un indicateur", J and all(o['ecart_max'] <= A.SEUIL_JUMEAU for o in J) and len(J) <= 40, f"{len(J)} jumeaux sur 40 candidats")
 verifier("Le scan renvoie les opérations les plus ressemblantes, avec les mêmes décomptes que la fiche", len(J) == r['vivier']['n'] and niv('alerte') == r['vivier']['mal'] and niv('favorable') == r['vivier']['bien'],
          f"{len(J)} jumeaux : {niv('alerte')} en forte hausse, {niv('vigilance')} en hausse modérée, {niv('favorable')} en évolution meilleure")
