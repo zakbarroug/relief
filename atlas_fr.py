@@ -26,6 +26,7 @@ SITE = ['pauvrete_15', 'ecart_agglo_15', 'niveau_vie_relatif_15', 'social_15', '
 # Ressemblance entre un site et une opération passée : le profil des habitants et du logement (SITE), plus ce que le site annonce mesurer autour, à savoir
 # les grandes copropriétés anciennes, les transports, les équipements et les emplois.
 AUTOUR = ['copro_anciennes', 'l_arrets', 'l_vie', 'l_emplois']; JUMEAU = SITE + AUTOUR
+SEUIL_JUMEAU = 1.5          # un jumeau montré sur la carte ne s'écarte du site de plus de 1,5 écart type sur AUCUN indicateur : mieux vaut peu de jumeaux que des jumeaux qui n'en sont pas
 NOMS_INDICATEURS = {'pauvrete_15': 'ménages à bas revenus', 'ecart_agglo_15': "écart de revenus avec l'agglomération", 'niveau_vie_relatif_15': 'niveau de vie', 'social_15': 'logement social',
                     'collectif_15': 'part de logements collectifs', 'proprietaires_15': 'part de propriétaires', 'seuls_15': 'personnes seules', 'familles_nombreuses_15': 'familles nombreuses',
                     'monoparentaux_15': 'familles monoparentales', 'jeunes_15': 'moins de 18 ans', 'ages_15': '65 ans et plus', 'l_menages': 'nombre de ménages autour', 'l_agglo': "taille de l'agglomération",
@@ -388,7 +389,7 @@ def scanner(lat, lon, programme, citycode='', contour=None, avec_carte=True):
         return dict(lat=round(float(la), 5), lon=round(float(lo), 5), commune=str(o.commune), indicateurs=len(cles), differe=[NOMS_INDICATEURS[k] for k in loin.index], ecart_max=float(z.max()), lieu=c['lieu'] if c else None, departement=c['departement'] if c else None,
                     annee=int(o.annee), logements=int(o.logements), poids=float(o.poids), avant=float(o.pauvrete_15), apres=float(o.pauvrete_21), ecart=e,
                     poche=bool(o.poche_arrive), niveau='alerte' if e > 3 else 'favorable' if e < 0 else 'vigilance')
-    r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows()]
+    r['jumeaux'] = [jumeau(o) for _, o in vivier.iterrows() if ecarts.loc[o.name].max() <= SEUIL_JUMEAU]
     # recul long : opérations 2011-2014 de poids comparable
     L = d['long']; w = r['poids']; lab = 'poids ' + ('< 2 %' if w < 2 else '2–5 %' if w < 5 else '5–10 %' if w < 10 else '10–20 %' if w < 20 else '> 20 %')
     l = L[L.groupe == lab]

@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 
 ICI = Path(__file__).resolve().parent; H = ICI / 'hebergement'
-CODE = ['atlas_fr.py', 'atlas_en.py', 'traduire_outil.py', 'budget.py', 'cartes.py', 'interface.py', 'interface_page.html', 'export_tableur.py', 'fiche.css']
+CODE = ['activite.py', 'atlas_fr.py', 'atlas_en.py', 'traduire_outil.py', 'budget.py', 'cartes.py', 'interface.py', 'interface_page.html', 'export_tableur.py', 'fiche.css']
 DONNEES = ['socle.parquet', 'ilots_poches.parquet', 'emplois_communes.parquet', 'arrets.parquet', 'arrets_osm.parquet', 'budget_2026.json', 'budget_communes.parquet', 'budget_iris.parquet', 'ventes_sur_plan.parquet', 'coproprietes.parquet', 'temoins.parquet', 'poches.parquet',
            'operations_acces.parquet', 'agglomerations.csv', 'recul_long.csv', 'plafonds_2026.json', 'loyers_2026.json', 'lieux_operations.json']
 BPE = ICI.parents[2] / '2026-12-01/housing-atlas-empreinte/donnees/BPE25.parquet'

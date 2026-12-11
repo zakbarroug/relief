@@ -16,6 +16,7 @@ import json, sys, traceback
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 import atlas_fr as A
 import atlas_en as E, traduire_outil            # la fiche et la page de l'outil en anglais
+import activite as T                             # compteur de visites, alerte des demandes d'étude, tableau de bord
 
 PAGE_FICHIER = A.ICI / 'interface_page.html'      # la page de l'outil (carte 3D sombre, panneaux flottants)
 
@@ -144,7 +145,19 @@ class Serveur(BaseHTTPRequestHandler):
             if choix:                                  # clic sur FR ou EN : on retient le choix un an et on revient à l'adresse propre
                 return self.rediriger('/en' if choix.group(1) == 'en' else '/', f'langue={choix.group(1)}; Path=/; Max-Age=31536000; SameSite=Lax')
             if self.public and chemin != '/en' and self.langue_voulue() == 'en':
-                return self.rediriger('/en')
+                return self.rediriger('/en' + (self.path[len(chemin):] if '?' in self.path else ''))
+        if chemin == '/tableau':                  # tableau de bord privé : la clé une fois dans l'adresse, puis un témoin sur ce navigateur
+            cle = re.search(r'[?&]cle=([A-Za-z0-9_-]+)', self.path)
+            if cle and T.hmac.compare_digest(cle.group(1), T.cle_tableau()):
+                return self.rediriger('/tableau', f'{T.TEMOIN_TABLEAU}={cle.group(1)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax')
+            if not T.est_equipe(self.headers):
+                return self.envoyer(404, '{}')
+            p = re.search(r'[?&]p=(7|30|tout)(?:&|$)', self.path)
+            b = T.page(p.group(1) if p else '30').encode('utf8')
+            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Cache-Control', 'no-store'); self.send_header('X-Robots-Tag', 'noindex')
+            self.send_header('Content-Length', str(len(b))); self.end_headers(); return self.wfile.write(b)
+        if self.public and chemin in ('/', '/index.html', '/en', '/scan'):
+            T.noter('outil' if chemin == '/scan' else 'vue', self.headers, '/' if chemin == '/index.html' else chemin + (self.path[len(chemin):] if '?' in self.path else ''))
         if chemin == '/relief' or (self.public and chemin in ('/', '/index.html')):
             return self.envoyer(200, entete('fr') + (SITE / 'relief.html').read_text(encoding='utf8') + '</body></html>', 'text/html; charset=utf-8')
         if chemin == '/en':
@@ -182,6 +195,9 @@ class Serveur(BaseHTTPRequestHandler):
                         return self.envoyer(200, json.dumps({'erreur': 'Too many requests are waiting. Please try again later.' if en else 'Trop de demandes en attente. Réessayez plus tard.'}, ensure_ascii=False))
                     liste.append({'recue_le': time.strftime('%Y-%m-%d %H:%M'), **champs}); DEMANDES.write_text(json.dumps(liste, ensure_ascii=False, indent=1), encoding='utf8')
                 print(f"Demande d'étude reçue de {champs['organisme']} ({champs.get('territoire') or champs.get('pays')}) → {DEMANDES.name}")
+                if self.public:
+                    T.noter('etude', self.headers, self.path, organisme=champs['organisme'], territoire=champs.get('territoire') or champs.get('pays', ''))
+                T.alerter(liste[-1])
                 return self.envoyer(200, '{"ok": true}')
             if self.path == '/lire':
                 if self.public:                                   # visiteurs : lecture par règles, sans IA
@@ -222,6 +238,7 @@ class Serveur(BaseHTTPRequestHandler):
                 (PUBLICS / (nom + '.json')).write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
                 purger_publics()
                 essai_deja_fait('v:' + uuid.uuid4().hex, marquer=True)      # compté pour le plafond du jour, seulement si la fiche a été produite
+                T.noter('essai', self.headers, self.path, lieu=lib, logements=sum(prog.values()), langue='en' if en else 'fr')
                 b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=E.libelle_en(lib) if en else lib, controles=[[n, t] for n, t, _ in (E.alertes(r) if en else A.alertes(r))], fichier='public/' + nom + '.html', jumeaux=E.jumeaux(r.get('jumeaux', [])) if en else r.get('jumeaux', [])), ensure_ascii=False).encode('utf8')
                 return self.envoyer(200, b)
             if sum(prog[k] for k in A.SOCIAL) == 0:
