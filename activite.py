@@ -3,11 +3,11 @@
 Ce qui est gardé (donnees/activite.jsonl, une ligne par événement) : l'heure, la page, le pays vu par Cloudflare,
 la provenance (LinkedIn, Google…) et un identifiant de visite qui change chaque jour. Ni adresse IP, ni témoin
 (cookie) chez les visiteurs : l'identifiant est une empreinte de l'IP et du navigateur, salée par un secret
-qui change tous les jours, impossible à remonter. Une « visite » = une personne, un jour donné.
+tiré au hasard chaque jour ; celui de la veille est effacé. Un scan est noté avec sa commune, jamais son adresse. Une « visite » = une personne, un jour donné.
 
 Fichiers privés du serveur, jamais servis et jamais écrasés par un déploiement :
     donnees/activite.jsonl    les événements
-    donnees/activite_sel.txt  le secret des empreintes
+    donnees/activite_sel.txt  le secret des empreintes : la date et le secret du jour
     donnees/cle_tableau.txt   la clé du tableau de bord : https://relief.city/tableau?cle=…
     donnees/alertes.json      où envoyer l'alerte d'une demande d'étude (facultatif) :
         {"ntfy": "nom-du-sujet"}                                   notification sur le téléphone (appli ntfy)
@@ -26,7 +26,6 @@ import threading
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
-from pathlib import Path
 
 import atlas_fr as A
 
@@ -44,6 +43,15 @@ def _secret(f):
         return f.read_text(encoding='utf8').strip()
 
 
+def sel_du_jour(jour):
+    """Le secret des empreintes pour ce jour. Celui de la veille est écrasé : les identifiants passés ne peuvent plus être recalculés."""
+    with VERROU:
+        garde = SEL.read_text(encoding='utf8').split() if SEL.exists() else []
+        if len(garde) != 2 or garde[0] != jour:
+            garde = [jour, secrets.token_urlsafe(24)]; SEL.write_text(' '.join(garde), encoding='utf8')
+        return garde[1]
+
+
 def cle_tableau():
     return _secret(CLE)
 
@@ -54,7 +62,7 @@ def temoin(entetes, nom):
 
 def est_equipe(entetes):
     """Vrai pour un navigateur qui a déjà ouvert le tableau de bord : ses passages ne comptent pas."""
-    return hmac.compare_digest(temoin(entetes, TEMOIN_TABLEAU), cle_tableau())
+    return hmac.compare_digest(temoin(entetes, TEMOIN_TABLEAU).encode('utf8'), cle_tableau().encode('utf8'))
 
 
 def provenance(referent, requete, ua=''):
@@ -79,7 +87,7 @@ def noter(evenement, entetes, chemin='', **detail):
         if not ua or ROBOTS.search(ua):
             return
         maintenant = dt.datetime.now(); ip = entetes.get('CF-Connecting-IP') or entetes.get('X-Forwarded-For', '').split(',')[0].strip()
-        v = hashlib.sha256(f"{_secret(SEL)}|{maintenant:%Y-%m-%d}|{ip}|{ua}".encode()).hexdigest()[:16]
+        v = hashlib.sha256(f"{sel_du_jour(f'{maintenant:%Y-%m-%d}')}|{ip}|{ua}".encode()).hexdigest()[:16]
         page, _, requete = chemin.partition('?'); src, hote = provenance(entetes.get('Referer', ''), requete, ua)
         ligne = dict(t=f'{maintenant:%Y-%m-%d %H:%M:%S}', e=evenement, p=page, v=v, pays=(entetes.get('CF-IPCountry') or '').upper()[:2], src=src, ref=hote,
                      mobile=bool(re.search(r'Mobi|Android|iPhone', ua)), **({'equipe': True} if est_equipe(entetes) else {}), **detail)

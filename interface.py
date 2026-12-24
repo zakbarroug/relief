@@ -94,6 +94,16 @@ def purger_publics():
 PLAFOND_JOUR = 150            # garde-fou : nombre de scans gratuits servis par jour sur le port public (aucune limite par visiteur)
 
 
+def purger_en_continu():
+    """Efface les scans de plus de deux jours toutes les heures, même quand personne ne scanne : c'est ce que le site annonce."""
+    while True:
+        try:
+            purger_publics()
+        except OSError as e:
+            print(f'Purge des scans publics : {e}', flush=True)
+        time.sleep(3600)
+
+
 def essais_du_jour():
     with VERROU:
         faits = json.loads(ESSAIS.read_text(encoding='utf8')) if ESSAIS.exists() else {}
@@ -178,9 +188,12 @@ class Serveur(BaseHTTPRequestHandler):
         en = False                                   # vrai quand la page qui appelle est la version anglaise de l'outil
         try:
             taille = int(self.headers.get('Content-Length', 0))
-            if (self.public and self.path not in ('/essai', '/tableur', '/etude', '/lire')) or taille > 20000:
+            if (self.public and self.path not in ('/essai', '/tableur', '/etude', '/lire')) or not 0 <= taille <= 20000:
                 return self.envoyer(404, '{}')
-            q = json.loads(self.rfile.read(taille) or b'{}'); en = isinstance(q, dict) and q.get('langue') == 'en' and self.path != '/etude'
+            q = json.loads(self.rfile.read(taille) or b'{}')
+            if not isinstance(q, dict):
+                return self.envoyer(400, '{}')
+            en = q.get('langue') == 'en' and self.path != '/etude'
             if self.path == '/etude':
                 # Demande d'étude personnalisée : gardée dans un fichier privé (jamais servi), avec l'heure de réception
                 en = q.get('langue') == 'en'
@@ -229,7 +242,7 @@ class Serveur(BaseHTTPRequestHandler):
                 # Scans gratuits, sans limite par visiteur pendant le lancement ; seul un plafond journalier protège la machine
                 if self.public and essais_du_jour() >= PLAFOND_JOUR:
                     return self.envoyer(200, json.dumps({'erreur': 'Too many requests today. Come back tomorrow, or write to us.' if en else 'Trop de demandes aujourd\'hui. Revenez demain, ou écrivez-nous.'}, ensure_ascii=False))
-                if sum(prog[k] for k in A.SOCIAL) == 0 or max(prog.values()) > 2000:
+                if sum(prog[k] for k in A.SOCIAL) == 0 or min(prog.values()) < 0 or max(prog.values()) > 2000:
                     raise ValueError('Indiquez au moins un logement social (2 000 logements au plus).')
                 contour = q.get('contour') if isinstance(q.get('contour'), list) and 3 <= len(q['contour']) <= 60 else None
                 q = {'adresse': str(q.get('adresse') or '')[:200].strip(), 'point': q.get('point') if isinstance(q.get('point'), list) and len(q['point']) == 2 else None, 'contour': contour}
@@ -238,7 +251,7 @@ class Serveur(BaseHTTPRequestHandler):
                 (PUBLICS / (nom + '.json')).write_text(json.dumps({**{k: v for k, v in r.items() if k != 'carte'}, 'libelle': lib}, ensure_ascii=False, default=float), encoding='utf8')
                 purger_publics()
                 essai_deja_fait('v:' + uuid.uuid4().hex, marquer=True)      # compté pour le plafond du jour, seulement si la fiche a été produite
-                T.noter('essai', self.headers, self.path, lieu=lib, logements=sum(prog.values()), langue='en' if en else 'fr')
+                T.noter('essai', self.headers, self.path, lieu=str(r.get('commune') or ''), logements=sum(prog.values()), langue='en' if en else 'fr')
                 b = json.dumps(dict(html=h, secondes=r['secondes'], lat=r['lat'], lon=r['lon'], libelle=E.libelle_en(lib) if en else lib, controles=[[n, t] for n, t, _ in (E.alertes(r) if en else A.alertes(r))], fichier='public/' + nom + '.html', jumeaux=E.jumeaux(r.get('jumeaux', [])) if en else r.get('jumeaux', [])), ensure_ascii=False).encode('utf8')
                 return self.envoyer(200, b)
             if sum(prog[k] for k in A.SOCIAL) == 0:
@@ -270,6 +283,7 @@ if __name__ == '__main__':
         public = True
     if os.environ.get('RELIEF_PUBLIC'):          # en ligne : le site et l'essai gratuit seulement, sur le port donné par l'hébergeur
         port = int(os.environ.get('PORT', 7860)); print('Chargement des données…', flush=True); A.donnees(); print(f'Site public prêt sur le port {port}', flush=True)
+        threading.Thread(target=purger_en_continu, daemon=True).start()
         ThreadingHTTPServer(('0.0.0.0', port), Public).serve_forever()
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     print('Chargement des données…', flush=True); A.donnees()
