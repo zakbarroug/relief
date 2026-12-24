@@ -6,7 +6,7 @@ Sortie : donnees/socle.parquet
 """
 from pathlib import Path
 import re
-import numpy as np, pandas as pd
+import pandas as pd
 import pyarrow.parquet as pq
 
 ICI = Path(__file__).resolve().parent

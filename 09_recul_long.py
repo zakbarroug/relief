@@ -8,7 +8,7 @@ ménages modestes que l'agglomération la même année.
 Sorties : donnees/operations_long.parquet, donnees/recul_long.csv
 """
 from pathlib import Path
-import glob, re
+import glob
 import numpy as np, pandas as pd, pyogrio
 from pyproj import Transformer
 from scipy.spatial import cKDTree

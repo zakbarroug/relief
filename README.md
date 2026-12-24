@@ -88,7 +88,7 @@ to it, with its 500 m zone and its figures.
 
 ## Running it
 
-Python 3.11 or later. The engine loads about 1.7 GB of prepared data into memory, so the first request
+Python 3.12 or later. The engine loads about 1.7 GB of prepared data into memory, so the first request
 takes a few seconds.
 
 ```powershell
@@ -130,4 +130,5 @@ charge of housing (2026 rent notice), IGN Géoplateforme (geocoding), OpenStreet
 | `export_tableur.py`, `export_pdf.py` | Spreadsheet and PDF exports |
 | `scan_parcelle.py`, `comparer.py` | Command-line scan and two-site comparison |
 | `tests_rapides.py`, `test_interface.py` | Checks |
+| `tests_serveur.py`, `ruff.toml` | Server checks without the data, and lint rules; both run on every push |
 | `01_socle.py` … `16_budget.py` | Data pipeline, to run in order when sources change |

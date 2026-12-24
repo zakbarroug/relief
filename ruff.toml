@@ -1,0 +1,6 @@
+# Seulement les vraies erreurs : le style compact du projet est voulu.
+target-version = "py312"
+line-length = 400
+
+[lint]
+select = ["E9", "F"]

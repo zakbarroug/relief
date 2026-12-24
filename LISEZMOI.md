@@ -1,4 +1,4 @@
-# Housing Atlas — pays test France
+# Relief — pays test France
 
 On choisit un site et un programme de logement social ; l'outil scanne le voisinage, lève des alertes
 chiffrées, et rapproche le projet d'opérations déjà livrées sur des lieux de même empreinte, avec ce
@@ -29,7 +29,8 @@ Les fiches s'écrivent dans `fiches/`.
 ## Vérifier que tout marche
 
 ```powershell
-python tests_rapides.py --lecture   # une quarantaine de vérifications avec résultat attendu, sans navigateur
+python tests_rapides.py --lecture   # 67 vérifications avec résultat attendu, sans navigateur ; demande les données
+python tests_serveur.py             # le serveur public et le compteur, sans données : tourne partout
 python test_interface.py            # huit gestes dans un vrai navigateur ; l'interface doit tourner
 ```
 
