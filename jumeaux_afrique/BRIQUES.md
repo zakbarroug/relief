@@ -60,6 +60,8 @@ CAHF (housingfinanceafrica.org), openAFRICA et une partie d'energydata.info affi
 
 ## Sources repérées pour la suite
 
+Le plan complet, avec l'ordre de travail et la règle d'arrêt, est dans `PLAN_SOURCES.md`.
+
 | Source | Apport | Accès |
 |---|---|---|
 | Bibliothèques universitaires fermées ou en panne | Mémoires locaux, surtout au Ghana, au Kenya, en Éthiopie et au Burkina Faso | Accord à demander, ou nouvel essai plus tard |
