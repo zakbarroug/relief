@@ -5,6 +5,7 @@ Usage : python b0_schema.py <dossier_travail> <sortie.html>   puis capture avec 
 import sys, os, json, pandas as pd, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b0_inventaire as b
+import b5_schema
 os.chdir(sys.argv[1])
 t = pd.read_csv("inv/comptes.csv", keep_default_na=False); x = pd.read_csv("inv/textes.csv", keep_default_na=False)
 FR = dict(DZA="Algérie", AGO="Angola", BEN="Bénin", BWA="Botswana", BFA="Burkina Faso", BDI="Burundi", CMR="Cameroun", CPV="Cap-Vert", CAF="Centrafrique", TCD="Tchad", COM="Comores", COG="Congo", COD="RD Congo",
@@ -16,7 +17,7 @@ S = [  # secteur, nom court, ce qu'il y a dedans, dessin
  ("Habitants", "Habitants", "population en 2000, 2010, 2020, recensements", '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.8 0 4.8 2 4.8 5"/>'),
  ("Conditions de vie", "Vie", "enquêtes ménages 1986-2025 : eau, toilettes, naissances", '<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/><path d="M12 17.2c-2-1.3-2.9-2.2-2.9-3.3a1.5 1.5 0 0 1 2.9-.6 1.5 1.5 0 0 1 2.9.6c0 1.100-.9 2-2.900 3.300Z"/>'),
  ("Pauvreté et richesse", "Pauvreté", "indice de richesse Meta, pauvreté par région", '<ellipse cx="12" cy="6.500" rx="7" ry="2.800"/><path d="M5 6.500v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6.500M5 12v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V12"/>'),
- ("Logement et habitat précaire", "Logement", "cartes de bidonvilles, programmes, coûts de construction", '<path d="M3 20V10l8-3 10 3.500V20ZM3 10l8 .8 10-.3M8 20v-5.500h4V20M15 14h3v2.500h-3zM6 7.900V5"/>'),
+ ("Logement et habitat précaire", "Habitat", "cartes de bidonvilles, programmes, coûts de construction", '<path d="M3 20V10l8-3 10 3.500V20ZM3 10l8 .8 10-.3M8 20v-5.500h4V20M15 14h3v2.500h-3zM6 7.900V5"/>'),
  ("Commerces et services", "Services", "magasins, banques, marchés, lieux de culte", '<path d="M4 9.500 5.500 4h13L20 9.500M4 9.500a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0 2.700 2.700 0 0 0 5.300 0M5.500 12.500V20h13v-7.500M10 20v-4.500h4V20"/>'),
  ("École", "École", "établissements, scolarité", '<path d="M12 5 2 9.500l10 4.500 10-4.500ZM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9.500V15"/>'),
  ("Santé", "Santé", "centres de santé, soins selon la richesse", '<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500Z"/>'),
@@ -53,7 +54,7 @@ o = json.load(open("atlas/package/countries-50m.json")); A = arcs(o); V = t.grou
 XY = lambda p: (f"{(p[0] + 26) * k:.1f}", f"{(38.500 - p[1]) * k * 1.03:.1f}")
 AUTRE = {"dem rep congo": "COD", "central african rep": "CAF", "eq guinea": "GNQ", "s sudan": "SSD", "somaliland": "SOM", "w sahara": "EH", "cabo verde": "CPV"}
 CL = [(1.5e6, "#0e3d7e", "plus de 1,5 M"), (7e5, "#1b64be", "700 k à 1,5 M"), (3e5, "#338ced", "300 k à 700 k"), (1.5e5, "#84b9f3", "150 k à 300 k"), (0, "#cce3fd", "moins de 150 k")]
-carte = ""
+carte = ""; contours = ""
 for g in o["objects"]["countries"]["geometries"]:
     nom = b.net(g["properties"]["name"]); p = b.NOM.get(nom) or AUTRE.get(nom)
     if not p: continue
@@ -64,7 +65,7 @@ for g in o["objects"]["countries"]["geometries"]:
             for i in an: r = A[i] if i >= 0 else A[~i][::-1]; pts += r[1:] if pts else r
             d += "M" + "L".join(",".join(XY(q)) for q in pts) + "Z"
     c = "#e9e8e4" if p == "EH" else next(c for s_, c, _ in CL if V.get(p, 0) >= s_)
-    carte += f'<path d="{d}" fill="{c}" stroke="#fff" stroke-width="1"/>'
+    carte += f'<path d="{d}" fill="{c}" stroke="#fff" stroke-width="1"/>'; contours += f'<path d="{d}" fill="#e9e8e4" stroke="#fff" stroke-width="1"/>'
 top = V.sort_values(ascending=False).head(6)
 POS = dict(NGA=(8, 9.5), KEN=(37.8, .6), COD=(23.5, -3), ZAF=(24.500, -36.600), TZA=(34.300, -6), GHA=(-1.2, 7.9), MAR=(-13.500, 33.500), EGY=(29.5, 26.500), SEN=(-14.5, 14.600), ETH=(39.500, 8.500), DZA=(2.500, 28.500))
 for p in [q for q in dict.fromkeys(list(top.index[:5]) + ["EGY", "ETH", "DZA", "MAR"]) if q in POS]:
@@ -94,15 +95,16 @@ h2{{font:650 21px 'Inter Display';margin:0 0 4px}}.haut{{display:grid;grid-templ
 .s{{display:grid;grid-template-columns:46px 378px 372px 1fr;align-items:center;height:51px;border-top:1px solid #ecebe7}}.nom b{{display:block;font-weight:600;font-size:15.500px}}.nom span{{color:#6b6a65;font-size:12.700px;white-space:nowrap}}.barre{{display:flex;align-items:center;gap:2px}}.barre i{{height:18px;border-radius:2px}}.barre i:last-of-type{{border-radius:2px 5px 5px 2px}}.barre em{{font-style:normal;font-weight:650;margin-left:8px;white-space:nowrap}}.np{{color:#6b6a65;font-size:13px;text-align:right;white-space:nowrap}}
 svg text{{font-family:Inter}}.tp{{font-size:11.500px;font-weight:600}}.tn{{font-size:11.500px}}.bas{{margin-top:34px}}.ext{{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:13px;color:#55544f;margin-top:4px}}.ext b{{display:block;color:#1b1b1a}}.deux{{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:6px}}
 table{{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed}}th{{font-weight:500;font-size:9.800px;color:#55544f;padding-bottom:3px;letter-spacing:-.2px}}th:first-child{{width:98px}}td{{height:21px;text-align:center;font-size:11px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}}td.p{{text-align:left;font-size:12.500px}}td.t,th.t{{font-weight:650;color:#1b1b1a}}
-.notes{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:28px;border-top:2px solid #1b1b1a;padding-top:16px;font-size:14.500px}}.notes b{{display:block;margin-bottom:3px}}.pied{{color:#6b6a65;font-size:12px;margin-top:20px}}</style>
+.notes{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:28px;border-top:2px solid #1b1b1a;padding-top:16px;font-size:14.500px}}.notes b{{display:block;margin-bottom:3px}}.pied{{color:#6b6a65;font-size:12px;margin-top:20px}}{b5_schema.CSS}</style>
 <h1>{f_(round(tot / 1e6))} millions de données récoltées sur 54 pays d’Afrique</h1>
 <p class=sub>Une donnée = une ligne : un chiffre, un lieu ou un résultat d’enquête à une date. {round(100 * lieu / tot)} % sont à l’échelle d’un lieu (carré de 1 km, îlot, école, marché…). État au 27 décembre 2026.</p>
 <div class=haut><div><h2>Par secteur</h2><div class=cle>{"".join(f'<span><i style="background:{c}"></i>{n}</span>' for _, c, n in NIV)}</div>{L}</div>
 <div><h2>Par pays</h2><div class=cle style="gap:6px 14px">{leg}</div><svg viewBox="0 0 520 506" width="508" style="overflow:hidden">{carte}</svg><div class=ext><div><b>Les mieux fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values(ascending=False).head(5).items())}</div><div><b>Les moins fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values().head(5).items())}</div></div></div></div>
 <div class=bas><h2>Secteur par secteur, pays par pays</h2><div class=cle><span><i style="background:#0e3d7e"></i>1 million et plus</span><span><i style="background:#1b64be"></i>100 k à 1 M</span><span><i style="background:#338ced"></i>10 k à 100 k</span><span><i style="background:#84b9f3"></i>1 000 à 10 k</span><span><i style="background:#cce3fd"></i>moins de 1 000</span><span>– : rien</span></div>
 <div class=deux>{tab(ordre[:27])}{tab(ordre[27:])}</div></div>
-<div class=notes><div><b>Le point faible : le logement</b>{round(100 * gros.head(3).sum() / P.loc["Logement et habitat précaire"].sum())} % de ses lignes sont des cartes des quartiers précaires de trois pays : {", ".join(FR[p] for p in gros.index[:3])}. Programmes de logement localisés : 11 679 en Afrique du Sud, et 310 opérations étudiées dans 3 pays.</div>
-<div><b>En plus, des textes à lire</b>{f_(T["rapports Banque mondiale"])} rapports et {f_(T["projets Banque mondiale"])} projets de la Banque mondiale, {f_(T["Journal officiel"])} numéros du Journal officiel algérien. C’est là qu’il faut chercher ce que les quartiers sont devenus après les logements.</div>
-<div><b>À lire avec prudence</b>Un grand nombre ne veut pas dire une bonne couverture. Les chiffres d’une région ou d’un pays ne décrivent pas un quartier. La richesse Meta et la population sont des estimations.</div></div>
-<p class=pied>Compté sans les doublons, sans les images satellite et sans les modèles de bâtiments. Sources principales : Million Neighborhoods Africa, DLR, WorldPop, Meta, Overture, DHS, Banque mondiale, UNESCO, PAM, WPDx, ONU-Habitat, HDX, energydata.info, Zenodo. Fond de carte : Natural Earth ; en gris, territoire sans données rattachées.</p>"""
+{b5_schema.partie('.', FR, contours, XY)}
+<div class=notes><div><b>Le point faible : le logement</b>{round(100 * gros.head(3).sum() / P.loc["Logement et habitat précaire"].sum())} % de ses lignes sont des cartes des quartiers précaires de trois pays : {", ".join(FR[p] for p in gros.index[:3])}. Programmes localisés : 11 679 en Afrique du Sud. L’annuaire CAHF et les rapports commencent à couvrir les autres pays.</div>
+<div><b>Mieux étudié ne veut pas dire plus précaire</b>Le Kenya et l’Afrique du Sud dominent parce qu’on y publie beaucoup, souvent sur la santé. L’Afrique francophone et centrale est moins visible dans les catalogues. Les constats viennent surtout d’études qui cherchent les problèmes.</div>
+<div><b>À lire avec prudence</b>Un grand nombre ne veut pas dire une bonne couverture. Les recherches sont repérées par leur titre et leur résumé, pas par le texte entier. La richesse Meta et la population sont des estimations.</div></div>
+<p class=pied>Compté sans les doublons, sans les images satellite et sans les modèles de bâtiments. Sources principales : Million Neighborhoods Africa, DLR, WorldPop, Meta, Overture, DHS, Banque mondiale, UNESCO, PAM, WPDx, ONU-Habitat, HDX, energydata.info, Zenodo, CAHF (annuaires 2024 et 2025-2026), OpenAlex, HAL, OpenAIRE, DICAMES et bibliothèques universitaires. Fond de carte : Natural Earth ; en gris, territoire sans données rattachées.</p>"""
 open(sys.argv[2], "w").write(H); print(gros.head(4).to_dict(), round(100 * lieu / tot), "% lieu")

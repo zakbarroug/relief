@@ -11,9 +11,9 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | 1 bis. Infrastructures | Eau, électricité, routes, télécoms par pays, capitale et niveau de richesse (Banque mondiale, AICD) | **Faite** : 45 532 valeurs, 832 indicateurs, 53 pays, 1990-2008 |
 | 2. Les gens | Enquêtes ménages DHS, tous les thèmes, et pauvreté multidimensionnelle | **Récoltée** : 1 850 565 valeurs DHS dont 1 672 457 par région, 44 pays, 236 enquêtes, 1986-2025 ; pauvreté MPI, 47 pays. Pas encore reliées aux carrés |
 | 3. Informalité | Accès à la rue îlot par îlot (Million Neighborhoods Africa) ; quartiers décrits par leurs habitants (SDI) | **Îlots faits** : 5 613 645 îlots, dont 83 % rattachés à 525 595 carrés. SDI : 1 448 quartiers repérés, lecture en cours |
-| 4. Logements | Programmes : quoi, où, quand, combien | **Point faible.** 11 679 lignes localisées en Afrique du Sud ; 310 opérations étudiées ; 3 307 projets et 4 096 rapports Banque mondiale à exploiter |
-| 5. Textes | Décrets, journaux officiels, expropriations, lotissements | **Commencée** : 2 489 numéros du Journal officiel algérien, 1997-2026 ; 78 opérations de logement extraites |
-| 6. Trajectoires | Ce qui a changé après les logements | Études repérées ; à tirer des rapports de fin de projet |
+| 4. Logements | Programmes : quoi, où, quand, combien ; prix du logement | **Encore le point faible, mais couvert dans 54 pays.** 11 679 lignes localisées en Afrique du Sud ; 310 opérations étudiées ; 65 programmes de la Banque mondiale lus dans leurs bilans ; 557 programmes et 939 faits tirés de l'annuaire CAHF ; 2 624 chiffres CAHF vraiment nouveaux (prix, loyers, ciment, crédits) |
+| 5. Textes | Décrets, journaux officiels, rapports, recherches des universités | **Bien avancée** : 65 795 travaux de recherche réunis en 14 langues et 4 096 rapports de la Banque mondiale ; 32 111 portent sur l'habitat ou un quartier africain ; **11 469 nomment un quartier précis ou un programme de logement**. Journal officiel algérien : 2 489 numéros, 78 opérations extraites. Quatre bibliothèques sud-africaines lues aux trois quarts environ (Unisa, Le Cap, North-West, Witwatersrand), et Maseno (Kenya) en partie |
+| 6. Trajectoires | Ce qui a changé après les logements | **Commencée** : 1 523 constats dans 49 pays, dont 819 avec un chiffre ou une enquête ; chacun garde sa phrase source. 278 constats sont placés sur la carte, dans 135 quartiers |
 | 7. Jumeaux | Rapprocher les quartiers | Après les briques 2 à 6 |
 | 8. Carte, puis MCP | Le produit | À la fin |
 
@@ -28,6 +28,12 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 - **Enquêtes DHS et MPI.** Chiffres régionaux. Les afficher pour un quartier sans le dire serait faux : statut « hérité ». Aucune donnée individuelle.
 - **Journal officiel algérien.** Les numéros de 1997 à 2001 sont des images sans texte : à lire par reconnaissance de caractères.
 
+- **Constats sur l'après.** On compte ce que disent les textes, pas des réussites ou des échecs. Les études cherchent souvent un problème : le « moins bien » est surreprésenté. « Après » ne veut pas dire « à cause de ». Pour les recherches, seul le résumé a été lu, parfois coupé.
+- **Travaux utiles.** Repérés par le titre et le résumé. Sur 100 citations tirées au hasard : 86 justes, 10 petites villes ou districts pris pour un quartier, 4 au mauvais endroit (cas corrigés ensuite). Le Kenya et l'Afrique du Sud dominent parce qu'on y publie beaucoup, souvent sur la santé.
+- **Annuaire CAHF.** Chiffres nationaux : ils ne décrivent aucun quartier. Les prix en dollars suivent le taux de change noté par CAHF le 11 mars 2026 : prudence là où la monnaie est instable (Soudan, Soudan du Sud). CAHF prévient que ses éditions se comparent mal d'une année à l'autre. Les programmes peuvent se recouper : ne pas additionner les logements. Un même programme peut avoir deux chiffres selon la page (Kenya : 8 000 clés remises ou 10 107 logements livrés).
+- **Quartiers placés sur la carte.** Un quartier cité n'est placé que si le nom et la ville concordent. Beaucoup de cités récentes manquent dans les répertoires (Vision City à Kigali, Phumlani au Cap) : dans les constats, 376 citations restent sans position pour cette raison, à placer une par une.
+- **Prévu n'est pas livré.** Les deux nombres restent dans deux colonnes.
+
 ## Licences à surveiller
 
 | Source | Condition |
@@ -37,16 +43,18 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | SDI, Know Your City | Tous droits réservés : usage interne, accord à demander |
 | Programmes sud-africains (HSDG) | Aucune licence indiquée : ne pas republier |
 | Richesse Meta | À vérifier avant tout usage commercial |
+| Annuaires CAHF 2024 et 2025-2026 | Tous droits réservés : usage interne, citer CAHF, accord à demander avant de diffuser ou de vendre |
+| Résumés de recherches et de mémoires | Droits des auteurs et des éditeurs : garder le lien et la référence, ne pas republier les résumés |
 
 ## Sources fermées aux robots, non contournées
 
-CAHF (housingfinanceafrica.org), openAFRICA et une partie d'energydata.info affichent une page de vérification. citypopulation.de refuse les robots. Ces fichiers se prennent à la main ou avec l'accord de l'éditeur.
+CAHF (housingfinanceafrica.org), openAFRICA et une partie d'energydata.info affichent une page de vérification. citypopulation.de refuse les robots. Cinq bibliothèques universitaires aussi : Uganda Christian University, Pretoria, Nelson Mandela, Durban (DUT) et Virtuelle de Côte d'Ivoire. D'autres n'ont pas répondu : Legon (Ghana), Kenyatta et Nairobi, Stellenbosch, Addis-Abeba, Namibie, Antananarivo, l'université ouverte de Tanzanie et BEEP (Burkina Faso). Ces fichiers se prennent à la main ou avec l'accord de l'éditeur.
 
 ## Sources repérées pour la suite
 
 | Source | Apport | Accès |
 |---|---|---|
-| CAHF, annuaire du financement du logement | Prix du logement le moins cher, loyers, crédits, par pays | À télécharger à la main |
+| Bibliothèques universitaires fermées ou en panne | Mémoires locaux, surtout au Ghana, au Kenya, en Éthiopie et au Burkina Faso | Accord à demander, ou nouvel essai plus tard |
 | Banque mondiale, microdonnées | Enquêtes de ville : Dar es Salaam, Durban, Antananarivo, villes du Kenya | Compte gratuit à créer par une personne |
 | IPUMS | Échantillons de recensements dans une trentaine de pays, depuis les années 1970 | Compte à créer par une personne |
 | Sites juridiques africains (AfricanLII et sites nationaux) | Journaux officiels | Consultation libre, usage non commercial : accord à demander avant de vendre |
@@ -64,5 +72,15 @@ python briques/b1_carte.py base carte.png
 python briques/b2_menages.py gens base
 python briques/b2_menages_dhs.py dossier_recolte/menages menages_dhs_complet.parquet
 python briques/b3_ilots.py dossier_mna base
+python briques/b5_recherche.py openalex rech/brut        # puis hal, puis openaire
+python briques/b5_universites.py rech/univ hote chemin_oai ISO3 pause_en_secondes
+python briques/b5_lieux.py . rech/repertoire.parquet
+python briques/b5_documents.py rech/brut rech/documents.parquet
+python briques/b5_croiser.py . recherche rech/croise_recherche.parquet
+python briques/b5_croiser.py . banque rech/croise_banque.parquet
+python briques/b6_cahf_chiffres.py annuaire.pdf pages.json chiffres_2026.csv
+python briques/b6_cahf_base.py .          # chiffres, programmes, faits, trajectoires
+python briques/b6_rattacher.py .          # quartiers cités, placés sur la carte
+python briques/b5_synthese.py . rech/synth
 ```
 Les données ne sont pas dans ce dépôt public : leurs licences diffèrent, et celle de Meta est à vérifier avant tout usage commercial.

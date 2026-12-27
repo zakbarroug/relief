@@ -1,0 +1,63 @@
+iso3,nom,ville,lat,lon
+ZAF,Tembisa,Johannesburg,-26.01,28.21
+ZAF,Gugulethu,Cape Town,-33.98,18.57
+ZAF,KwaMashu,Durban,-29.75,30.98
+ZAF,Kayamandi,Stellenbosch,-33.92,18.85
+ZAF,Masiphumelele,Cape Town,-34.12,18.37
+ZAF,Imizamo Yethu,Cape Town,-34.02,18.35
+ZAF,Mitchells Plain,Cape Town,-34.05,18.62
+ZAF,Kliptown,Johannesburg,-26.28,27.89
+ZAF,Ga-Rankuwa,Pretoria,-25.62,27.98
+ZAF,Olievenhoutbosch,Pretoria,-25.91,28.09
+ZAF,Mpophomeni,Howick,-29.57,30.19
+ZAF,Cato Crest,Durban,,
+ZAF,Quarry Road West,Durban,,
+ZAF,Melusi,Pretoria,,
+ZAF,Kya Sands,Johannesburg,,
+ZAF,Makause,Johannesburg,,
+ZAF,Slovo Park,Johannesburg,,
+ZAF,Thembelihle,Johannesburg,,
+ZAF,Setswetla,Johannesburg,,
+ZAF,Monwabisi Park,Cape Town,,
+KEN,Mukuru,Nairobi,,
+KEN,Kiandutu,Thika,,
+KEN,Kiambiu,Nairobi,,
+KEN,Mukuru Kayaba,Nairobi,,
+KEN,Mukuru Kwa Reuben,Nairobi,,
+KEN,Nyalenda,Kisumu,-0.13,34.76
+KEN,Kaptembwo,Nakuru,,
+KEN,Bandani,Kisumu,,
+AGO,Kilamba,Luanda,-9.0,13.27
+AGO,Chicala,Luanda,,
+AGO,Catambor,Luanda,,
+AGO,Kinaxixi,Luanda,,
+GHA,Teterkessim,Elmina,,
+NGA,Abuloma,Port Harcourt,4.78,7.04
+NGA,Iponri,Lagos,,
+TZA,Mlalakuwa,Dar es Salaam,,
+UGA,Katanga,Kampala,,
+UGA,Namatala,Mbale,,
+UGA,Kawaala,Kampala,0.34,32.55
+EGY,Smouha,Alexandria,,
+NAM,Okahandja Park,Windhoek,,
+NAM,Havana,Windhoek,,
+DZA,Boudghen,Tlemcen,,
+MWI,Ndirande,Blantyre,,
+ZMB,Ng'ombe,Lusaka,,
+ZMB,Matero,Lusaka,-15.38,28.26
+MAR,Ben M'Sick,Casablanca,33.56,-7.58
+MAR,Ben M'Sik,Casablanca,33.56,-7.58
+MAR,Zenata,Casablanca,33.67,-7.35
+MLI,Yirimadio,Bamako,,
+MLI,Bankoni,Bamako,,
+MLI,Bacodjicoroni,Bamako,,
+COD,Mont-Ngafula,Kinshasa,-4.42,15.3
+COD,Mitendi,Kinshasa,,
+MOZ,Khongolote,Maputo,,
+MOZ,Icidua,Quelimane,,
+MOZ,Chuabo Dembe,Quelimane,,
+BDI,Rohero,Bujumbura,,
+BDI,Gikungu,Bujumbura,,
+BDI,Winterekwa,Bujumbura,,
+SWZ,Msunduza,Mbabane,,
+SLE,Kroo Bay,Freetown,,
