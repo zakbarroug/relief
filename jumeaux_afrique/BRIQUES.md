@@ -63,9 +63,9 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | Lignes de transport (Mobility Database) | Licence de chaque réseau, dans la colonne « licence » |
 | Résumés de recherches et de mémoires | Droits des auteurs et des éditeurs : garder le lien et la référence, ne pas republier les résumés |
 
-## Sources fermées aux robots, non contournées
+## Sites qui bloquent encore (testés le 27 décembre 2026)
 
-CAHF (housingfinanceafrica.org), openAFRICA et une partie d'energydata.info affichent une page de vérification. citypopulation.de refuse les robots. Cinq bibliothèques universitaires aussi : Uganda Christian University, Pretoria, Nelson Mandela, Durban (DUT) et Virtuelle de Côte d'Ivoire. D'autres n'ont pas répondu : Legon (Ghana), Kenyatta et Nairobi, Stellenbosch, Addis-Abeba, Namibie, Antananarivo, l'université ouverte de Tanzanie et BEEP (Burkina Faso). Ces fichiers se prennent à la main ou avec l'accord de l'éditeur.
+La liste complète, avec les liens, est dans `registre_acces_restreints.csv`. Rien n'est contourné : ni robots interdits, ni certificat invalide, ni compte. `briques/b9_sites_fermes.py` met la liste à jour et en fait un tableau.
 
 ## Sources repérées pour la suite
 
@@ -83,7 +83,7 @@ Le plan complet, avec l'ordre de travail et la règle d'arrêt, est dans `PLAN_S
 Quinze liens testés un par un, règles écrites de chaque site lues avant tout téléchargement.
 
 - **Six sites marchent** : INSEED Togo, GSS Ghana, CETUD (Dakar), pS-Eau, université d'Addis-Abeba, bibliothèque virtuelle de Côte d'Ivoire.
-- **Huit restent fermés** et un fichier est en panne : voir `registre_acces_restreints.csv`. Certains répondent techniquement, mais leurs règles écrites nous refusent : on ne les prend pas.
+- **Sept restent fermés** et un fichier est en panne (São Tomé, bloqué au premier essai, s'est ouvert au second) : voir `registre_acces_restreints.csv`. Certains répondent techniquement, mais leurs règles écrites nous refusent : on ne les prend pas.
 
 Ce qui entre dans la base :
 
