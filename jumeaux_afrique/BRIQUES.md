@@ -95,6 +95,15 @@ Ce qui entre dans la base :
 
 Écarté : une base du CETUD qui contient les noms de personnes touchées par les travaux. Fichier supprimé, rien n'en est gardé.
 
+## Brique 10 : Égypte, l'échelle du quartier sans payer (27 décembre 2026)
+
+La version payante (East View) n'est pas contournée. Deux fichiers ouverts, CC BY 4.0, la remplacent en partie :
+
+- **1996** ([CEDEJ et Géographie-cités](https://zenodo.org/records/13789329)) : 5 380 lieux avec contours, dont 713 quartiers de villes (294 au Caire). Population, instruction. Le fichier a trois colonnes de population : seule la dernière redonne le total officiel. Vingt-sept doublons et deux totaux de district retirés.
+- **2017** ([université du Caire](https://zenodo.org/records/23269874)) : 4 962 villages, 54,6 millions d'habitants. Eau, égouts, gaz, pièces, salle de bain, école, établissements.
+- **Trajectoire 1996-2017** : 3 678 villages reliés par leur nom, unique dans le gouvernorat. Croissance médiane : 58 %, contre 60 % pour le pays. Les liens où la population est divisée par plus de 2 ou multipliée par plus de 4 sont écartés.
+- **Ce qui manque** : les quartiers des villes en 2017. Le nouveau site du CAPMAS liste ces fichiers, mais ils n'ont plus de lien.
+
 ## Refaire les briques
 
 ```bash
@@ -131,6 +140,7 @@ python briques/b8_ouganda_2024.py .       # paroisses, 40 mesures
 python briques/b8_maroc.py . morocco-census   # douars 2014, communes 2004-2024
 python briques/b8_villes_transport.py .   # Africapolis, Atlas, arrêts de transport
 python briques/b9_direct.py .            # Togo, Ghana, Dakar, Antananarivo : tableaux officiels
+python briques/b10_egypte.py .           # Égypte : villages 2017, quartiers et villages 1996
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait

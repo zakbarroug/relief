@@ -125,6 +125,9 @@ for p, n in pd.read_parquet("base/arrets_transport.parquet").iso3.value_counts()
 # Brique 9 : tableaux officiels pris par lien direct. Comptés : toutes zones confondues (ni détail par sexe, ni détail urbain/rural, gardés dans le fichier).
 x = pd.read_parquet("base/mesures_instituts.parquet"); x = x[(x.sexe == "ensemble") & ((x.milieu == "ensemble") | x.iso3.isin(["SEN", "MDG"]) | (x.niveau == "ville"))]
 for (p, s_, l), n in x.groupby(["iso3", "secteur", "niveau"]).size().items(): plus(s_, "région" if l in ("région", "département", "commune", "district", "arrondissement") and p != "SEN" or l == "département" else "lieu", "tableaux officiels par lien direct (2026)", p, n)
+# Brique 10 : Égypte, villages 2017 et quartiers, villes et villages 1996. Détails par sexe gardés, pas comptés.
+x = pd.read_parquet("base/mesures_egypte.parquet"); x = x[x.compte]
+for s_, n in x.groupby("secteur").size().items(): plus(s_, "lieu", "recensements d'Égypte par village et quartier (1996, 2017)", "EGY", n)
 # Projets d'aide : une ligne par projet et par point ; sans point, une ligne pour le pays. Une simple mention du logement n'est pas comptée.
 x = pd.read_parquet("base/projets_aide_lieux.parquet"); x = x[x.iso3.notna() & ~x.pays_different.astype(bool)]; th = lambda t: LOGT if t in ("logement", "quartier", "ville") else RES if t == "reseaux" else None
 q = pd.read_parquet("base/projets_aide.parquet"); q = q[q.compte.astype(bool)]
