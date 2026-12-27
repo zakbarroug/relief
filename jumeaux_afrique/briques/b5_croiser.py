@@ -1,5 +1,5 @@
 """Brique 5 : quel document parle de quel quartier ?
-Usage : python b5_croiser.py <dossier_travail> <recherche|banque> <sortie.parquet>
+Usage : python b5_croiser.py <dossier_travail> <recherche|banque|onu> <sortie.parquet>
 Règles : le nom doit être écrit avec une majuscule, près d'un mot comme « quartier », « slum », « bairro », « حي » ; la ville doit être citée ; les noms
 qui sont aussi des mots courants, des villes, des régions ou des pays sont écartés. Un quartier homonyme dans deux villes citées n'est pas compté."""
 import sys, re, json, glob, gzip, unicodedata, collections, multiprocessing as mp, numpy as np, pandas as pd
@@ -78,7 +78,7 @@ def analyse(a):
             if len(bons) != 1: continue
             g = bons[0]; res[g] += 1
             if g not in ex: ex[g] = " ".join(M[max(0, i - 9):i + best + 9])
-    seuil = 2 if mode == "banque" else 1
+    seuil = 2 if mode == "banque" or (mode == "onu" and len(N) > 25000) else 1   # un gros rapport doit nommer le quartier deux fois
     return did, len(N), [(g, c, ex[g]) for g, c in res.items() if c >= seuil]
 
 GARDE = {"soweto", "pikine", "kibera", "khayelitsha", "abobo", "mathare", "yopougon", "medina"}
@@ -107,6 +107,14 @@ def corpus():
         import b0_inventaire as b
         for f, r in d.items():
             ps = [b.NOM.get(b.net(x)) for x in (r["pays"] if isinstance(r["pays"], list) else [r["pays"]])]; yield f, [p for p in ps if p in PAYS], open(T + "/recolte/f/" + f, errors="replace").read()[:1500000], "banque"
+    elif quoi == "onu":
+        for r in json.load(open(T + "/unh/docs.json")):
+            t = open(T + "/" + r["texte"], errors="replace").read()[:1500000]
+            # sans les listes de participants, les remerciements et la bibliographie : on y trouve des noms de personnes
+            t = "\n".join(x for x in re.split(r"\n\[page \d+\]\n", t) if not re.search(r"list of (?:participants|persons|contributors)|participants list|liste des (?:participants|personnes)|acknowledge?ments|remerciements|bibliograph|^\s*(?:references|références|referências)\b|acronyms|sigles et|lista de participantes", x[:260], re.I))
+            t = re.sub(r"\b[A-Z][\w'’-]+(?:,| and [A-Z]\w+| et al\.?)? ?\(?(?:19|20)\d\d[a-z]?\b", " ", t)   # auteurs cités : « Mulenga 2002 »
+            ps = [p for p in r["pays"] if p in PAYS]
+            yield "onu/" + r["h"], ps or [p for p, v in PAYS.items() if sum(t.count(n) for n in v[1] if len(n) > 3) >= 8], t, "onu"
     else:
         D = pd.read_parquet(T + "/rech/documents.parquet", columns=["cle", "pays", "titre", "resume"])
         for r in D.itertuples(): yield r.cle, list(r.pays), (r.titre or "") + " . " + (r.resume or ""), "recherche"
@@ -114,12 +122,12 @@ def corpus():
 if __name__ == "__main__":
     out = []; n = 0
     with mp.Pool(mp.cpu_count()) as P:
-        for did, nt, L in P.imap_unordered(analyse, corpus(), chunksize=4 if quoi == "banque" else 200):
+        for did, nt, L in P.imap_unordered(analyse, corpus(), chunksize=200 if quoi == "recherche" else 4):
             n += 1
             for g, c, e in L: out.append((did, g, c, e))
     ou = collections.defaultdict(set)
     with mp.Pool(mp.cpu_count()) as P:
-        for ps, ks in P.imap_unordered(partout, corpus(), chunksize=4 if quoi == "banque" else 200):
+        for ps, ks in P.imap_unordered(partout, corpus(), chunksize=200 if quoi == "recherche" else 4):
             if len(ps) == 1:
                 for k in ks: ou[k].add(ps[0])
     X = pd.DataFrame(out, columns=["doc", "lieu", "mentions", "extrait"]); Y = pd.DataFrame(LIEUX); X = X.join(Y, on="lieu")

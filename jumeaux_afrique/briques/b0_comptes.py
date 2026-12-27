@@ -96,7 +96,7 @@ for p, n in pd.read_csv("tout/peuplement/relief_peuplement/relief_peuplement/don
 x = pd.read_parquet("base/cahf_chiffres.parquet"); x = x[(x.statut != "absent") & ~x.deja_en_base]
 for p, n in x.iso3.value_counts().items(): plus("Logement et habitat précaire", "pays", "marché du logement (CAHF, éditions 2024 et 2025-2026)", p, n)
 for p, n in pd.read_parquet("base/regions_logement.parquet").iso3.value_counts().items(): plus("Logement et habitat précaire", "région", "logement par région (recensements)", p, n)
-for f, nom in (("cahf_programmes", "programmes décrits par CAHF, ses sources et Habitat III"), ("cahf_faits", "faits tirés de CAHF, ses sources et Habitat III"), ("programmes_logement", "programmes de la Banque mondiale lus"), ("trajectoires", "constats sur l'après")):
+for f, nom in (("cahf_programmes", "programmes décrits par CAHF, ses sources, Habitat III et ONU-Habitat"), ("cahf_faits", "faits tirés de CAHF, ses sources, Habitat III et ONU-Habitat"), ("programmes_logement", "programmes de la Banque mondiale lus"), ("trajectoires", "constats sur l'après")):
     x = pd.read_parquet(f"base/{f}.parquet"); x = x[x.proche_de.isna()] if "proche_de" in x else x; vil = x["lieu"].ne("pays entier") if f == "cahf_faits" else (x["villes"].fillna("[]").str.len() > 2) if f == "programmes_logement" else x.ville.fillna("").ne("") | (x.quartiers.fillna("[]").str.len() > 2)
     if f == "cahf_programmes":   # l'échelon vient du placement : quartier ou ville, région, pays
         z = pd.read_parquet("base/cahf_programmes_places.parquet").drop_duplicates("programme").set_index("programme").niveau.reindex(x.index).map({"quartier": "lieu", "ville": "lieu", "région": "région", "pays": "pays"})
@@ -104,6 +104,31 @@ for f, nom in (("cahf_programmes", "programmes décrits par CAHF, ses sources et
         continue
     for (p, l), n in x.groupby(["iso3", vil]).size().items(): plus("Logement et habitat précaire", "lieu" if l else "pays", nom, p, n)
 plus("Logement et habitat précaire", "région", "décrets logement (Algérie)", "DZA", len(pd.read_csv("jo/operations_logement_dz.csv")))
+# Brique 8 : recensements par localité, projets d'aide, villes, transports. Les détails par sexe sont gardés dans les fichiers, jamais comptés.
+LOGT, VIE8 = "Logement et habitat précaire", "Conditions de vie"
+x = pd.read_parquet("base/localites_recensees.parquet"); x = x[(x.controle != "somme fausse") & (x.iso3 != "MAR")]      # Maroc : compté avec les douars
+for c in ("population", "menages"):
+    for p, n in x[x[c].notna()].iso3.value_counts().items(): plus("Habitants", "lieu", "recensements par village et quartier", p, n)
+x = pd.read_parquet("base/ouganda_2024_paroisses.parquet"); x = x[[c for c in x.columns if not re.search(r"_h$|_f$|^hommes$|^femmes$|^region$|^district$|^nom$|^parent$|^menages_t", c)]].notna().sum()
+for c, n in x.items():
+    s_ = RES if re.match("eau_|lumiere", c) else LOGT if re.match("toilettes|defecation", c) else "École" if re.match("jamais|hors_e|pop_[136]", c) else "Économie et emploi" if re.match("chom|neet|men_subs|men_pdm", c) else VIE8 if re.match("telephone|internet|men_|assurance", c) else "Habitants"
+    plus(s_, "lieu", "Ouganda 2024 par paroisse", "UGA", int(n))
+x = pd.read_parquet("base/maroc_douars_2014.parquet", columns=["secteur", "sexe"])
+for s_, n in x[x.sexe == "ensemble"].secteur.astype(str).value_counts().items(): plus(s_, "lieu", "Maroc 2014 par douar", "MAR", n)
+for s_, n in pd.read_parquet("base/maroc_communes_2004_2024.parquet", columns=["secteur"]).secteur.value_counts().items(): plus(s_, "région", "Maroc par commune (2004, 2014, 2024)", "MAR", n)
+x = pd.read_parquet("base/villes_africapolis.parquet")
+for c in x.columns:
+    if re.match("population|built", c):
+        for p, n in x[x[c].notna()].iso3.value_counts().items(): plus("Bâti et quartiers" if c[0] == "b" else "Habitants", "lieu", "villes d'Africapolis (1950-2020)", p, n)
+for p, n in pd.read_parquet("base/atlas_expansion_urbaine.parquet").iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "Atlas of Urban Expansion", p, n)
+for p, n in pd.read_parquet("base/arrets_transport.parquet").iso3.value_counts().items(): plus(RES, "lieu", "arrêts de transport (GTFS)", p, n)
+# Projets d'aide : une ligne par projet et par point ; sans point, une ligne pour le pays. Une simple mention du logement n'est pas comptée.
+x = pd.read_parquet("base/projets_aide_lieux.parquet"); x = x[x.iso3.notna() & ~x.pays_different.astype(bool)]; th = lambda t: LOGT if t in ("logement", "quartier", "ville") else RES if t == "reseaux" else None
+q = pd.read_parquet("base/projets_aide.parquet"); q = q[q.compte.astype(bool)]
+for (p, t, l), n in x.assign(theme=x.theme.fillna("")).groupby(["iso3", "theme", "precision"]).size().items():
+    if th(t): plus(th(t), "lieu" if l in ("exact", "commune", "ville") else "pays" if l == "pays" else "région", "projets d'aide localisés (IATI, AidData)", p, n)
+for (p, t), n in q[~q.id.isin(set(x.id))].groupby(["pays", "theme"]).size().items():
+    if th(t) and pays(p): plus(th(t), "pays", "projets d'aide sans point (IATI)", p, n)
 for p in json.load(open("bm/projets_bm.json")).values():
     for k in p.get("countrycode") or []:
         if pays(k): T["projets Banque mondiale", pays(k)] += 1

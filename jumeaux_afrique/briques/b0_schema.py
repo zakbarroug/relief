@@ -5,7 +5,7 @@ Usage : python b0_schema.py <dossier_travail> <sortie.html>   puis capture avec 
 import sys, os, json, pandas as pd, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b0_inventaire as b
-import b5_schema, b6_schema
+import b5_schema, b6_schema, b8_schema
 os.chdir(sys.argv[1])
 t = pd.read_csv("inv/comptes.csv", keep_default_na=False); x = pd.read_csv("inv/textes.csv", keep_default_na=False)
 FR = dict(DZA="Algérie", AGO="Angola", BEN="Bénin", BWA="Botswana", BFA="Burkina Faso", BDI="Burundi", CMR="Cameroun", CPV="Cap-Vert", CAF="Centrafrique", TCD="Tchad", COM="Comores", COG="Congo", COD="RD Congo",
@@ -14,14 +14,14 @@ FR = dict(DZA="Algérie", AGO="Angola", BEN="Bénin", BWA="Botswana", BFA="Burki
  STP="São Tomé", SEN="Sénégal", SYC="Seychelles", SLE="Sierra Leone", SOM="Somalie", ZAF="Afrique du Sud", SSD="Soudan du Sud", SDN="Soudan", TZA="Tanzanie", TGO="Togo", TUN="Tunisie", UGA="Ouganda", ZMB="Zambie", ZWE="Zimbabwe")
 S = [  # secteur, nom court, ce qu'il y a dedans, dessin
  ("Bâti et quartiers", "Bâti", "carrés de 1 km depuis 1985, îlots, noms de quartiers", '<path d="M4 21V8l6-4v17M10 21V11h10v10M2 21h20M7 10v0M7 14v0M13 15h1M17 15h1M13 18h1M17 18h1"/>'),
- ("Habitants", "Habitants", "population en 2000, 2010, 2020, recensements", '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.8 0 4.8 2 4.8 5"/>'),
- ("Conditions de vie", "Vie", "enquêtes ménages 1986-2025 : eau, toilettes, naissances", '<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/><path d="M12 17.2c-2-1.3-2.9-2.2-2.9-3.3a1.5 1.5 0 0 1 2.9-.6 1.5 1.5 0 0 1 2.9.6c0 1.100-.9 2-2.900 3.300Z"/>'),
+ ("Habitants", "Habitants", "population depuis 1950, recensements par village", '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.6c2.8 0 4.8 2 4.8 5"/>'),
+ ("Conditions de vie", "Vie", "enquêtes ménages 1986-2025, douars, paroisses", '<path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/><path d="M12 17.2c-2-1.3-2.9-2.2-2.9-3.3a1.5 1.5 0 0 1 2.9-.6 1.5 1.5 0 0 1 2.9.6c0 1.100-.9 2-2.900 3.300Z"/>'),
  ("Pauvreté et richesse", "Pauvreté", "indice de richesse Meta, pauvreté par région", '<ellipse cx="12" cy="6.500" rx="7" ry="2.800"/><path d="M5 6.500v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6.500M5 12v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V12"/>'),
- ("Logement et habitat précaire", "Habitat", "cartes de bidonvilles, programmes, coûts de construction", '<path d="M3 20V10l8-3 10 3.500V20ZM3 10l8 .8 10-.3M8 20v-5.500h4V20M15 14h3v2.500h-3zM6 7.900V5"/>'),
+ ("Logement et habitat précaire", "Habitat", "cartes de bidonvilles, programmes, type de logement", '<path d="M3 20V10l8-3 10 3.500V20ZM3 10l8 .8 10-.3M8 20v-5.500h4V20M15 14h3v2.500h-3zM6 7.900V5"/>'),
  ("Commerces et services", "Services", "magasins, banques, marchés, lieux de culte", '<path d="M4 9.500 5.500 4h13L20 9.500M4 9.500a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0 2.700 2.700 0 0 0 5.300 0M5.500 12.500V20h13v-7.500M10 20v-4.500h4V20"/>'),
  ("École", "École", "établissements, scolarité", '<path d="M12 5 2 9.500l10 4.500 10-4.500ZM6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500M22 9.500V15"/>'),
  ("Santé", "Santé", "centres de santé, soins selon la richesse", '<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500Z"/>'),
- ("Réseaux : eau, électricité, routes", "Réseaux", "points d’eau, lignes électriques, routes", '<path d="M8 3.500C5.500 7 4 9.300 4 11.500a4 4 0 0 0 8 0C12 9.300 10.500 7 8 3.500ZM17.500 8 13.500 14.500h3.500L16 20.500l5-7.500h-3.500Z"/>'),
+ ("Réseaux : eau, électricité, routes", "Réseaux", "points d’eau, électricité, routes, arrêts, projets", '<path d="M8 3.500C5.500 7 4 9.300 4 11.500a4 4 0 0 0 8 0C12 9.300 10.500 7 8 3.500ZM17.500 8 13.500 14.500h3.500L16 20.500l5-7.500h-3.500Z"/>'),
  ("Économie et emploi", "Économie", "emploi, revenus, comptes en banque", '<path d="M3 8h18v11.500H3ZM9 8V5h6v3M3 13h18M12 12v2.200"/>'),
  ("Prix", "Prix", "prix sur les marchés, mois par mois", '<path d="M3.500 12.500V4h8.500l9 9-8.500 8.500ZM8 8.300v.1"/><circle cx="8" cy="8.400" r="1.200"/>'),
  ("Risques", "Risques", "inondations, conflits, déplacements", '<path d="M12 4 2.500 20h19ZM12 10v5M12 17.500v.1"/>')]
@@ -69,7 +69,7 @@ for g in o["objects"]["countries"]["geometries"]:
 top = V.sort_values(ascending=False).head(6)
 POS = dict(NGA=(8, 9.5), KEN=(37.8, .6), COD=(23.5, -3), ZAF=(24.500, -36.600), TZA=(34.300, -6), GHA=(-1.2, 7.9), MAR=(-13.500, 33.500), EGY=(29.5, 26.500), SEN=(-14.5, 14.600), ETH=(39.500, 8.500), DZA=(2.500, 28.500))
 for p in [q for q in dict.fromkeys(list(top.index[:5]) + ["EGY", "ETH", "DZA", "MAR"]) if q in POS]:
-    a, o_ = XY(POS[p]); fonce = V[p] >= 7e5 and p != "ZAF"
+    a, o_ = XY(POS[p]); fonce = V[p] >= 7e5 and p not in ("ZAF", "MAR")
     carte += f'<text x="{a}" y="{o_}" text-anchor="middle" fill="{"#fff" if fonce else "#111"}"><tspan class="tp">{FR[p]}</tspan><tspan class="tn" x="{a}" dy="13">{n_(V[p])}</tspan></text>'
 leg = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for _, c, n in CL)
 
@@ -102,9 +102,9 @@ table{{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed
 <div><h2>Par pays</h2><div class=cle style="gap:6px 14px">{leg}</div><svg viewBox="0 0 520 506" width="508" style="overflow:hidden">{carte}</svg><div class=ext><div><b>Les mieux fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values(ascending=False).head(5).items())}</div><div><b>Les moins fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values().head(5).items())}</div></div></div></div>
 <div class=bas><h2>Secteur par secteur, pays par pays</h2><div class=cle><span><i style="background:#0e3d7e"></i>1 million et plus</span><span><i style="background:#1b64be"></i>100 k à 1 M</span><span><i style="background:#338ced"></i>10 k à 100 k</span><span><i style="background:#84b9f3"></i>1 000 à 10 k</span><span><i style="background:#cce3fd"></i>moins de 1 000</span><span>– : rien</span></div>
 <div class=deux>{tab(ordre[:27])}{tab(ordre[27:])}</div></div>
-{b5_schema.partie('.', FR, contours, XY)}{b6_schema.partie('.', FR, contours, XY)}
-<div class=notes><div><b>Le point faible : le logement</b>{round(100 * gros.head(3).sum() / P.loc["Logement et habitat précaire"].sum())} % de ses lignes sont des cartes des quartiers précaires de trois pays : {", ".join(FR[p] for p in gros.index[:3])}. Programmes localisés : 11 679 en Afrique du Sud. L’annuaire CAHF et les rapports commencent à couvrir les autres pays.</div>
+{b5_schema.partie('.', FR, contours, XY)}{b6_schema.partie('.', FR, contours, XY)}{b8_schema.partie('.', FR, contours, XY)}
+<div class=notes><div><b>Le point faible : le logement</b>{round(100 * gros.head(3).sum() / P.loc["Logement et habitat précaire"].sum())} % de ses lignes sont des cartes des quartiers précaires de trois pays : {", ".join(FR[p] for p in gros.index[:3])}. Le Maroc a maintenant le type de logement village par village et commune par commune. Il manque encore les listes de programmes tenues par les offices publics du logement.</div>
 <div><b>Mieux étudié ne veut pas dire plus précaire</b>Le Kenya et l’Afrique du Sud dominent parce qu’on y publie beaucoup, souvent sur la santé. L’Afrique francophone et centrale est moins visible dans les catalogues. Les constats viennent surtout d’études qui cherchent les problèmes.</div>
-<div><b>À lire avec prudence</b>Un grand nombre ne veut pas dire une bonne couverture. Les recherches sont repérées par leur titre et leur résumé, pas par le texte entier. La richesse Meta et la population sont des estimations.</div></div>
-<p class=pied>Compté sans les doublons, sans les images satellite et sans les modèles de bâtiments. Sources principales : Million Neighborhoods Africa, DLR, WorldPop, Meta, Overture, DHS, Banque mondiale, UNESCO, PAM, WPDx, ONU-Habitat, HDX, energydata.info, Zenodo, CAHF (annuaires 2024 et 2025-2026), OpenAlex, HAL, OpenAIRE, DICAMES et bibliothèques universitaires. Fond de carte : Natural Earth ; en gris, territoire sans données rattachées.</p>"""
+<div><b>À lire avec prudence</b>Un grand nombre ne veut pas dire une bonne couverture. Les recherches sont repérées par leur titre et leur résumé, pas par le texte entier. La richesse Meta et la population par carré sont des estimations. Les détails par sexe sont gardés mais pas comptés.</div></div>
+<p class=pied>Compté sans les doublons, sans les images satellite et sans les modèles de bâtiments. Sources principales : Million Neighborhoods Africa, DLR, WorldPop, Meta, Overture, DHS, Banque mondiale, UNESCO, PAM, WPDx, ONU-Habitat, HDX, energydata.info, Zenodo, IATI, AidData, HCP (Maroc), UBOS (Ouganda) et 13 autres instituts de statistique, Africapolis, Atlas of Urban Expansion, Mobility Database, CAHF (annuaires 2024 et 2025-2026), OpenAlex, HAL, OpenAIRE, DICAMES et bibliothèques universitaires. Fond de carte : Natural Earth ; en gris, territoire sans données rattachées.</p>"""
 open(sys.argv[2], "w").write(H); print(gros.head(4).to_dict(), round(100 * lieu / tot), "% lieu")

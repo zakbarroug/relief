@@ -14,7 +14,7 @@ def nombres(t):
     return N | {float(MOTS[w]) for w in re.findall(r"\w+", t.lower()) if w in MOTS}
 def dans(v, N): return any(abs(v - x * k) <= 1e-6 * abs(v) for x in N for k in (1, 1e3, 1e6, 1e9))
 def pages(code):
-    for p in (f"cahf/h3_sel/{code}.txt", f"cahf/src_txt/{code}.txt"):
+    for p in (f"cahf/h3_sel/{code}.txt", f"cahf/src_txt/{code}.txt", f"unh/sel/{code}.txt"):
         if os.path.exists(p): return {int(a): b for a, b in re.findall(r"\[page (\d+)\]\n(.*?)(?=\n\[page \d+\]\n|\Z)", open(p, errors="replace").read(), re.S)}
     return {}
 R, tot, preuve, page = [], 0, 0, 0

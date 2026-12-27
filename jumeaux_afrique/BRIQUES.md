@@ -6,7 +6,7 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 
 | Brique | Contenu | État au 27 décembre 2026 |
 |---|---|---|
-| 0. Récolte et inventaire | Tout télécharger depuis les sources, garder l'origine, la date, la licence et l'empreinte de chaque fichier ; compter par secteur et par pays | **En place** : environ 10 500 fichiers, 29 millions de lignes utiles, 54 pays |
+| 0. Récolte et inventaire | Tout télécharger depuis les sources, garder l'origine, la date, la licence et l'empreinte de chaque fichier ; compter par secteur et par pays | **En place** : environ 10 500 fichiers, 32 millions de lignes utiles, 54 pays |
 | 1. Socle | Une ligne par carré d'environ 1 km : bâti 1985-2015, habitants 2000-2020, richesse Meta, taille de la ville, noms des quartiers | **Faite** : 1 292 852 carrés dont 135 371 urbains ; 45 188 quartiers nommés ; richesse connue pour 96,4 % des carrés urbains |
 | 1 bis. Infrastructures | Eau, électricité, routes, télécoms par pays, capitale et niveau de richesse (Banque mondiale, AICD) | **Faite** : 45 532 valeurs, 832 indicateurs, 53 pays, 1990-2008 |
 | 2. Les gens | Enquêtes ménages DHS, tous les thèmes, et pauvreté multidimensionnelle | **Récoltée** : 1 850 565 valeurs DHS dont 1 672 457 par région, 44 pays, 236 enquêtes, 1986-2025 ; pauvreté MPI, 47 pays. Pas encore reliées aux carrés |
@@ -14,6 +14,9 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | 4. Logements | Programmes : quoi, où, quand, combien ; prix du logement | **Encore le point faible, mais couvert dans 54 pays.** 11 679 lignes localisées en Afrique du Sud ; 310 opérations étudiées ; 65 programmes de la Banque mondiale lus dans leurs bilans ; **1 128 programmes et 1 960 faits** tirés de l'annuaire CAHF, de 13 sources qu'il cite et de 35 rapports nationaux Habitat III (51 autres lignes sont des doublons probables, gardées et signalées) ; avec les 65 de la Banque mondiale, 575 programmes placés sur la carte : 214 dans leur quartier, 361 au centre de leur ville ; 2 624 chiffres CAHF vraiment nouveaux (prix, loyers, ciment, crédits) |
 | 5. Textes | Décrets, journaux officiels, rapports, recherches des universités | **Bien avancée** : 67 692 travaux de recherche réunis en 14 langues et 4 096 rapports de la Banque mondiale ; 32 428 portent sur l'habitat ou un quartier africain ; **11 700 nomment un quartier précis ou un programme de logement**. Journal officiel algérien : 2 489 numéros, 78 opérations extraites. Neuf bibliothèques universitaires lues en entier ; celle de Maseno (Kenya) en partie, car des pages de son serveur ne répondent pas |
 | 6. Trajectoires | Ce qui a changé après les logements | **Commencée** : 1 962 constats dans 51 pays, dont 1 007 avec un chiffre ou une enquête ; chacun garde sa phrase source. 371 constats sont placés sur la carte |
+| 8 bis. Recensements par lieu | Population par village et quartier, instituts nationaux | **Commencée** : 15 pays, environ 133 000 lignes. Maroc 2014 : 21 203 douars avec logement, eau, école, emploi. Ouganda 2024 : 10 548 paroisses. Maroc par commune : 2004, 2014, 2024 |
+| 8 ter. Projets d'aide | IATI (BAD et 1 400 organismes) et AidData : quoi, où, quand, combien | **Faite** : 62 741 lieux sans doublons ; 15 431 projets nouveaux sur la ville, le logement et les réseaux. Voir `IATI_BAD.md` |
+| 8 quater. Villes et transports | Africapolis, Atlas of Urban Expansion, lignes de bus | **Faite** : 12 904 villes suivies de 1950 à 2020, 26 villes en détail, 37 126 arrêts dans 23 pays |
 | 7. Jumeaux | Rapprocher les quartiers | Après les briques 2 à 6 |
 | 8. Carte, puis MCP | Le produit | À la fin |
 
@@ -52,6 +55,12 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | Richesse Meta | À vérifier avant tout usage commercial |
 | Annuaires CAHF 2024 et 2025-2026 | Tous droits réservés : usage interne, citer CAHF, accord à demander avant de diffuser ou de vendre |
 | Rapports nationaux Habitat III, ONU-Habitat, sites des ministères | Documents publics : citer la source, vérifier avant de republier des extraits |
+| IATI | Licence choisie par chaque organisme : regarder la colonne de l'éditeur avant de republier |
+| AidData | Usage libre avec citation ; les bases d'un pays ont leurs propres conditions |
+| Maroc par commune (machinemirror/morocco-census) | CC BY 4.0 : citer le HCP et le projet |
+| Douars du Maroc, paroisses d'Ouganda, répertoires des instituts nationaux | Conditions à vérifier institut par institut (voir `registre_sources.csv`) |
+| Africapolis | Citer OCDE/CSAO, Africapolis ; usage commercial à vérifier |
+| Lignes de transport (Mobility Database) | Licence de chaque réseau, dans la colonne « licence » |
 | Résumés de recherches et de mémoires | Droits des auteurs et des éditeurs : garder le lien et la référence, ne pas republier les résumés |
 
 ## Sources fermées aux robots, non contournées
@@ -97,6 +106,14 @@ python briques/b6_cahf_lieux.py .         # programmes placés : quartier, ville
 python briques/b6_cahf_pays.py .          # prix en dollars, évolution entre éditions, contexte par pays
 python briques/b6_cahf_sources.py .       # adresses citées par CAHF
 python briques/b6_regions.py .            # logement par région (Maroc, recensement 2024)
+python briques/b8_iati.py iati-data.zip out    # tout l'IATI, projets africains
+python briques/b8_iati_tri.py out projets_bm.parquet projects.csv
+python briques/b8_lieux_aide.py .         # IATI + AidData, sans doublons
+python briques/b8_annuaires.py .          # population par village et quartier, 15 pays
+python briques/b8_ouganda_2024.py .       # paroisses, 40 mesures
+python briques/b8_maroc.py . morocco-census   # douars 2014, communes 2004-2024
+python briques/b8_villes_transport.py .   # Africapolis, Atlas, arrêts de transport
+python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
 python -I briques/b6_controle_nombres.py .
 python briques/b5_synthese.py . rech/synth

@@ -1,0 +1,17 @@
+"""Brique 8 : la partie « projets financés et recensements » du schéma (appelée par b0_schema.py)."""
+import pandas as pd
+f_ = lambda v: f"{v:,.0f}".replace(",", " ")
+def partie(T, FR, contours, XY):
+    P = pd.read_parquet(T + "/base/projets_aide_lieux.parquet"); q = pd.read_parquet(T + "/base/projets_aide.parquet"); q = q[q.compte.astype(bool)]
+    P = P[P.iso3.notna() & ~P.pays_different.astype(bool)]; V = P[P.theme.isin(["logement", "quartier", "ville"])]; R = P[P.theme == "reseaux"]
+    X = V[V.precision.isin(["exact", "commune"])]; g = X.assign(a=lambda z: (z.lat * 4).round() / 4, o=lambda z: (z.lon * 4).round() / 4).groupby(["a", "o"]).agg(lat=("lat", "mean"), lon=("lon", "mean"), n=("cle", "nunique")).reset_index().sort_values("n", ascending=False); m = ""
+    for r in g.itertuples(): x, y = XY((r.lon, r.lat)); m += f'<circle cx="{x}" cy="{y}" r="{1.5 + .55 * r.n ** .5:.1f}" fill="#1b64be" fill-opacity=".8" stroke="#fff" stroke-width=".5"/>'
+    ve = q[q.theme.isin(["logement", "quartier", "ville"])]
+    L = pd.read_parquet(T + "/base/localites_recensees.parquet"); L = L[L.controle != "somme fausse"]; D = L.groupby(["iso3", "annee"]).size().reset_index(name="n")
+    U = pd.read_parquet(T + "/base/ouganda_2024_paroisses.parquet", columns=["nom"]); D = pd.concat([D, pd.DataFrame([dict(iso3="UGA", annee=2024, n=len(U))])]); D["annee"] = D.annee.astype(int)
+    N = D.sort_values("n", ascending=False).drop_duplicates("iso3").set_index("iso3"); an = D.groupby("iso3").annee.apply(lambda s: ", ".join(map(str, sorted(set(s))))); mx = N.n.max()
+    h = f'<div class=r><h2 class=g>{f_(P.cle.nunique())} projets financés, avec {f_(len(P))} lieux</h2><p class=sous style="margin-bottom:18px">Tirés du registre international de l’aide (IATI), où publient environ 1 400 organismes, dont la Banque africaine de développement, et des bases d’AidData. {f_(V.cle.nunique())} projets portent sur la ville ou le logement, {f_(R.cle.nunique())} sur l’eau, l’électricité et les routes, le reste sur d’autres secteurs. Les projets ont presque tous des dates : on peut les remettre autour d’un quartier, avant et après.</p>'
+    h += f'<div class=rr><div><h3>Ville et logement : où sont les projets</h3><svg viewBox="-10 0 540 506" width="640" style="overflow:visible">{contours}{m}</svg><p class=cle style="margin:10px 0 0;display:block;max-width:600px">{f_(len(X))} lieux connus à la commune ou plus finement. Plus le rond est gros, plus il y a de projets. {f_(len(V) - len(X))} autres lieux ne sont connus que par région ou pays : ils ne sont pas dessinés. Un pays vide peut être un pays qui publie peu.</p></div>'
+    h += f'<div><h3>Recensements : villages et quartiers avec leur population</h3><p class=cle style="margin:0 0 10px;display:block">Nombre de lieux dans l’année la plus complète. À droite, les années lues.</p>'
+    for p, r in N.iterrows(): h += f'<div class=pg><span>{FR[p]}</span><span class=b><i style="width:{max(2, 250 * r.n / mx):.0f}px;background:#1b64be"></i><em>{f_(r.n)}</em><small style="color:#6b6a65;margin-left:10px;font-size:12.5px;white-space:nowrap">{an[p]}</small></span></div>'
+    return h + f'<p class=cle style="margin:12px 0 0;display:block">{f_(D.n.sum())} lignes dans {len(N)} pays. Au Maroc et en Ouganda, chaque lieu a aussi l’eau, les toilettes, l’école et l’emploi. Au Maroc, ce sont les villages ; Sénégal, Côte d’Ivoire, Bénin et Mali 1987 sont incomplets.</p></div></div></div>'

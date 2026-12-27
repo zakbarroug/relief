@@ -27,14 +27,15 @@ def joli(n, cle):
     if x.isupper() or x.islower(): x = x.title()
     return x[:28]
 Q = []
-for f, k in (("croise_recherche", "recherche"), ("croise_banque", "banque")):
+for f, k in (("croise_recherche", "recherche"), ("croise_banque", "banque"), ("croise_onu", "onu")):
+    if not os.path.exists(f"{T}/rech/{f}.parquet"): continue
     x = pd.read_parquet(f"{T}/rech/{f}.parquet"); x = x[~x.rejet & (x.genre != "petite ville")].copy(); x["origine"] = k; x["doc"] = x.doc.astype(str); Q.append(x)
 Q = pd.concat(Q, ignore_index=True); Q = Q[~((Q.iso3 == "SEN") & (Q.cle == "medina") & Q.extrait.str.contains("dina Gounas", case=False))].reset_index(drop=True); Q = Q[pd.Series([not re.search(re.escape(str(n)) + r"\s+(?:(?:District|Local|Metropolitan|Rural|Regional)\s+)*Municipality", e, re.I) for n, e in zip(Q.nom, Q.extrait)], index=Q.index) & ~((Q.iso3 == "EGY") & (Q.nom == "شبرا"))].reset_index(drop=True)   # une commune entière, ou Choubra du Caire placée à Damanhour
 Q["c"] = Q.cle.map(lambda c: MEME.get(c, c)); Q = Q[[(p, c) not in FAUX for p, c in zip(Q.iso3, Q.c)]]
-Q["ville2"] = Q.ville.fillna(""); Q["drech"] = Q.doc.where(Q.origine == "recherche")
-g = Q.groupby(["iso3", "c"]).agg(documents=("doc", "nunique"), recherche=("drech", "nunique"), nom=("nom", lambda s: s.value_counts().index[0]), ville=("ville2", lambda s: s.value_counts().index[0]), lat=("lat", "median"), lon=("lon", "median")).reset_index()
-g["nom"] = [NOMS.get(c) or joli(n, c) for n, c in zip(g.nom, g.c)]; g["ville"] = [VI.get(c, v) for c, v in zip(g.c, g.ville)]; g["banque"] = g.documents - g.recherche; g = g.sort_values(["iso3", "documents"], ascending=[True, False]); g.to_csv(S + "/quartiers_documentes.csv", index=False)
-Q.drop(columns=["ville2", "drech"]).to_parquet(S + "/citations.parquet"); D = pd.read_parquet(T + "/rech/documents.parquet"); D["cle"] = D.cle.astype(str); qd = collections.defaultdict(set)
+Q["ville2"] = Q.ville.fillna(""); Q["drech"] = Q.doc.where(Q.origine == "recherche"); Q["donu"] = Q.doc.where(Q.origine == "onu")
+g = Q.groupby(["iso3", "c"]).agg(documents=("doc", "nunique"), recherche=("drech", "nunique"), onu=("donu", "nunique"), nom=("nom", lambda s: s.value_counts().index[0]), ville=("ville2", lambda s: s.value_counts().index[0]), lat=("lat", "median"), lon=("lon", "median")).reset_index()
+g["nom"] = [NOMS.get(c) or joli(n, c) for n, c in zip(g.nom, g.c)]; g["ville"] = [VI.get(c, v) for c, v in zip(g.c, g.ville)]; g["banque"] = g.documents - g.recherche - g.onu; g = g.sort_values(["iso3", "documents"], ascending=[True, False]); g.to_csv(S + "/quartiers_documentes.csv", index=False)
+Q.drop(columns=["ville2", "drech", "donu"]).to_parquet(S + "/citations.parquet"); D = pd.read_parquet(T + "/rech/documents.parquet"); D["cle"] = D.cle.astype(str); qd = collections.defaultdict(set)
 for d, p in zip(Q.doc, Q.iso3): qd[p].add(d)
 pd_ = collections.defaultdict(set)
 for (p, n), (a, b, _) in pg.R.items(): pd_[p] |= {str(z) for z in a} | b
@@ -47,6 +48,10 @@ for f, r in pg.d.items():
     for y in (r["pays"] if isinstance(r["pays"], list) else [r["pays"]]):
         p = pg.b.NOM.get(pg.b.net(y))
         if p in PAYS: tot[p].add(f)
+ONU = {"onu/" + r["h"]: r for r in json.load(open(T + "/unh/docs.json"))} if os.path.exists(T + "/unh/docs.json") else {}
+for c, r in ONU.items():
+    for p in r["pays"]:
+        if p in PAYS: tot[p].add(c)
 Y = pd.read_parquet(T + "/base/trajectoires.parquet"); Y = Y[Y.iso3.isin(PAYS)]; sui = Y.iso3.value_counts().to_dict()
 sens = Y.sens.replace({"neutre": "mitigé"}); th = {t: sens[Y.theme == t].value_counts().to_dict() for t in Y.theme.unique()}
 CP = pd.read_parquet(T + "/base/cahf_programmes.parquet"); CP = CP[CP.proche_de.isna()]; BM = pd.read_parquet(T + "/base/programmes_logement.parquet"); OP = pd.read_csv(T + "/tout/peuplement/relief_peuplement/relief_peuplement/donnees/operations.csv").pays.map(lambda z: pg.b.NOM.get(pg.b.net(z), z)).value_counts()
@@ -60,6 +65,6 @@ for d, p, c in zip(Q.doc, Q.iso3, Q.c): qt[d].add(f"{nom[p, c]} ({p})")
 for (p, n), (a, b, _) in pg.R.items():
     for z in {str(y) for y in a} | b: pt[z].add(f"{n} ({p})")
 u = set(qt) | set(pt); W = D[D.cle.isin(u)][["cle", "titre", "annee", "type", "langue", "lien", "doi"]].copy(); W["origine"] = "recherche"
-W = pd.concat([W, pd.DataFrame([{"cle": f, "titre": (re.search(r'"docna": ?"(.*?)"\}', str(pg.d[f].get("titre"))) or [0, pg.d[f].get("titre")])[1], "annee": str(pg.d[f].get("date_doc"))[:4], "type": pg.d[f].get("res"), "lien": pg.d[f].get("url"), "origine": "Banque mondiale"} for f in u if f in pg.d])], ignore_index=True)
+W = pd.concat([W, pd.DataFrame([{"cle": f, "titre": (re.search(r'"docna": ?"(.*?)"\}', str(pg.d[f].get("titre"))) or [0, pg.d[f].get("titre")])[1], "annee": str(pg.d[f].get("date_doc"))[:4], "type": pg.d[f].get("res"), "lien": pg.d[f].get("url"), "origine": "Banque mondiale"} for f in u if f in pg.d]), pd.DataFrame([{"cle": f, "titre": ONU[f]["titre"], "annee": str(ONU[f]["annee"] or ""), "type": "publication", "lien": ONU[f]["url"], "origine": "ONU-Habitat"} for f in u if f in ONU])], ignore_index=True)
 W["quartiers"] = ["; ".join(sorted(qt[c])) for c in W.cle]; W["programmes"] = ["; ".join(sorted(pt[c])) for c in W.cle]; W.astype({"annee": str}).to_csv(S + "/travaux_utiles.csv", index=False); print("travaux utiles listés", len(W))
 J.update(documents=len(set().union(*tot.values())), utiles=len(set().union(*[qd[p] | pd_[p] for p in PAYS]))); json.dump({**J, "themes": th}, open(S + "/totaux.json", "w"), ensure_ascii=False); print(J)

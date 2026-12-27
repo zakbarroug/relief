@@ -48,6 +48,11 @@ for i, r in P.iterrows():
     for x in ([] if vide(r.quartiers) else json.loads(r.quartiers)):
         c = bourg(r.iso3, norm(x)) or bourg(r.iso3, re.sub(r" \d+$", "", norm(x)))
         if c and ((vc and 111 * np.hypot(c[0] - vc[0], (c[1] - vc[1]) * np.cos(np.radians(c[0]))) < 40) or (not vc and r.iso3 in PETITS)): L.append({**base, "niveau": "ville" if c[2] >= 2 else "quartier", "lieu": x, "lat": c[0], "lon": c[1], "reserve": "localité du même nom"}); ok = True
+    # programme réparti sur plusieurs villes, écrites dans la liste des quartiers (« Luwero, Masindi »)
+    if not ok and vide(r.ville):
+        for x in ([] if vide(r.quartiers) else json.loads(r.quartiers)):
+            n = norm(re.sub(r"\(.*?\)", " ", x)); n = VO.get(n, n); c = (*AJ[r.iso3, n], 2) if (r.iso3, n) in AJ else bourg(r.iso3, n)
+            if c and c[2] >= 2: L.append({**base, "niveau": "ville", "lieu": re.sub(r" *\(.*?\)", "", x), "lat": c[0], "lon": c[1], "reserve": "ville citée dans la liste des lieux"}); ok = True
     if not ok and not vide(r.ville):
         t = r.ville; par = re.findall(r"\((.*?)\)", t); mor = [x for x in re.split(r"\s*(?:,|;|/| et | and )\s*", re.sub(r"\(.*?\)", " ", t)) if x.strip()]
         for x in mor + ([] if mor and any(ville(r.iso3, m) for m in mor) else [z.replace("Grand ", "") for z in par]):

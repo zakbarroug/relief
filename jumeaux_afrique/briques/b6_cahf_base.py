@@ -63,7 +63,7 @@ if os.path.exists("cahf/sources_lues.csv"):
             r = vide(json.loads(l))
             if r.get("iso3") not in PAYS: mal["pays " + str(r.get("iso3"))] += 1; continue
             if not ok(r.get("preuve")): mal[m.fichier] += 1; continue
-            r["fiche"] = m.fichier; r["source"] = dit(r.get("page")); r["origine"] = ori = "source citée par CAHF" if m.cite_par_cahf else "rapport Habitat III"
+            r["fiche"] = m.fichier; r["source"] = dit(r.get("page")); r["origine"] = ori = "source citée par CAHF" if m.cite_par_cahf else "publication ONU-Habitat" if m.fichier.startswith("UNH_") else "rapport Habitat III"
             if r["sorte"] == "fait": F.append(r); continue
             ap = [a for a in r.pop("apres", None) or [] if ok(a.get("preuve")) or mal.update([m.fichier])]
             for a in ap: S.append({"origine": ori, "iso3": r["iso3"], "programme": r.get("nom"), "ville": r.get("ville"), "quartiers": r.get("quartiers") or [], **a, "source": dit(a.get("page")), "annee_document": m.annee})
@@ -73,13 +73,26 @@ print("programmes CAHF", len(P), "faits", len(F), "constats", len(S), "| preuves
 # un même programme décrit par deux sources : on garde les deux lignes et on le signale
 import difflib
 VIDES = set("de des du la le les l d et en a au aux the of and for in programme program project projet projets logements logement housing sociaux social abordables affordable".split()); mots = lambda x: [w for w in re.sub(r"[\W_]+", " ", "".join(c for c in unicodedata.normalize("NFD", str(x)) if unicodedata.category(c) != "Mn").lower()).split() if w not in VIDES]
+def lieux(r):
+    v = " ".join(mots(re.sub(r"\(.*?\)", " ", r.get("ville") or ""))); q = r.get("quartiers") or []; q = json.loads(q) if isinstance(q, str) else q
+    return v, {" ".join(mots(re.sub(r"\(.*?\)", " ", x))) for x in q if isinstance(x, str)} - {""}
+def nb(x):
+    try: return float(x)
+    except (TypeError, ValueError): return 0
+AN = re.compile(r"(?:19|20)\d\d$"); LX = [(mots(r["nom"]), *lieux(r)) for r in P]
 for i, r in enumerate(P):
-    r["proche_de"] = None; a = mots(r["nom"])
+    r["proche_de"] = None; a, v, q = LX[i]
     for j in range(i):
         o = P[j]
         if o["iso3"] != r["iso3"] or o["fiche"] == r["fiche"]: continue
-        c = mots(o["nom"]); com = {w for w in set(a) & set(c) if len(w) > 3 or w.isdigit()}
-        if com and (difflib.SequenceMatcher(None, " ".join(sorted(a)), " ".join(sorted(c))).ratio() > .72 or len(com) >= .7 * min(len(set(a)), len(set(c))) and len(com) > 1): r["proche_de"] = f"{j} {o['nom']}"; break
+        c, w, k = LX[j]; com = {x for x in set(a) & set(c) if len(x) > 3 or x.isdigit()}; com = com if len([x for x in com if AN.match(x)]) > 1 else {x for x in com if not AN.match(x)}   # une seule année en commun ne prouve rien
+        ra = difflib.SequenceMatcher(None, " ".join(sorted(a)), " ".join(sorted(c))).ratio() if com else 0; pl = len(com) > 2 and com >= {x for x in min(set(a), set(c), key=len) if len(x) > 3 or x.isdigit()}
+        # deux villes différentes, ou deux quartiers différents : ce ne sont pas les mêmes logements
+        if ra < .95 and (v and w and v not in w and w not in v or q and k and max(len(q), len(k)) < 4 and not any(x in y or y in x for x in q for y in k)): continue
+        # l'un est dans une ville et l'autre est un total du pays : on ne les confond que si les noms sont presque les mêmes
+        part = bool(v or q) != bool(w or k)
+        meme = (v and v == w or q & k) and any(nb(r.get(z)) >= 20 and nb(r.get(z)) == nb(o.get(y)) for z in ("livre", "prevu") for y in ("livre", "prevu"))
+        if meme or pl or com and (ra > (.8 if part else .72) or not part and len(com) > 1 and len(com) >= .7 * min(len(set(a)), len(set(c)))): r["proche_de"] = f"{j} {o['nom']}"; break
 print("programmes sans doute déjà décrits par une autre source :", sum(r["proche_de"] is not None for r in P))
 txt = lambda v: None if v is None or v != v or str(v) in ("nan", "None") else json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v)
 # relevés du dossier Relief-CAHF (cas.csv) : production sénégalaise et enquête de Pipeline, absents de l'annuaire

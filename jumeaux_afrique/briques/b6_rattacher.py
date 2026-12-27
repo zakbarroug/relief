@@ -58,7 +58,10 @@ for f, nom, col in (("trajectoires", "programme", "ville"), ("cahf_programmes", 
         v = ", ".join(lire(r.get(col))); Q = lire(r.get("quartiers"))
         if f == "cahf_programmes" and not Q: Q = [r["nom"]] if place(r.iso3, r["nom"], v)[0] is not None and v else []
         for q in Q:
-            q1 = re.split(r",| \(", q)[0]; c, s = place(r.iso3, q1, v); L.append((f, i, r.iso3, r.get(nom), q, v, None if c is None else c.nom, None if c is None else float(c.lat), None if c is None else float(c.lon), s))
+            q1 = re.split(r",| \(", q)[0]; m = re.search(r"\(([^)]+)\)", q); w = v
+            # « Manzese (Dar es Salaam) » : la ville écrite entre parenthèses est la bonne, si c'est bien une ville connue
+            if m and ((r.iso3, norm(m[1])) in GRANDES or bourg(r.iso3, norm(m[1]))): w = m[1]
+            c, s = place(r.iso3, q1, w); L.append((f, i, r.iso3, r.get(nom), q, w, None if c is None else c.nom, None if c is None else float(c.lat), None if c is None else float(c.lon), s))
 # faits chiffrés propres à un quartier : « Quartier (Ville) » ou « Quartier, Ville »
 d = pd.read_parquet("base/cahf_faits.parquet").reset_index(drop=True)
 for i, r in d[d.lieu.ne("pays entier")].iterrows():
