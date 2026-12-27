@@ -78,6 +78,23 @@ Le plan complet, avec l'ordre de travail et la règle d'arrêt, est dans `PLAN_S
 | IPUMS | Échantillons de recensements dans une trentaine de pays, depuis les années 1970 | Compte à créer par une personne |
 | Sites juridiques africains (AfricanLII et sites nationaux) | Journaux officiels | Consultation libre, usage non commercial : accord à demander avant de vendre |
 
+## Brique 9 : les liens directs (27 décembre 2026)
+
+Quinze liens testés un par un, règles écrites de chaque site lues avant tout téléchargement.
+
+- **Six sites marchent** : INSEED Togo, GSS Ghana, CETUD (Dakar), pS-Eau, université d'Addis-Abeba, bibliothèque virtuelle de Côte d'Ivoire.
+- **Huit restent fermés** et un fichier est en panne : voir `registre_acces_restreints.csv`. Certains répondent techniquement, mais leurs règles écrites nous refusent : on ne les prend pas.
+
+Ce qui entre dans la base :
+
+- **Togo, recensement 2022** : 222 quartiers du Grand Lomé et 376 cantons. Somme lue : 8 095 498 habitants, exactement le chiffre officiel. Âges pour les 117 communes, 38 villes, types de logement par région. Le titre du tableau 100 dit « Binah 2 » pour Binah 1 : le nom est pris dans l'intertitre.
+- **Ghana, recensement 2021** : 261 districts (eau, toilettes, enfants pauvres), 16 régions (logement, occupation, chantiers inachevés). Chaque ligne redonne son total.
+- **Dakar** : mêmes questions en 2015 (EMTASUD) et 2019 (ESRBRT), donc un avant et un après sur 4 départements ; chiffres 2015 cités pour des zones proches des communes. Attention : la base de sondage change entre les deux enquêtes, un petit écart n'est pas une évolution.
+- **Antananarivo** : 20 fokontany (population et densité 2017, projections), 6 arrondissements (2005, 2011, 2015). Le rapport juge lui-même ces registres peu fiables : le statut le dit.
+- **Sénégal, ANSD** : collecte page par page toujours en cours.
+
+Écarté : une base du CETUD qui contient les noms de personnes touchées par les travaux. Fichier supprimé, rien n'en est gardé.
+
 ## Refaire les briques
 
 ```bash
@@ -109,10 +126,12 @@ python briques/b6_regions.py .            # logement par région (Maroc, recense
 python briques/b8_iati.py iati-data.zip out    # tout l'IATI, projets africains
 python briques/b8_iati_tri.py out projets_bm.parquet projects.csv
 python briques/b8_lieux_aide.py .         # IATI + AidData, sans doublons
-python briques/b8_annuaires.py .          # population par village et quartier, 15 pays
+python briques/b8_annuaires.py .          # population par village et quartier, 16 pays
 python briques/b8_ouganda_2024.py .       # paroisses, 40 mesures
 python briques/b8_maroc.py . morocco-census   # douars 2014, communes 2004-2024
 python briques/b8_villes_transport.py .   # Africapolis, Atlas, arrêts de transport
+python briques/b9_direct.py .            # Togo, Ghana, Dakar, Antananarivo : tableaux officiels
+python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
 python -I briques/b6_controle_nombres.py .

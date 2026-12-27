@@ -6,7 +6,7 @@ S, D = sys.argv[1], sys.argv[2]; N = S + '/neuf/nat/'; ici = os.path.dirname(os.
 CAT = dict(A='population par localité', B="recensement de l'habitat", C='opérations de logement', D='enquêtes et mobilité', E='quartiers et urbanisme')
 def cle(u): return re.sub(r'%20| ', '_', re.sub(r'^https?://(www\.)?', '', u.strip())).rstrip('/').lower()
 pris = {}
-for f in ('l1', 'l2', 'l3'):
+for f in ('l1', 'l2', 'l3', 'l4'):
     for l in open(N + f + '.tsv'):
         x = l.rstrip('\n').split('\t')
         if len(x) > 2: p = f'{N}f/{x[0]}/{x[1]}'; pris[cle(x[2])] = x[1] if os.path.exists(p) and os.path.getsize(p) > 2000 else None
@@ -14,7 +14,7 @@ def faux(p):  # une page web rangée sous un nom de PDF n'est pas le document
     q = [os.path.join(r, f) for r, _, F in os.walk(N + 'f') for f in F if f == p]
     return bool(q) and p.endswith('.pdf') and open(q[0], 'rb').read(5)[:4] != b'%PDF'
 R = []; vus = set()
-for f in ('OUEST1', 'OUEST2', 'EST', 'NORDSUD'):
+for f in ('OUEST1', 'OUEST2', 'EST', 'NORDSUD', 'LIENS'):
     for r in list(csv.reader(open(N + f + '.csv', encoding='utf-8-sig'), delimiter=';'))[1:]:
         r = [re.sub(r'\s*\S+@\S+', '', x).strip() for x in (r + [''] * 14)[:14]]; k = cle(r[8])
         if not r[0] or (r[0], k, r[2]) in vus: continue

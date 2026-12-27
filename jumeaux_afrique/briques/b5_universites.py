@@ -3,7 +3,7 @@ Usage : python b5_universites.py <dossier_sortie> <hôte> <chemin_oai> <ISO3|-> 
 Notices seulement (titre, résumé, auteur non gardé). Reprend à la dernière page lue."""
 import sys, os, re, json, time, gzip, urllib.request, urllib.parse, xml.etree.ElementTree as X
 sortie, hote, chemin, iso3, pause = sys.argv[1:6]; pause = float(pause)
-f = "%s/%s.jsonl" % (sortie, hote); etat = f + ".suite"; base = "https://%s/%s/request?" % (hote, chemin)
+f = "%s/%s.jsonl" % (sortie, hote); etat = f + ".suite"; base = "https://%s/%s?" % (hote, chemin if chemin.endswith("oai2d") else chemin + "/request")
 suite = open(etat).read() if os.path.exists(etat) else None
 if suite == "FINI": sys.exit()
 O = "{http://www.openarchives.org/OAI/2.0/}"; D = "{http://purl.org/dc/elements/1.1/}"; n = 0; echecs = 0; saut = 0

@@ -169,15 +169,35 @@ def maroc():
         if i < 4 or not r[0]: continue
         v = [x for x in r if x is not None]; p = r[8]
         if str(p).strip().isdigit(): aj('MAR', 2014, 'HCP, douars RGPH 2014', str(r[6]), int(p), None, None, None, 'douar', (str(r[1]), str(r[2]), str(r[4])), 'rural')
+def togo():
+    # INSEED, RGPH-5 2022, livret 1 : cantons, et QUARTIERS pour le Grand Lomé (préfectures du Golfe et d'Agoè-Nyivé) ; puis les villes (tableau à part)
+    actif = quartier = ville = False; pref = com = coupee = ''; moitie = False
+    for l in lignes('TGO/inseed_6616.txt'):
+        if '....' in l: continue
+        m = re.match(r"\s*Tableau\s+(\d+)\s*:(.*)", l)
+        if m: actif = 'quartiers' in m[2] or 'cantons' in m[2]; quartier = 'quartiers' in m[2]; ville = 'villes' in m[2]; coupee = ''; continue
+        if re.match(r'\s*(Distribution spatiale|[IVX]+\.\s|Carte \d)', l): actif = actif and 'Distribution' in l; continue
+        m = re.search(r"préfecture\s+(?:de la|du|des|de|d['’])\s*([A-ZÉÈ][^()]*?)(?: par sexe|\(|$)", l)
+        if m and actif: pref = m[1].strip(); continue
+        if not actif: continue
+        m = re.match(r"\s*(\S.*?)??\s{2,}(\d{1,3}(?: \d{3})*)\s{2,}(\d{1,3}(?: \d{3})*)\s{2,}(\d{1,3}(?: \d{3})*)\s*$", l)
+        if not m:                                    # nom coupé en deux : première moitié avant les chiffres, seconde après
+            t = l.strip()
+            if moitie: R[-1] = R[-1][:3] + (R[-1][3] + ' ' + t,) + R[-1][4:]; moitie = False; continue
+            coupee = '' if re.search(r'Sexe|Commune|COMMUNE /|Masculin', t) else t; continue
+        nom = m[1] or coupee; moitie = not m[1]; coupee = ''
+        if re.match(r'COMMUNE|LACS \d', nom): com = nom; moitie = False; continue
+        if nom.startswith('TOTAL') or not nom: moitie = False; continue
+        aj('TGO', 2022, 'INSEED, RGPH-5 2022, population par quartier et canton', nom, nb(m[4]), nb(m[2]), nb(m[3]), None, 'quartier' if quartier else 'canton', (pref, com))
 def senegal():
     import csv
     for p in sorted(glob.glob(S + '/neuf/ansd/pages/*.csv')):
         for r in csv.reader(open(p, encoding='utf-8')):
             if len(r) == 11 and r[9].isdigit(): aj('SEN', int(r[10]), 'ANSD, population par quartier et village', r[4], int(r[9]), nb(r[7]), nb(r[8]), nb(r[6]), 'quartier ou village', (r[0], r[1], r[2], r[3]))
-OFF = dict(mali_1987=7696348, botswana=4384513, mali=14528662, burkina=20505155, cameroun=17463836, bissau=899080, gambie=1857181, soudan_sud=8260490, kenya=28686607, ouganda=34634650, tanzanie=61741120, tunisie=11972169, maroc=13415803)
+OFF = dict(togo=8095498, mali_1987=7696348, botswana=4384513, mali=14528662, burkina=20505155, cameroun=17463836, bissau=899080, gambie=1857181, soudan_sud=8260490, kenya=28686607, ouganda=34634650, tanzanie=61741120, tunisie=11972169, maroc=13415803)
 if __name__ == '__main__':
     choix = sys.argv[2].split(',') if len(sys.argv) > 2 else None
-    for fn in (mali, mali_1987, burkina, cameroun, bissau, gambie, soudan_sud, botswana, kenya, ouganda, tanzanie, civ, benin, tunisie, maroc, senegal):
+    for fn in (mali, mali_1987, burkina, cameroun, bissau, gambie, soudan_sud, botswana, kenya, ouganda, tanzanie, civ, benin, tunisie, maroc, togo, senegal):
         n = len(R)
         if choix and fn.__name__ not in choix: continue
         try: fn()
