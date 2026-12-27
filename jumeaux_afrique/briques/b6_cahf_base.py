@@ -51,8 +51,42 @@ for f in sorted(glob.glob("cahf/lus/*.jsonl")):
             ap = [a for a in r.pop("apres", None) or [] if ok(a.get("preuve")) or mal.update([c])]
             for a in ap: S.append({"origine": "annuaire CAHF", "iso3": r.get("iso3"), "programme": r.get("nom"), "ville": r.get("ville"), "quartiers": r.get("quartiers") or [], **a, "source": f"annuaire CAHF 2025-2026, page {a.get('page')}"})
             r["n_apres"] = len(ap); P.append(r)
+for r in P + F: r["origine"] = "annuaire CAHF"
+# les sources que l'annuaire cite, quand elles sont ouvertes et lues (b6_manifeste.py)
+if os.path.exists("cahf/sources_lues.csv"):
+    n0 = (len(P), len(F), len(S)); vide = lambda d: {k: (None if v in ("", "null") else v) for k, v in d.items()}
+    for m in pd.read_csv("cahf/sources_lues.csv").itertuples():
+        if not os.path.exists(f"cahf/src_lus/{m.fichier}.jsonl"): continue
+        t = net("".join(re.sub(r"[-­]\n", "", open("cahf/" + x).read()) for x in m.texte.split("+"))); t2 = net("".join(open("cahf/" + x).read() for x in m.texte.split("+"))); ok = lambda q: bool(q) and (net(q) in t or net(q) in t2)
+        dit = lambda g: f"{m.titre}" + ("" if m.fichier.startswith("SITE") else f", page {g}") + f" ({m.adresse})"
+        for l in open(f"cahf/src_lus/{m.fichier}.jsonl"):
+            r = vide(json.loads(l))
+            if r.get("iso3") not in PAYS: mal["pays " + str(r.get("iso3"))] += 1; continue
+            if not ok(r.get("preuve")): mal[m.fichier] += 1; continue
+            r["fiche"] = m.fichier; r["source"] = dit(r.get("page")); r["origine"] = ori = "source citée par CAHF" if m.cite_par_cahf else "rapport Habitat III"
+            if r["sorte"] == "fait": F.append(r); continue
+            ap = [a for a in r.pop("apres", None) or [] if ok(a.get("preuve")) or mal.update([m.fichier])]
+            for a in ap: S.append({"origine": ori, "iso3": r["iso3"], "programme": r.get("nom"), "ville": r.get("ville"), "quartiers": r.get("quartiers") or [], **a, "source": dit(a.get("page")), "annee_document": m.annee})
+            r["n_apres"] = len(ap); P.append(r)
+    print("sources citées par CAHF et Habitat III : programmes", len(P) - n0[0], "faits", len(F) - n0[1], "constats", len(S) - n0[2])
 print("programmes CAHF", len(P), "faits", len(F), "constats", len(S), "| preuves non retrouvées", dict(mal))
-txt = lambda v: None if v is None else json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v)
+# un même programme décrit par deux sources : on garde les deux lignes et on le signale
+import difflib
+VIDES = set("de des du la le les l d et en a au aux the of and for in programme program project projet projets logements logement housing sociaux social abordables affordable".split()); mots = lambda x: [w for w in re.sub(r"[\W_]+", " ", "".join(c for c in unicodedata.normalize("NFD", str(x)) if unicodedata.category(c) != "Mn").lower()).split() if w not in VIDES]
+for i, r in enumerate(P):
+    r["proche_de"] = None; a = mots(r["nom"])
+    for j in range(i):
+        o = P[j]
+        if o["iso3"] != r["iso3"] or o["fiche"] == r["fiche"]: continue
+        c = mots(o["nom"]); com = {w for w in set(a) & set(c) if len(w) > 3 or w.isdigit()}
+        if com and (difflib.SequenceMatcher(None, " ".join(sorted(a)), " ".join(sorted(c))).ratio() > .72 or len(com) >= .7 * min(len(set(a)), len(set(c))) and len(com) > 1): r["proche_de"] = f"{j} {o['nom']}"; break
+print("programmes sans doute déjà décrits par une autre source :", sum(r["proche_de"] is not None for r in P))
+txt = lambda v: None if v is None or v != v or str(v) in ("nan", "None") else json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v)
+# relevés du dossier Relief-CAHF (cas.csv) : production sénégalaise et enquête de Pipeline, absents de l'annuaire
+MES = {"production": "{p} : {v} logements produits en {a}.", "construction": "{p} : {v} logements construits en {a}.", "objectif": "{p} : objectif de {v} logements pour {a}.", "bail_ecrit": "À Pipeline, {v} ménages enquêtés sur {b} ont un bail écrit.", "probleme_signale": "À Pipeline, {v} ménages enquêtés sur {b} signalent un problème dans leur logement.",
+       "prets_a_payer_plus_si_reparations": "À Pipeline, {v} des {b} ménages ayant un problème paieraient plus si les réparations étaient faites.", "tentative_resolution": "À Pipeline, {v} des {b} ménages ayant un problème ont essayé de le résoudre.", "favorables_association_locataires": "À Pipeline, {v} ménages enquêtés sur {b} sont favorables à une association de locataires."}
+for r in pd.read_csv("cahf/zip/cas.csv", encoding="utf-8-sig", dtype=str, keep_default_na=False).to_dict("records"):
+    pl = r["iso3"] == "KEN"; F.append({"sorte": "fait", "iso3": r["iso3"], "lieu": "Pipeline, Nairobi" if pl else "pays entier", "theme": "loyers" if pl else "production de logements", "fait": MES[r["mesure"]].format(p=r["perimetre"], v=r["valeur"], a=r["annee"], b=r["base_enquete"]), "valeur": r["valeur"], "unite": r["unite"].replace("menages_enquetes", "ménages enquêtés"), "annee": r["annee"], "origine": "annuaire CAHF", "preuve": "relevé du dossier Relief-CAHF (cas.csv), page web non relue", "page": None, "fiche": r["iso3"], "source": r["url"]})
 if P: pd.DataFrame(P).map(txt).to_parquet("base/cahf_programmes.parquet"); pd.DataFrame(F).map(txt).to_parquet("base/cahf_faits.parquet")
 # trajectoires : bilans Banque mondiale, recherches, annuaire
 G = []

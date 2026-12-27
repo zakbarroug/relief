@@ -95,8 +95,9 @@ plus("Logement et habitat précaire", "lieu", "programmes de logement sud-africa
 for p, n in pd.read_csv("tout/peuplement/relief_peuplement/relief_peuplement/donnees/operations.csv").pays.value_counts().items(): plus("Logement et habitat précaire", "lieu", "opérations étudiées", p, n)
 x = pd.read_parquet("base/cahf_chiffres.parquet"); x = x[(x.statut != "absent") & ~x.deja_en_base]
 for p, n in x.iso3.value_counts().items(): plus("Logement et habitat précaire", "pays", "marché du logement (CAHF, éditions 2024 et 2025-2026)", p, n)
-for f, nom in (("cahf_programmes", "programmes décrits dans l'annuaire CAHF"), ("cahf_faits", "faits chiffrés de l'annuaire CAHF"), ("programmes_logement", "programmes de la Banque mondiale lus"), ("trajectoires", "constats sur l'après")):
-    x = pd.read_parquet(f"base/{f}.parquet"); vil = x["lieu"].ne("pays entier") if f == "cahf_faits" else (x["villes"].fillna("[]").str.len() > 2) if f == "programmes_logement" else x.ville.fillna("").ne("") | (x.quartiers.fillna("[]").str.len() > 2)
+for p, n in pd.read_parquet("base/regions_logement.parquet").iso3.value_counts().items(): plus("Logement et habitat précaire", "région", "logement par région (recensements)", p, n)
+for f, nom in (("cahf_programmes", "programmes décrits par CAHF, ses sources et Habitat III"), ("cahf_faits", "faits tirés de CAHF, ses sources et Habitat III"), ("programmes_logement", "programmes de la Banque mondiale lus"), ("trajectoires", "constats sur l'après")):
+    x = pd.read_parquet(f"base/{f}.parquet"); x = x[x.proche_de.isna()] if "proche_de" in x else x; vil = x["lieu"].ne("pays entier") if f == "cahf_faits" else (x["villes"].fillna("[]").str.len() > 2) if f == "programmes_logement" else x.ville.fillna("").ne("") | (x.quartiers.fillna("[]").str.len() > 2)
     for (p, l), n in x.groupby(["iso3", vil]).size().items(): plus("Logement et habitat précaire", "lieu" if l else "pays", nom, p, n)
 plus("Logement et habitat précaire", "région", "décrets logement (Algérie)", "DZA", len(pd.read_csv("jo/operations_logement_dz.csv")))
 for p in json.load(open("bm/projets_bm.json")).values():

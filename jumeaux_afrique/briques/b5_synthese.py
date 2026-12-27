@@ -49,7 +49,7 @@ for f, r in pg.d.items():
         if p in PAYS: tot[p].add(f)
 Y = pd.read_parquet(T + "/base/trajectoires.parquet"); Y = Y[Y.iso3.isin(PAYS)]; sui = Y.iso3.value_counts().to_dict()
 sens = Y.sens.replace({"neutre": "mitigé"}); th = {t: sens[Y.theme == t].value_counts().to_dict() for t in Y.theme.unique()}
-CP = pd.read_parquet(T + "/base/cahf_programmes.parquet"); BM = pd.read_parquet(T + "/base/programmes_logement.parquet"); OP = pd.read_csv(T + "/tout/peuplement/relief_peuplement/relief_peuplement/donnees/operations.csv").pays.map(lambda z: pg.b.NOM.get(pg.b.net(z), z)).value_counts()
+CP = pd.read_parquet(T + "/base/cahf_programmes.parquet"); CP = CP[CP.proche_de.isna()]; BM = pd.read_parquet(T + "/base/programmes_logement.parquet"); OP = pd.read_csv(T + "/tout/peuplement/relief_peuplement/relief_peuplement/donnees/operations.csv").pays.map(lambda z: pg.b.NOM.get(pg.b.net(z), z)).value_counts()
 dec = collections.Counter(CP.iso3) + collections.Counter(BM.iso3); J = {"constats": len(Y), "mesures": int((Y.mesure == "True").sum()), "lus_banque": len(BM), "lus_recherche": sum(1 for f in glob.glob(T + "/rech/lus/abs*.jsonl") for _ in open(f)), "programmes_decrits": len(CP) + len(BM), "programmes_cahf": len(CP), "bibliotheques": sum(os.path.getsize(f) > 0 for f in glob.glob(T + "/rech/univ/*.jsonl"))}
 X = pd.DataFrame([{"iso3": p, "documents": len(tot[p]), "sur_programmes": len(log[p]), "nomment_quartier": len(qd[p]), "utiles": len(qd[p] | pd_[p]), "utiles_banque": sum(z.startswith("rapports") for z in qd[p] | pd_[p]), "quartiers": int((g.iso3 == p).sum()), "quartiers_5": int(((g.iso3 == p) & (g.documents >= 5)).sum()), "programmes_decrits": dec[p], "constats_apres": sui.get(p, 0)} for p in PAYS])
 X.to_csv(S + "/synthese_pays.csv", index=False)

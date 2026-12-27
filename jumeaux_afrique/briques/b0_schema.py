@@ -5,7 +5,7 @@ Usage : python b0_schema.py <dossier_travail> <sortie.html>   puis capture avec 
 import sys, os, json, pandas as pd, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b0_inventaire as b
-import b5_schema
+import b5_schema, b6_schema
 os.chdir(sys.argv[1])
 t = pd.read_csv("inv/comptes.csv", keep_default_na=False); x = pd.read_csv("inv/textes.csv", keep_default_na=False)
 FR = dict(DZA="Algérie", AGO="Angola", BEN="Bénin", BWA="Botswana", BFA="Burkina Faso", BDI="Burundi", CMR="Cameroun", CPV="Cap-Vert", CAF="Centrafrique", TCD="Tchad", COM="Comores", COG="Congo", COD="RD Congo",
@@ -102,7 +102,7 @@ table{{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed
 <div><h2>Par pays</h2><div class=cle style="gap:6px 14px">{leg}</div><svg viewBox="0 0 520 506" width="508" style="overflow:hidden">{carte}</svg><div class=ext><div><b>Les mieux fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values(ascending=False).head(5).items())}</div><div><b>Les moins fournis</b>{", ".join(f"{FR[p]}\u00a0{n_(v)}".replace(" ", "\u00a0") for p, v in V.sort_values().head(5).items())}</div></div></div></div>
 <div class=bas><h2>Secteur par secteur, pays par pays</h2><div class=cle><span><i style="background:#0e3d7e"></i>1 million et plus</span><span><i style="background:#1b64be"></i>100 k à 1 M</span><span><i style="background:#338ced"></i>10 k à 100 k</span><span><i style="background:#84b9f3"></i>1 000 à 10 k</span><span><i style="background:#cce3fd"></i>moins de 1 000</span><span>– : rien</span></div>
 <div class=deux>{tab(ordre[:27])}{tab(ordre[27:])}</div></div>
-{b5_schema.partie('.', FR, contours, XY)}
+{b5_schema.partie('.', FR, contours, XY)}{b6_schema.partie('.', FR, contours, XY)}
 <div class=notes><div><b>Le point faible : le logement</b>{round(100 * gros.head(3).sum() / P.loc["Logement et habitat précaire"].sum())} % de ses lignes sont des cartes des quartiers précaires de trois pays : {", ".join(FR[p] for p in gros.index[:3])}. Programmes localisés : 11 679 en Afrique du Sud. L’annuaire CAHF et les rapports commencent à couvrir les autres pays.</div>
 <div><b>Mieux étudié ne veut pas dire plus précaire</b>Le Kenya et l’Afrique du Sud dominent parce qu’on y publie beaucoup, souvent sur la santé. L’Afrique francophone et centrale est moins visible dans les catalogues. Les constats viennent surtout d’études qui cherchent les problèmes.</div>
 <div><b>À lire avec prudence</b>Un grand nombre ne veut pas dire une bonne couverture. Les recherches sont repérées par leur titre et leur résumé, pas par le texte entier. La richesse Meta et la population sont des estimations.</div></div>

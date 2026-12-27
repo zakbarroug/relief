@@ -10,10 +10,10 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | 1. Socle | Une ligne par carré d'environ 1 km : bâti 1985-2015, habitants 2000-2020, richesse Meta, taille de la ville, noms des quartiers | **Faite** : 1 292 852 carrés dont 135 371 urbains ; 45 188 quartiers nommés ; richesse connue pour 96,4 % des carrés urbains |
 | 1 bis. Infrastructures | Eau, électricité, routes, télécoms par pays, capitale et niveau de richesse (Banque mondiale, AICD) | **Faite** : 45 532 valeurs, 832 indicateurs, 53 pays, 1990-2008 |
 | 2. Les gens | Enquêtes ménages DHS, tous les thèmes, et pauvreté multidimensionnelle | **Récoltée** : 1 850 565 valeurs DHS dont 1 672 457 par région, 44 pays, 236 enquêtes, 1986-2025 ; pauvreté MPI, 47 pays. Pas encore reliées aux carrés |
-| 3. Informalité | Accès à la rue îlot par îlot (Million Neighborhoods Africa) ; quartiers décrits par leurs habitants (SDI) | **Îlots faits** : 5 613 645 îlots, dont 83 % rattachés à 525 595 carrés. SDI : 1 448 quartiers repérés, lecture en cours |
-| 4. Logements | Programmes : quoi, où, quand, combien ; prix du logement | **Encore le point faible, mais couvert dans 54 pays.** 11 679 lignes localisées en Afrique du Sud ; 310 opérations étudiées ; 65 programmes de la Banque mondiale lus dans leurs bilans ; 557 programmes et 939 faits tirés de l'annuaire CAHF ; 2 624 chiffres CAHF vraiment nouveaux (prix, loyers, ciment, crédits) |
+| 3. Informalité | Accès à la rue îlot par îlot (Million Neighborhoods Africa) ; quartiers décrits par leurs habitants (SDI) | **Îlots faits** : 5 613 645 îlots, dont 83 % rattachés à 525 595 carrés. SDI : 1 277 quartiers lus ; 179 pages n’ont pas pu être récupérées |
+| 4. Logements | Programmes : quoi, où, quand, combien ; prix du logement | **Encore le point faible, mais couvert dans 54 pays.** 11 679 lignes localisées en Afrique du Sud ; 310 opérations étudiées ; 65 programmes de la Banque mondiale lus dans leurs bilans ; **1 128 programmes et 1 960 faits** tirés de l'annuaire CAHF, de 13 sources qu'il cite et de 35 rapports nationaux Habitat III (51 autres lignes sont des doublons probables, gardées et signalées) ; 474 programmes placés sur la carte, avec ceux du quartier (194) et ceux de la ville (280) séparés ; 2 624 chiffres CAHF vraiment nouveaux (prix, loyers, ciment, crédits) |
 | 5. Textes | Décrets, journaux officiels, rapports, recherches des universités | **Bien avancée** : 67 692 travaux de recherche réunis en 14 langues et 4 096 rapports de la Banque mondiale ; 32 428 portent sur l'habitat ou un quartier africain ; **11 700 nomment un quartier précis ou un programme de logement**. Journal officiel algérien : 2 489 numéros, 78 opérations extraites. Neuf bibliothèques universitaires lues en entier ; celle de Maseno (Kenya) en partie, car des pages de son serveur ne répondent pas |
-| 6. Trajectoires | Ce qui a changé après les logements | **Commencée** : 1 523 constats dans 49 pays, dont 819 avec un chiffre ou une enquête ; chacun garde sa phrase source. 278 constats sont placés sur la carte, dans 135 quartiers |
+| 6. Trajectoires | Ce qui a changé après les logements | **Commencée** : 1 962 constats dans 51 pays, dont 1 007 avec un chiffre ou une enquête ; chacun garde sa phrase source. 371 constats sont placés sur la carte |
 | 7. Jumeaux | Rapprocher les quartiers | Après les briques 2 à 6 |
 | 8. Carte, puis MCP | Le produit | À la fin |
 
@@ -31,7 +31,13 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 - **Constats sur l'après.** On compte ce que disent les textes, pas des réussites ou des échecs. Les études cherchent souvent un problème : le « moins bien » est surreprésenté. « Après » ne veut pas dire « à cause de ». Pour les recherches, seul le résumé a été lu, parfois coupé.
 - **Travaux utiles.** Repérés par le titre et le résumé. Sur 100 citations tirées au hasard : 86 justes, 10 petites villes ou districts pris pour un quartier, 4 au mauvais endroit (cas corrigés ensuite). Le Kenya et l'Afrique du Sud dominent parce qu'on y publie beaucoup, souvent sur la santé.
 - **Annuaire CAHF.** Chiffres nationaux : ils ne décrivent aucun quartier. Les prix en dollars suivent le taux de change noté par CAHF le 11 mars 2026 : prudence là où la monnaie est instable (Soudan, Soudan du Sud). CAHF prévient que ses éditions se comparent mal d'une année à l'autre. Les programmes peuvent se recouper : ne pas additionner les logements. Un même programme peut avoir deux chiffres selon la page (Kenya : 8 000 clés remises ou 10 107 logements livrés).
-- **Quartiers placés sur la carte.** Un quartier cité n'est placé que si le nom et la ville concordent. Beaucoup de cités récentes manquent dans les répertoires (Vision City à Kigali, Phumlani au Cap) : dans les constats, 376 citations restent sans position pour cette raison, à placer une par une.
+- **Sources citées par CAHF.** L'annuaire cite 2 848 adresses, rangées par pays dans `cahf_sources_citees`. Celles qui sont ouvertes et parlent de logement ont été lues : profils du logement (Mozambique, Cameroun, Gabon, Tchad, Niger, Érythrée), sites officiels (Maurice, Gambie, Eswatini, Cameroun), et la série des rapports nationaux Habitat III, dont CAHF cite trois exemplaires. Pour Habitat III, seules les pages qui parlent de logement avec des chiffres ont été lues ; ces rapports datent de 2014-2016 et sont écrits par les gouvernements. Le rapport du Niger est une image : lu par reconnaissance de caractères, quelques mots peuvent être abîmés.
+- **Contrôle des nombres.** Sur 1 316 nombres relevés dans ces sources, 1 261 sont écrits dans la phrase-preuve, 21 dans la même page, et 34 sont à relire (`controle_nombres.csv`) : nombres écrits en lettres, sommes faites par nous, tableaux ou chiffres mal extraits du PDF. Pour la Libye, le texte arabe extrait ajoute un « 6 » dans les nombres ; la page 55 a été regardée à l'œil et confirme les valeurs.
+- **Erreur corrigée le 27 décembre 2026.** Des cases vides de l'annuaire étaient lues comme le mot « nan ». 365 programmes et 205 constats sans ville comptaient donc à tort comme situés dans un lieu. Le total ne change pas, seul l'échelon était faux.
+- **N'Djamena.** Les prix de terrain par quartier (2017) sont des tarifs de cession fixés par l'État, pas des prix de marché.
+- **Chiffres du pays sur un quartier.** Dans `quartiers_enrichis`, les colonnes `pays_…` et `region_…` sont héritées : tous les quartiers d'un même pays y ont la même valeur. Elles servent à comparer des contextes, pas à départager deux quartiers de la même ville.
+- **Évolution entre deux éditions CAHF.** 97 comparaisons sur 140 sont utilisables avec prudence ; 26 ne comparent pas la même maison, 17 sont à vérifier.
+- **Quartiers placés sur la carte.** Un quartier cité n'est placé que si le nom et la ville concordent. Beaucoup de cités récentes manquent dans les répertoires (Vision City à Kigali, Phumlani au Cap) : dans les constats, plusieurs centaines de citations restent sans position pour cette raison, à placer une par une. Un sous-quartier absent (« Farcha Résidentiel ») prend la position de son quartier parent, et c'est écrit dans la colonne `statut`.
 - **Prévu n'est pas livré.** Les deux nombres restent dans deux colonnes.
 
 ## Licences à surveiller
@@ -44,6 +50,7 @@ On ne fait plus de pilote sur quelques villes. Une donnée imparfaite entre dans
 | Programmes sud-africains (HSDG) | Aucune licence indiquée : ne pas republier |
 | Richesse Meta | À vérifier avant tout usage commercial |
 | Annuaires CAHF 2024 et 2025-2026 | Tous droits réservés : usage interne, citer CAHF, accord à demander avant de diffuser ou de vendre |
+| Rapports nationaux Habitat III, ONU-Habitat, sites des ministères | Documents publics : citer la source, vérifier avant de republier des extraits |
 | Résumés de recherches et de mémoires | Droits des auteurs et des éditeurs : garder le lien et la référence, ne pas republier les résumés |
 
 ## Sources fermées aux robots, non contournées
@@ -79,8 +86,16 @@ python briques/b5_documents.py rech/brut rech/documents.parquet
 python briques/b5_croiser.py . recherche rech/croise_recherche.parquet
 python briques/b5_croiser.py . banque rech/croise_banque.parquet
 python briques/b6_cahf_chiffres.py annuaire.pdf pages.json chiffres_2026.csv
+python briques/b6_sites.py .              # sites officiels : Maurice, Gambie, Eswatini, Cameroun
+python briques/b6_manifeste.py .          # liste des sources lues
 python briques/b6_cahf_base.py .          # chiffres, programmes, faits, trajectoires
 python briques/b6_rattacher.py .          # quartiers cités, placés sur la carte
+python briques/b6_cahf_lieux.py .         # programmes placés : quartier, ville ou pays
+python briques/b6_cahf_pays.py .          # prix en dollars, évolution entre éditions, contexte par pays
+python briques/b6_cahf_sources.py .       # adresses citées par CAHF
+python briques/b6_regions.py .            # logement par région (Maroc, recensement 2024)
+python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
+python -I briques/b6_controle_nombres.py .
 python briques/b5_synthese.py . rech/synth
 ```
 Les données ne sont pas dans ce dépôt public : leurs licences diffèrent, et celle de Meta est à vérifier avant tout usage commercial.
