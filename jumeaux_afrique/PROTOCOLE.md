@@ -35,7 +35,7 @@ Chaque valeur porte : année, échelle géographique, source, phrase ou tableau 
 - **décrit** par une source, sans chiffre ;
 - **inconnu**. On ne remplit jamais un trou en silence.
 
-La richesse estimée par satellite est exclue de l'empreinte : nos essais donnent 0,22 sur 1 en Afrique.
+La richesse estimée de Meta entre dans l'empreinte avec le statut **estimé**, en rang national (avenant 1). Notre propre modèle satellite, à 0,22 sur 1 en Afrique, reste exclu.
 
 ## 4. La trajectoire
 
@@ -81,12 +81,7 @@ Déjà essayé, à ne pas refaire : lumières de nuit pour compter les habitants
 
 ## 8. Étapes
 
-1. **Sauver.** Réunir les travaux, noter l'origine et l'empreinte numérique de chaque fichier.
-2. **Pilote de 10 opérations** : Diamniadio (Sénégal), Tamesna, Tamansourt et Jnane (Maroc), Kilamba (Angola), Ali Mendjeli (Algérie), 10 de Ramadan (Égypte), Cosmo City (Afrique du Sud), Saglemi (Ghana), un ensemble de copropriétés d'Addis-Abeba (Éthiopie). Elles sont choisies parce qu'on a déjà de la matière, donc pas représentatives : elles testent la collecte.
-3. **Décision.** Le pilote passe si au moins 6 opérations sur 10 ont, avant **et** après, au moins un indicateur social ou d'informalité mesuré à l'échelle du quartier. Sinon, on revoit les indicateurs ou l'échelle avant d'élargir.
-4. **Élargir** à 60, puis 100 opérations et plus, à partir d'une liste arrêtée d'avance.
-5. **Moteur de ressemblance** et contrôles du § 6.
-6. **Cas complet** : 5 000 logements près de Dakar, trois jumeaux, trois trajectoires sourcées.
+Voir `BRIQUES.md` : récolte à l'échelle de l'Afrique, brique par brique, puis jumeaux, puis carte. Le MCP vient en dernier.
 
 ## 9. Conservation
 
@@ -103,3 +98,5 @@ Déjà essayé, à ne pas refaire : lumières de nuit pour compter les habitants
 - Aucun accès privilégié aux administrations : données publiques seulement.
 
 ## Avenants
+
+**Avenant 1, 27 décembre 2026, à la demande du porteur du projet.** Fin des pilotes par villes : on récolte d'abord le plus de données possible sur toute l'Afrique. L'indice de richesse de Meta est accepté, avec ses limites écrites. L'offre MCP est repoussée à la toute fin.
