@@ -1,6 +1,7 @@
 """Brique 6 : place les programmes de l'annuaire CAHF, au quartier si possible, sinon à la ville, sinon au pays.
 Usage : python b6_cahf_lieux.py <dossier_travail>   (après b6_cahf_base.py et b6_rattacher.py)
-Écrit base/cahf_programmes_places.parquet : une ligne par programme et par lieu, avec « niveau » (quartier, ville, pays)."""
+Écrit base/cahf_programmes_places.parquet : une ligne par programme et par lieu, avec « niveau » (quartier, ville, région, pays).
+Les cas que la machine ne sait pas lire sont dans b6_lieux_a_la_main.csv, avec une note. Région : position de son centre ou de sa capitale, jamais celle du chantier."""
 import sys, os, re, json, collections, unicodedata, numpy as np, pandas as pd
 os.chdir(sys.argv[1]); ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 def norm(x): return re.sub(r"[\W_]+", " ", "".join(c for c in unicodedata.normalize("NFD", str(x)) if unicodedata.category(c) != "Mn").lower()).strip()
@@ -36,10 +37,11 @@ def ville(p, x):
     return None
 P = pd.read_parquet("base/cahf_programmes.parquet").reset_index(drop=True); Q = pd.read_parquet("base/lieux_cites.parquet"); Q = Q[(Q.table == "cahf_programmes") & Q.lat.notna()]
 vide = lambda v: v is None or (isinstance(v, float) and np.isnan(v)) or str(v).strip().lower() in ("", "nan", "none")
-L, rate = [], collections.Counter()
+L, rate = [], collections.Counter(); MAIN = {k: g for k, g in pd.read_csv(os.path.join(ICI, "b6_lieux_a_la_main.csv")).groupby(["iso3", "nom"])}; vus = set()
 for i, r in P.iterrows():
     base = {"programme": i, "iso3": r.iso3, "nom": r.nom}; q = Q[Q.ligne == i]
     if len(q): L += [{**base, "niveau": "quartier", "lieu": z.lieu, "lat": z.lat, "lon": z.lon} for z in q.itertuples()]; continue
+    if (r.iso3, r.nom) in MAIN: vus.add((r.iso3, r.nom)); L += [{**base, "niveau": z.niveau, "lieu": z.lieu, "lat": z.lat, "lon": z.lon, "reserve": "à la main" + (" : " + z.note if isinstance(z.note, str) else "")} for z in MAIN[r.iso3, r.nom].itertuples()]; continue
     ok = False
     # le quartier cité porte le nom d'une localité : on l'accepte dans un petit pays, ou à moins de 40 km de la ville citée
     vc = None if vide(r.ville) else ville(r.iso3, re.split(r",|;|/", re.sub(r"\(.*?\)", " ", r.ville))[0])
@@ -53,5 +55,13 @@ for i, r in P.iterrows():
             if c: L.append({**base, "niveau": "ville", "lieu": x.strip(), "lat": c[0], "lon": c[1], "reserve": c[2]}); ok = True
             else: rate[r.iso3, x.strip()] += 1
     if not ok: L.append({**base, "niveau": "pays", "lieu": None, "lat": None, "lon": None})
-X = pd.DataFrame(L); X.to_parquet("base/cahf_programmes_places.parquet")
+print("lieux à la main non utilisés", sorted(set(MAIN) - vus)); X = pd.DataFrame(L); X.to_parquet("base/cahf_programmes_places.parquet")
 print(X.groupby("niveau").programme.nunique().to_dict(), "programmes |", X[X.lat.notna()].iso3.nunique(), "pays avec un programme placé"); print("villes non trouvées", len(rate), rate.most_common(90))
+# les programmes de la Banque mondiale, au niveau de leurs villes
+M = pd.read_parquet("base/programmes_logement.parquet").reset_index(drop=True); K = []
+for i, r in M.iterrows():
+    for x in ([] if vide(r.villes) else json.loads(r.villes)):
+        c = next((c for z in [re.sub(r"\(.*?\)", " ", x).strip(), *re.findall(r"\((.*?)\)", x)] if (c := ville(r.iso3, z))), None)
+        if c: K.append({"programme": i, "iso3": r.iso3, "nom": r.nom, "niveau": "ville", "lieu": x, "lat": c[0], "lon": c[1], "reserve": c[2]})
+        else: print("Banque mondiale, ville non trouvée", r.iso3, x)
+K = pd.DataFrame(K); K.to_parquet("base/programmes_banque_places.parquet"); print("Banque mondiale :", K.programme.nunique(), "programmes placés sur", len(M))
