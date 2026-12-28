@@ -168,6 +168,19 @@ Tout ce qui est compté tient maintenant dans un seul dossier, prêt pour un dé
 - **Commerces et services** : le nom et la position de chaque lieu sont remis.
 - **Limites.** Contours simplifiés à environ 10 m. Notes des bâtiments du Kenya arrondies à 3 décimales. Les tableaux Excel à plusieurs lignes de titre gardent des noms de colonnes imparfaits.
 
+## Briques 14 et 15 : les données rares, lues document par document (28 décembre 2026)
+
+Neuf rôles d'agents ont lu des rapports, des thèses, des recensements et des journaux officiels : anciens programmes, bilans urbains, thèses locales, emploi et trajets, prix et loyers, équipements datés, géolocalisation, vérification, sources à venir.
+
+- **Règle d'entrée** (`b14_controle.py`) : une ligne n'entre que si sa citation se retrouve mot pour mot dans le texte lu, et si ses chiffres se lisent dans la citation.
+- **Vérification** : deux relectures indépendantes, à la source. Chaque fois, 13 % des lignes tirées au hasard avaient une erreur, presque toujours l'année, le lieu ou la nature du chiffre, rarement le chiffre lui-même. Toutes les erreurs trouvées sont corrigées, et les mêmes fautes ont été cherchées dans toutes les lignes. Il en reste sûrement.
+- **Doublons** : les paires de programmes qui se ressemblent sont relues une par une (« même », « un site dans l'autre », « différent »). Un site relié à son programme garde sa ligne et n'est jamais additionné.
+- **Position** : un programme n'est « au quartier » que si le lieu est nommé par une source, ou si le nom est unique près de la ville.
+- **Années** : une date d'accord de prêt n'est pas une date de chantier. Quand le texte ne donne pas l'année, la case reste vide.
+- **Non retenu** : bâtiments un par un, prévisions, religion, nationalité, langue, fiches sur des personnes.
+
+Ordre : `b14_consolider.py` → `b14_placer.py` → `b15_relations.py` → `b15_fusion.py` → `b15_comptes.py` → `b0_schema.py` → `b15_depot.py` (met à jour le dépôt privé). `b15_paires.py` et `b15_restes.py` listent les paires encore à relire. Consignes données aux lecteurs : `b14_consigne_agents.md`, `b14_lecture_*.md`, `b14_geolocalisation.md`, `b14_verification.md`.
+
 ## Refaire les briques
 
 ```bash
