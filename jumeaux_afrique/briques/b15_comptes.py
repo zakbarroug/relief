@@ -13,6 +13,9 @@ for l, g in K.groupby(li.map({True: "lieu", False: "pays"})): plus(LOG, l, "cons
 M = pd.read_parquet("base/mesures_locales.parquet"); nv = M.echelle.map({"quartier": "lieu", "maille de 1 km": "lieu", "programme": "lieu", "site": "lieu", "ville": "lieu", "commune": "région", "région": "région", "pays": "pays"}).fillna("pays")
 NOMS = {"Prix": "loyers, prix du logement et du terrain, par ville et quartier", "Économie et emploi": "revenus, dépenses et emploi, par ville et quartier", "Réseaux : eau, électricité, routes": "trajets, transports et services, par ville et quartier", "Habitants": "habitants et ménages, tirés de documents lus", LOG: "occupation des logements, tirée de documents lus", "Conditions de vie": "autres mesures locales, tirées de documents lus"}
 for (s, l), g in M.groupby([M.secteur, nv]): plus(s, l, NOMS[s], g.iso3.value_counts())
+if os.path.exists("base/occupation_observee.parquet"):
+    O = pd.read_parquet("base/occupation_observee.parquet"); O = O[O.compte.astype(str).eq("True")]; no = O.echelle.map({"site": "lieu", "tranche": "lieu", "programme": "lieu", "quartier": "lieu", "ville": "lieu", "commune": "région"}).fillna("pays")
+    for l, g in O.groupby(no): plus(LOG, l, "logements occupés ou vides, observés à une date", g.iso3.value_counts())
 Q = pd.read_parquet("base/equipements_dates.parquet"); Q = Q[Q.compte.astype(str).eq("True")]
 for s, g in Q.groupby("secteur"): plus(s, "lieu", "équipements avec leur date d'ouverture ou de création", g.iso3.value_counts())
 for f in sorted(glob.glob("base/r14_recensements*.parquet")):       # tableaux de recensement ouverts par les agents : colonnes iso3, secteur, niveau, compte

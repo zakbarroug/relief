@@ -10,9 +10,12 @@ VIDES = set("de des du la le les l d et en a au aux the of and for in programme 
 mots = lambda x: [w for w in re.sub(r"[\W_]+", " ", sans(x)).split() if w not in VIDES]
 L = collections.defaultdict(list); rejet = collections.Counter(); dep = collections.Counter()
 def fautes(f):      # contrôle d'un fichier ; le résultat est gardé tant que le fichier ne change pas
-    import io, contextlib, pickle, hashlib; k = f"{os.path.dirname(os.path.dirname(f))}/_controle/{os.path.basename(f)}.{hashlib.md5(open(f, 'rb').read() + open(controle.__file__, 'rb').read()).hexdigest()[:12]}"
+    import io, contextlib, pickle, hashlib; k = f"{os.path.dirname(os.path.dirname(f))}/_controle/{os.path.basename(f)}.{hashlib.md5(open(f, 'rb').read() + open(controle.__file__, 'rb').read() + (open("c2/controle.py", 'rb').read() if os.path.exists("c2/controle.py") else b"")).hexdigest()[:12]}"
     if os.path.exists(k): return f, pickle.load(open(k, "rb"))
-    with contextlib.redirect_stdout(io.StringIO()): b = {z[0] for z in controle.main(f, False)}
+    X_ = {i: json.loads(l) for i, l in enumerate(open(f), 1) if l.strip()}; O_ = {i for i, x in X_.items() if x.get("sorte") in ("occupation", "complement")}
+    with contextlib.redirect_stdout(io.StringIO()): b = {z[0] for z in controle.main(f, False)} - O_      # ces deux sortes ont leur propre contrôle
+    if O_:
+        import importlib.util as iu; sp = iu.spec_from_file_location("controle2", "c2/controle.py"); c2 = iu.module_from_spec(sp); sp.loader.exec_module(c2); os.path.basename(f); b |= {i for i in O_ if c2.voir(X_[i])}
     os.makedirs(os.path.dirname(k), exist_ok=True); pickle.dump(b, open(k, "wb")); return f, b
 import multiprocessing as mp
 with mp.Pool(3) as po: BAD = dict(po.imap_unordered(fautes, sorted((f for c in CY for f in glob.glob(f"{c}/sorties/*.jsonl")), key=os.path.getsize, reverse=True)))
@@ -119,7 +122,8 @@ def sort(nom, R, nombres=()):
         elif d[c].dtype != bool: d[c] = d[c].map(txt)
     d.to_parquet(f"base/r14_{nom}.parquet"); return d
 P = sort("programmes", L["programme"], ("prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu", "hectares", "lat", "lon", "publication", "page", "n_apres")); K = sort("constats", D, ("annee", "page", "annee_document", "r14")); Z = sort("mesures", M, ("valeur", "annee", "page", "publication")); Q = sort("equipements", L["equipement"], ("lat", "lon", "page", "publication")); U = sort("sources", L["source"]); X = sort("acces", L["acces"])
+OC = sort("occupation", L["occupation"], ("numerateur", "denominateur", "part_pct", "livre_au_meme_endroit", "annee_observation", "publication", "page")); CO = sort("complements", L["complement"], ("publication", "page"))
 neufs = P[P.proche_de.isna() & P.double_de.isna()] if len(P) else P
 B = {"rejetees": dict(rejet), "programmes_lignes": len(P), "programmes_nouveaux": len(neufs), "programmes_completes": int((P.proche_de.notna() & (P.complete != "[]")).sum()) if len(P) else 0, "avant_1990": int(((neufs.annee_debut < 1990) | (neufs.date_livre < 1990) | (neufs.annee_fin < 1990)).sum()) if len(P) else 0,
-     "constats_nouveaux": int((~K.deja).sum()) if len(K) else 0, "mesures": int((~Z.double).sum()) if len(Z) else 0, "mesures_quartier": int((~Z.double & Z.echelle.eq("quartier")).sum()) if len(Z) else 0, "equipements": len(Q), "sources": len(U), "acces": len(X), "par_agent": {f"{a} {s}": n for (a, s), n in sorted(dep.items())}}
+     "constats_nouveaux": int((~K.deja).sum()) if len(K) else 0, "mesures": int((~Z.double).sum()) if len(Z) else 0, "mesures_quartier": int((~Z.double & Z.echelle.eq("quartier")).sum()) if len(Z) else 0, "equipements": len(Q), "sources": len(U), "acces": len(X), "occupation": len(OC), "complements": len(CO), "par_agent": {f"{a} {s}": n for (a, s), n in sorted(dep.items())}}
 json.dump(B, open(f"{CY[-1]}/bilan.json", "w"), ensure_ascii=False, indent=1); print(json.dumps(B, ensure_ascii=False, indent=1))

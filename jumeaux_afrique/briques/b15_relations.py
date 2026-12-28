@@ -19,3 +19,11 @@ with open(f"{c}/sorties_verif/relations_geo.jsonl", "w") as o:
         if x["lien"] != "même programme" or x["lieu"] == "Amui Djor": continue      # Amui Djor : une coopérative et une garantie de crédit, deux programmes
         for i in range(1, len(k)): m += 1; o.write(json.dumps({"a": k[0], "b": k[i], "nom_a": x["noms"][0], "nom_b": x["noms"][i], "relation": "même", "raison": "même lieu et même programme, vu en plaçant"}, ensure_ascii=False) + "\n")
 print("paires de programmes : vérificateur", n, "| placement", m)
+# liens entre fiches notés par les lecteurs des cycles suivants (cN/doc/<agent>/liens.jsonl, avec les clés de la base)
+import csv; NOM = {x["cle"]: x["nom"] for x in csv.DictReader(open("inv/correspondance_id.csv"))} if os.path.exists("inv/correspondance_id.csv") else {}
+for d in sys.argv[3:]:
+    for f in sorted(glob.glob(f"{d}/doc/*/liens.jsonl")):
+        L = [json.loads(l) for l in open(f) if l.strip()]; ok = [x for x in L if x.get("a") in NOM and x.get("b") in NOM and x["a"] != x["b"] and x.get("relation") in ("même", "a dans b", "b dans a", "différent")]; a = f.split("/")[-2]
+        with open(f"{d}/sorties_verif/relations_{a}.jsonl", "w") as o:
+            for x in ok: o.write(json.dumps({**x, "nom_a": NOM[x["a"]], "nom_b": NOM[x["b"]]}, ensure_ascii=False) + "\n")
+        print("liens notés par", a, ":", len(ok), "sur", len(L))

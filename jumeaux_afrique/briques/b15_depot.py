@@ -15,6 +15,7 @@ def table(d, dossier, nom, quoi, ech, cond, comptes=(), rem="nouveau, décembre 
 R = lambda f: pd.read_parquet(f"base/{f}.parquet"); vide = lambda d: d.dropna(axis=1, how="all")
 table(R("programmes_tous"), "03_logement", "programmes_tous", "TOUS les programmes de logement, anciens et nouveaux, sans doublons : prévu, livré, occupé, dates, prix, position. « complements » dit quel document a rempli quel champ ; « fait_partie_de » relie un site à son programme", "lieu", SEL + " ; une partie vient de CAHF, tous droits réservés", ["programmes de logement ajoutés en décembre 2026"])
 table(R("constats_tous"), "03_logement", "constats_apres_tous", "TOUS les constats sur ce que les quartiers sont devenus après les logements, anciens et nouveaux, avec la citation", "lieu", SEL, ["constats sur l'après ajoutés en décembre 2026"])
+if os.path.exists("base/occupation_observee.parquet"): table(R("occupation_observee"), "03_logement", "occupation_observee", "Combien de logements sont occupés, vides, loués ou revendus, à un endroit et à une date : numérateur, dénominateur, unités, périmètre, tranche, date d'observation, page et citation. « denominateur_est » dit sur quoi porte le chiffre (livrés, enquêtés, parc total…). « compte » = faux si la même phrase est déjà rangée comme constat ou mesure", "lieu", SEL, ["logements occupés ou vides, observés à une date"])
 M = R("mesures_locales"); L = "lieu"
 for s, dos, nom, quoi, cpt in (("Prix", "04_prix", "loyers_prix_terrain", "Loyers, prix du logement et du terrain, coût de construction et de raccordement, par ville et quartier (dont valeurs fiscales du Maroc et moyennes d'annonces : colonne table_origine)", "loyers, prix du logement et du terrain, par ville et quartier"), ("Économie et emploi", "02_economie_et_emploi", "revenus_depenses_emploi_par_lieu", "Revenus, dépenses, crédit et emploi, par ville et quartier", "revenus, dépenses et emploi, par ville et quartier"),
     ("Réseaux : eau, électricité, routes", "08_eau_electricite_routes", "trajets_transports_services_par_lieu", "Trajets (temps, coût, moyen), transports, eau, électricité et services, par ville et quartier", "trajets, transports et services, par ville et quartier"), ("Habitants", "05_habitants_et_recensements", "habitants_menages_lus", "Habitants, densité, ménages et déménagements par quartier et ville, lus dans des documents", "habitants et ménages, tirés de documents lus"),
@@ -59,7 +60,17 @@ FIA = """## Fiabilité des lignes lues dans les textes
 - `niveau` dit la précision du point : site, quartier, commune ou ville. `surete` dit si le rapprochement est sûr, probable ou faible.
 - « Après » ne veut pas dire « à cause de ».
 
+## Identifiants et liens
+
+- `id` (P00001…) et `cle` d'un programme ne changent plus d'une version à l'autre. Une fiche fondue dans une autre garde son numéro dans `inventaire/correspondance_id.csv`, avec le numéro qui la remplace. Un numéro n'est jamais réutilisé.
+- `id_constat` et `id_observation` sont fixes aussi : ne pas s'appuyer sur le numéro de ligne.
+- `lien`, dans les constats, dit comment le constat est relié à son programme : même lecteur, même document et même nom, ou relu un par un.
+- `fait_partie_de` relie un site ou une tranche à son programme. Ne pas additionner les deux.
+- `inventaire/decisions.csv` : chaque valeur corrigée ou gardée après relecture, avec l'ancienne valeur, la nouvelle, la citation et la page. `inventaire/desaccords.csv` : deux sources ne disent pas la même chose, la base garde la première et rien n'est écrasé.
+- `occupation_observee` : « attribué », « livré » ou « vendu » ne veut pas dire « occupé ». Un pourcentage d'enquête porte sur les logements enquêtés, pas sur tout le programme.
+
 """
 P_ = OUT + "/LISEZ-MOI.md"; md = open(P_).read(); md = md.replace("## Droits", FIA + "## Droits", 1); open(P_, "w").write(md)
+[shutil.copy(f"inv/{f}", OUT + "/inventaire/") for f in ("correspondance_id.csv", "decisions.csv", "desaccords.csv") if os.path.exists(f"inv/{f}")]
 if os.path.exists("livrables/relief_donnees_et_rapports_par_pays.png"): shutil.copy("livrables/relief_donnees_et_rapports_par_pays.png", OUT + "/schema.png")
 print(pd.DataFrame(N)[["Dossier", "Table", "Lignes", "Données comptées", "Taille (Mo)"]].to_string())
