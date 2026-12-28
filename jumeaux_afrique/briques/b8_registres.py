@@ -31,7 +31,7 @@ for f in ('journal', 'journal_b', 'journal_c', 'journal_d'):
         if str(d.get('code')) != '200': continue
         if k in connus: R[connus[k]][10] = 'téléchargé'; continue
         connus[k] = len(R); R.append([d['iso'], 'population, logement ou plan de ville', d.get('titre') or d['nom'], re.sub(r'^https?://(www\.)?([^/]+).*', r'\2', d['url']), '', '', '', d['url'].split('?')[0].rsplit('.', 1)[-1][:4], d['url'], 'libre', 'téléchargé', '', '', '', ''])
-for x in csv.reader(open(ici + '/b11_sources.csv'), delimiter=';'):
+for x in [r for f in ('b11_sources.csv', 'b12_sources.csv') for r in csv.reader(open(f'{ici}/{f}'), delimiter=';')]:
     if cle(x[8]) not in connus: R.append(x + [''] * (15 - len(x)))
 with open(D + '/registre_sources.csv', 'w', newline='') as o:
     w = csv.writer(o, delimiter=';'); w.writerow('iso3 type titre organisme millesime niveau periode format lien acces etat conditions_de_reutilisation remarque'.split()); w.writerows(x[:13] for x in sorted(R))

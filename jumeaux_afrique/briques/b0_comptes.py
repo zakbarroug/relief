@@ -143,6 +143,23 @@ for (p, s_, l), n in x.assign(l=x.niveau.eq("commune").map({True: "région", Fal
 # Sénégal : concessions (parcelles habitées) par quartier et village, 1988, 2013, 2023 ; 2002 par commune seulement. Habitants et ménages sont déjà comptés plus haut.
 x = pd.read_parquet("base/senegal_localites.parquet"); plus(LOGT, "lieu", "Sénégal, concessions par quartier et village", "SEN", int(((x.annee != 2002) & x.concessions.gt(0)).sum()))
 x = pd.read_parquet("base/senegal_communes.parquet"); plus("Habitants", "région", "Sénégal, communes en 2002", "SEN", int(x.population_2002.notna().sum() + x.menages_2002.notna().sum())); plus(LOGT, "région", "Sénégal, communes en 2002", "SEN", int(x.concessions_2002.notna().sum()))
+# Brique 12 : tableaux du Bureau du recensement américain (HDX), Burkina 2006, Érythrée 2002, Kenya 1999, Beira, Hargeisa ; contours bâtis, noms de lieux, wards, équipements (GRID3, OCHA).
+x = pd.read_parquet("base/mesures_uscb.parquet"); x = x[x.compte]
+for (p, s_, l), n in x.groupby(["iso3", "secteur", "echelle"], observed=True).size().items(): plus(s_, l, "recensements par quartier et commune (US Census Bureau, HDX)", p, n)
+x = pd.read_parquet("base/localites_b12.parquet"); x = x[x.controle != "somme fausse"]
+for c in ("population", "menages"):
+    for p, n in x[x[c].notna()].iso3.value_counts().items(): plus("Habitants", "lieu", "recensements par village (HDX, brique 12)", p, n)
+x = pd.read_parquet("base/mesures_b12.parquet"); x = x[x.compte]
+for (p, s_, l), n in x.assign(l=x.niveau.eq("location").map({True: "région", False: "lieu"})).groupby(["iso3", "secteur", "l"]).size().items(): plus(s_, l, "enquêtes et recensements par quartier (HDX, brique 12)", p, n)
+for p, n in pd.read_parquet("base/lieux_batis.parquet", columns=["iso3"]).iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "villes, bourgs et villages vus du ciel (GRID3)", p, n)   # les hameaux sont gardés, pas comptés
+x = pd.read_parquet("base/lieux_ocha.parquet"); x = x[~x.deja_connu & ~x.type.isin(["Avenue", "Bloc", "Îlot"])]
+for p, n in x.iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "villages et quartiers nommés (OCHA, GRID3, OIM)", p, n)
+x = pd.read_parquet("base/zones_locales.parquet"); x = x.assign(n=1 + x.batiments.notna())      # surface, et bâtiments en RD Congo
+for p, n in x.groupby("iso3").n.sum().items(): plus("Bâti et quartiers", "lieu", "wards et aires de santé (surface, bâtiments)", p, n)
+x = pd.read_parquet("base/equipements_grid3.parquet")                       # on suppose que tout ce que la base avait déjà y est : on ne compte que le surplus
+for (p, g), n in x.groupby(["iso3", "genre"]).size().items():
+    s_ = "Santé" if g == "santé" else "École"; plus(s_, "lieu", f"{'centres de santé' if g == 'santé' else 'écoles'} de GRID3, en plus", p, max(0, n - C[s_, "lieu", "lieux Overture", p] - C[s_, "lieu", "centres de santé", p]))
+for c in ("eleves", "enseignants"): plus("École", "lieu", "élèves et enseignants par école (Nigeria)", "NGA", int(x[c].notna().sum()))
 # OpenStreetMap : lieux nommés (sauf ceux déjà dans « quartiers nommés », au même nom et à moins de 1 km environ, et sauf Niger et Rwanda déjà placés) ; zones d'habitation d'au moins 1 ha, une ligne par zone (sa surface).
 o = pd.read_parquet("base/osm_lieux.parquet", columns=["iso3", "id", "name", "place", "landuse", "lon", "lat", "surface_km2"]); q = pd.read_parquet("base/quartiers.parquet", columns=["nom", "lon", "lat"])
 deja = {(str(n).lower(), round(a * 50) + i, round(b * 50) + j) for n, a, b in q.values for i in (-1, 0, 1) for j in (-1, 0, 1)}

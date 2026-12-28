@@ -105,7 +105,7 @@ La version payante (East View) n'est pas contournée. Deux fichiers ouverts, CC 
 - **Districts 2017** du Caire (46), d'Alexandrie (19) et de Gizeh (23) : noms, types et effectifs de l'échantillon viennent du catalogue du CAPMAS, et les sommes tombent juste à la personne près. La population par district est **estimée**, à environ 10 % près, et n'est pas comptée dans le total des données. Un district du Caire a 142 000 habitants (médiane), un quartier de 1996 en avait 9 400 : le district sert de contexte, pas de quartier jumeau.
 - **Ce qui manque** : les quartiers des villes en 2017. Le nouveau site du CAPMAS liste ces fichiers, mais ils n'ont plus de lien.
 
-## Brique 11 : la récolte de fin 2026, quartier par quartier (en cours)
+## Brique 11 : la récolte de fin 2026, quartier par quartier
 On ouvre une à une les sources repérées et jamais ouvertes. Chaque tableau est contrôlé par ses propres totaux ; une ligne qui ne tombe pas juste est gardée mais pas comptée.
 
 | Pays | Ce qui est lu | Contrôle |
@@ -134,6 +134,28 @@ Partis pris : les tableaux éthiopiens de logement viennent du questionnaire lon
 
 ### Les ensembles de logements
 `ensembles_logement.parquet` : 5 546 cités, résidences et estates nommés, avec contour, dans 50 pays. 381 ont leur nombre de logements dans le nom. Le satellite ne donne la période de construction que pour 514 d'entre eux, ceux qui remplissent au moins un quart de leur carré de 1 km. Pour les autres, la période est celle du voisinage. OpenStreetMap est inégal : l'Égypte, l'Algérie et l'Afrique du Sud sont bien dessinées, d'autres pays très peu.
+
+## Brique 12 : les fichiers ouverts de HDX jamais ouverts (28 décembre 2026)
+
+La base passe de 34,0 à 35,4 millions de lignes. 52 sources de plus au registre (757 en tout).
+
+**Recensements et enquêtes à l'échelle du quartier ou du village**
+- **Burkina Faso 2006** : 8 679 villages et secteurs, avec ménages et trois groupes d'âge. Total lu 14 017 878, total officiel 14 017 262. **7 077 villages suivis de 2006 à 2019** (66 % de la population de 2006), liés par commune et nom. Au plus 9 % de liens faux, d'après une comparaison avec des liens tirés au hasard. Les secteurs des villes ont été redécoupés : ils restent « à vérifier ».
+- **Libye 2006** : 667 quartiers (mahallas), type de logement, eau, égouts, cuisine, éclairage, âges. Totaux exacts.
+- **Hargeisa 2015** (Somaliland) : 13 quartiers, dont 5 sites de relogement (Ayaha I à IV, Digale). Seulement des parts par quartier. Aucune fiche individuelle n'est gardée dans la base, et rien n'est donné quand moins de 20 ménages ont répondu. Les sites de relogement ne se ressemblent pas : la part de maisons en brique va de 10 à 77 %. Un seul passage d'enquête, donc un état, pas une trajectoire.
+- **Beira** : 26 bairros (maisons, familles, densité). L'année 1997 est déduite des totaux, le fichier ne la dit pas.
+- **Kenya 1999** : pauvreté (estimée) et logement précaire pour 2 432 locations.
+- **Érythrée 2002** : 2 433 lieux habités avec une population. C'est un inventaire, pas un recensement.
+- Plus large que le quartier, compté « région » : Nigeria 2006 (775 districts), Centrafrique 2003 (177 communes), RD Congo 2012 (148 territoires, sondage), Éthiopie 2007 (emploi et handicap ; logement du Tigré, dont le fichier officiel est abîmé), Soudan et Soudan du Sud 2008.
+
+**Lieux vus du ciel et nommés**
+- Contours bâtis de GRID3 dans 49 pays : 676 231 villes, bourgs et villages comptés, avec leur nombre de bâtiments et leur surface. 8,7 millions de hameaux gardés, pas comptés. Pas d'équivalent pour l'Algérie, l'Égypte, la Libye, le Maroc et la Tunisie.
+- RD Congo : 311 096 îlots bâtis de villes, avec densité, taille des maisons, hauteur et verdure. Gardés, pas comptés : la base avait déjà des îlots pour ce pays.
+- RD Congo : 9 720 aires de santé. Nigeria : 9 335 wards. Avec contours, écoles et centres de santé rattachés. Au Nigeria, le nombre de bâtiments par ward reste inconnu : une grande ville y est un seul contour.
+- 230 990 noms de villages et quartiers absents de la base, dont 110 630 en RD Congo. Conditions de réutilisation à vérifier pour les répertoires OCHA (HDX écrit « autre »).
+- Écoles et centres de santé : 97 432 centres et 115 013 écoles au Nigeria et en RD Congo. On ne compte que le surplus par rapport à la base.
+
+**Partis pris** : le fichier des écoles du Nigeria a la moitié de ses lignes en double, retirées ; 11 706 centres de santé du Nigeria sans position, non repris ; El Fasher 2018 non repris (fiches individuelles sans quartier) ; le fichier des quartiers de Libye qui contient des noms et téléphones d'agents n'est pas utilisé.
 
 ## Refaire les briques
 
@@ -180,6 +202,11 @@ python -I briques/b11_limites.py .        # limites administratives, 55 territoi
 python -I briques/b11_placer.py .         # localités placées, lieux et zones d'OpenStreetMap
 python -I briques/b11_senegal.py .        # Sénégal 1988-2023
 python -I briques/b11_ensembles.py .      # cités et estates, programmes placés (après b6_cahf_lieux.py)
+python briques/b12_uscb.py .              # tableaux du US Census Bureau ; b12_* : PYTHONPATH avec pyogrio, shapely, xlrd
+python briques/b12_lieux_batis.py . 0/1   # contours bâtis, 48 pays (long : couper en 3 avec 0/3, 1/3, 2/3)
+python briques/b12_grid3.py .             # RD Congo et Nigeria
+python briques/b12_lieux_batis.py . fin   # réunit les pays
+python briques/b12_hdx.py .               # Burkina 2006, Érythrée, Kenya 1999, Beira, Hargeisa, noms de lieux
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
