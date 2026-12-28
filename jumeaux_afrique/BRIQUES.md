@@ -102,6 +102,7 @@ La version payante (East View) n'est pas contournée. Deux fichiers ouverts, CC 
 - **1996** ([CEDEJ et Géographie-cités](https://zenodo.org/records/13789329)) : 5 380 lieux avec contours, dont 713 quartiers de villes (294 au Caire). Population, instruction. Le fichier a trois colonnes de population : seule la dernière redonne le total officiel. Vingt-sept doublons et deux totaux de district retirés.
 - **2017** ([université du Caire](https://zenodo.org/records/23269874)) : 4 962 villages, 54,6 millions d'habitants. Eau, égouts, gaz, pièces, salle de bain, école, établissements.
 - **Trajectoire 1996-2017** : 3 678 villages reliés par leur nom, unique dans le gouvernorat. Croissance médiane : 58 %, contre 60 % pour le pays. Les liens où la population est divisée par plus de 2 ou multipliée par plus de 4 sont écartés.
+- **Districts 2017** du Caire (46), d'Alexandrie (19) et de Gizeh (23) : noms, types et effectifs de l'échantillon viennent du catalogue du CAPMAS, et les sommes tombent juste à la personne près. La population par district est **estimée**, à environ 10 % près, et n'est pas comptée dans le total des données. Un district du Caire a 142 000 habitants (médiane), un quartier de 1996 en avait 9 400 : le district sert de contexte, pas de quartier jumeau.
 - **Ce qui manque** : les quartiers des villes en 2017. Le nouveau site du CAPMAS liste ces fichiers, mais ils n'ont plus de lien.
 
 ## Refaire les briques
@@ -140,6 +141,7 @@ python briques/b8_ouganda_2024.py .       # paroisses, 40 mesures
 python briques/b8_maroc.py . morocco-census   # douars 2014, communes 2004-2024
 python briques/b8_villes_transport.py .   # Africapolis, Atlas, arrêts de transport
 python briques/b9_direct.py .            # Togo, Ghana, Dakar, Antananarivo : tableaux officiels
+python briques/b10_egypte_districts.py . districts.xlsx   # après b10_egypte.py
 python briques/b10_egypte.py .           # Égypte : villages 2017, quartiers et villages 1996
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
