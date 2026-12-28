@@ -1,0 +1,80 @@
+"""Brique 14 : range les récoltes des agents (c1/sorties/*.jsonl, puis c2/…) sans toucher à l'existant.
+Usage : python3 -W ignore b14_consolider.py <dossier_travail> c1 [c2 …]
+Écrit base/r14_programmes, r14_constats, r14_mesures, r14_equipements, r14_sources, r14_acces (.parquet) et c1/bilan.json.
+Une ligne n'entre que si le contrôle (controle.py : la citation se retrouve dans le texte, les chiffres se lisent dans la citation) ne lui reproche rien.
+« proche_de » = programme déjà connu : la ligne reste, mais n'est pas comptée comme programme nouveau ; « complete » = champs qu'elle ajoute à l'ancien."""
+import sys, os, re, json, glob, difflib, unicodedata, collections, pandas as pd
+os.chdir(sys.argv[1]); CY = sys.argv[2:]; sys.path.insert(0, "c1"); import controle
+sans = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x)) if unicodedata.category(c) != "Mn").lower()
+VIDES = set("de des du la le les l d et en a au aux the of and for in programme program project projet projets logements logement housing sociaux social abordables affordable cite estate quartier phase scheme".split())
+mots = lambda x: [w for w in re.sub(r"[\W_]+", " ", sans(x)).split() if w not in VIDES]
+L = collections.defaultdict(list); rejet = collections.Counter(); dep = collections.Counter()
+for c in CY:
+    for f in sorted(glob.glob(f"{c}/sorties/*.jsonl")):
+        import io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()): bad = {b[0] for b in controle.main(f, False)}
+        for i, l in enumerate(open(f), 1):
+            if not l.strip(): continue
+            if i in bad: rejet[f] += 1; continue
+            r = json.loads(l); r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
+vide = lambda v: v is None or v != v or (isinstance(v, str) and v.strip().lower() in ("", "nan", "none", "[]", "null"))
+def liste(q):
+    if not isinstance(q, (list, tuple)) and vide(q): return []
+    if isinstance(q, str):
+        try: q = json.loads(q)
+        except Exception: q = [q]
+    return [x for x in (q if isinstance(q, (list, tuple)) else [q]) if isinstance(x, str)]
+def fiche(r):
+    q = liste(r.get("quartiers")) + ([r["quartier"]] if isinstance(r.get("quartier"), str) else [])
+    return [mots(r.get("nom"))] + [mots(x) for x in liste(r.get("anciens_noms"))], " ".join(mots(re.sub(r"\(.*?\)", " ", str(r.get("ville") or "")))), {" ".join(mots(re.sub(r"\(.*?\)", " ", x))) for x in q} - {""}
+def nb(x):
+    try: return float(x)
+    except (TypeError, ValueError): return 0
+AN = re.compile(r"(?:19|20)\d\d$")
+def meme(r, A, o, B):
+    (na, v, q), (nc, w, k) = A, B
+    if v and w and v not in w and w not in v: return False
+    for a in na:
+        for c in nc:
+            com = {x for x in set(a) & set(c) if len(x) > 3 or x.isdigit()}; fort = {x for x in com if not AN.match(x)}
+            if not fort: continue
+            ra = difflib.SequenceMatcher(None, " ".join(sorted(a)), " ".join(sorted(c))).ratio()
+            if q and k and ra < .95 and max(len(q), len(k)) < 4 and not any(x in y or y in x for x in q for y in k): continue
+            if ra > .82 or (len(fort) > 1 and len(fort) >= .75 * min(len(set(a)), len(set(c)))): return True
+            if (v and v == w) and any(nb(r.get(z)) >= 20 and nb(r.get(z)) == nb(o.get(y)) for z in ("livre", "prevu") for y in ("livre", "prevu")): return True
+    return False
+E0 = pd.read_parquet("base/cahf_programmes.parquet"); W0 = pd.read_parquet("base/programmes_logement.parquet"); S0 = pd.read_parquet("base/ensembles_logement.parquet")
+OLD = collections.defaultdict(list)
+for i, r in E0[E0.proche_de.isna()].iterrows(): OLD[r.iso3].append((f"cahf_programmes {i}", r.to_dict()))
+for i, r in W0.iterrows(): d = r.to_dict(); d["ville"] = ", ".join(liste(d.get("villes"))) if d.get("villes") else None; OLD[r.iso3].append((f"programmes_logement {i}", d))
+OLD = {k: [(n, d, fiche(d)) for n, d in v] for k, v in OLD.items()}
+CH = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards"]
+NEW = collections.defaultdict(list); C = []
+for i, r in enumerate(L["programme"]):
+    A = fiche(r); r["proche_de"] = r["double_de"] = None; r["complete"] = []
+    for n, o, B in OLD.get(r["iso3"], []):
+        if meme(r, A, o, B): r["proche_de"] = f"{n} | {o.get('nom')}"; r["complete"] = [c for c in CH if not vide(r.get(c)) and vide(o.get(c))]; break
+    for j, o, B in NEW[r["iso3"]]:
+        if meme(r, A, o, B): r["double_de"] = f"r14 {j} | {o.get('nom')}"; break
+    NEW[r["iso3"]].append((i, r, A)); ap = r.pop("apres", None) or []; r["n_apres"] = len(ap)
+    for a in ap: C.append({"iso3": r["iso3"], "programme": r.get("nom"), "ville": r.get("ville"), "quartiers": liste(r.get("quartiers")), "r14": i, "origine": "cycle " + r["cycle"], "source": r.get("source"), "source_url": r.get("source_url"), "annee_document": r.get("publication"), "licence": r.get("licence"), "confiance": r.get("confiance"), "agent": r["agent"], **a})
+# constats déjà en base : même pays, même citation
+net = lambda s: re.sub(r"[\W_]+", "", sans(s)); T0 = pd.read_parquet("base/trajectoires.parquet"); vus = {(a, net(b)[:90]) for a, b in zip(T0.iso3, T0.preuve)}; n = len(C); D = []
+for c in C:
+    k = (c["iso3"], net(c.get("preuve"))[:90]); c["deja"] = k in vus; vus.add(k); D.append(c)
+M = []; vm = set()
+for r in L["mesure"]:
+    k = (r["iso3"], net(r.get("ville")), net(r.get("quartier")), net(r.get("indicateur")), net(r.get("groupe")), r.get("valeur"), r.get("annee")); r["double"] = k in vm; vm.add(k); M.append(r)
+txt = lambda v: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else None if vide(v) else str(v)
+def sort(nom, R, nombres=()):
+    if not R: return pd.DataFrame()
+    d = pd.DataFrame(R); 
+    for c in d.columns:
+        if c in nombres: d[c] = pd.to_numeric(d[c], errors="coerce")
+        elif d[c].dtype != bool: d[c] = d[c].map(txt)
+    d.to_parquet(f"base/r14_{nom}.parquet"); return d
+P = sort("programmes", L["programme"], ("prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "hectares", "lat", "lon", "publication", "page", "n_apres")); K = sort("constats", D, ("annee", "page", "annee_document", "r14")); Z = sort("mesures", M, ("valeur", "annee", "page", "publication")); Q = sort("equipements", L["equipement"], ("lat", "lon", "page", "publication")); U = sort("sources", L["source"]); X = sort("acces", L["acces"])
+neufs = P[P.proche_de.isna() & P.double_de.isna()] if len(P) else P
+B = {"rejetees": dict(rejet), "programmes_lignes": len(P), "programmes_nouveaux": len(neufs), "programmes_completes": int((P.proche_de.notna() & (P.complete != "[]")).sum()) if len(P) else 0, "avant_1990": int(((neufs.annee_debut < 1990) | (neufs.date_livre < 1990) | (neufs.annee_fin < 1990)).sum()) if len(P) else 0,
+     "constats_nouveaux": int((~K.deja).sum()) if len(K) else 0, "mesures": int((~Z.double).sum()) if len(Z) else 0, "mesures_quartier": int((~Z.double & Z.echelle.eq("quartier")).sum()) if len(Z) else 0, "equipements": len(Q), "sources": len(U), "acces": len(X), "par_agent": {f"{a} {s}": n for (a, s), n in sorted(dep.items())}}
+json.dump(B, open(f"{CY[-1]}/bilan.json", "w"), ensure_ascii=False, indent=1); print(json.dumps(B, ensure_ascii=False, indent=1))
