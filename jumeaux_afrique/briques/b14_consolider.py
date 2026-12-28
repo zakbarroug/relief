@@ -16,7 +16,32 @@ for c in CY:
         for i, l in enumerate(open(f), 1):
             if not l.strip(): continue
             if i in bad: rejet[f] += 1; continue
-            r = json.loads(l); r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
+            r = json.loads(l); r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; r["_l"] = i; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
+# corrections du vérificateur (rôle 8) : appliquées seulement si la ligne est bien celle qu'il a lue (même repère)
+VER = {}; ap_ok = ap_non = 0
+net0 = lambda s: re.sub(r"[\W_]+", "", sans(s))
+for c in CY:
+    for f in sorted(glob.glob(f"{c}/sorties_verif/VQ*.jsonl")):
+        for l in open(f):
+            v = json.loads(l)
+            if v.get("verdict") in ("à corriger", "à retirer"): VER[c, v["agent"], v["ligne"]] = v
+for s0 in list(L):
+    K0 = []
+    for r in L[s0]:
+        v = VER.get((r["cycle"], r["agent"], r["_l"]))
+        if v is None: K0.append(r); continue
+        rep = net0(v.get("repere") or ""); corps = net0(json.dumps(r, ensure_ascii=False))
+        if rep and rep[:25] not in corps: ap_non += 1; K0.append(r); continue
+        ap_ok += 1
+        if v["verdict"] == "à retirer": continue
+        for k, x in (v.get("correction") or {}).items():
+            if k in ("apres", "constats") and isinstance(x, list) and all(isinstance(z, dict) for z in x): r["apres"] = x
+            elif (g := re.fullmatch(r"apres\[(\d+)\]\.(\w+)", k)):
+                if int(g[1]) < len(r.get("apres") or []): r["apres"][int(g[1])][g[2]] = x
+            elif k not in ("apres", "constats"): r[k] = x
+        r["verifie"] = "corrigé à la relecture"; K0.append(r)
+    L[s0] = K0
+print("corrections appliquées", ap_ok, "| repère différent, non appliquées", ap_non)
 vide = lambda v: v is None or v != v or (isinstance(v, str) and v.strip().lower() in ("", "nan", "none", "[]", "null"))
 def liste(q):
     if not isinstance(q, (list, tuple)) and vide(q): return []
@@ -68,7 +93,7 @@ for r in L["mesure"]:
 txt = lambda v: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else None if vide(v) else str(v)
 def sort(nom, R, nombres=()):
     if not R: return pd.DataFrame()
-    d = pd.DataFrame(R); 
+    d = pd.DataFrame(R).rename(columns={"_l": "ligne"})
     for c in d.columns:
         if c in nombres: d[c] = pd.to_numeric(d[c], errors="coerce")
         elif d[c].dtype != bool: d[c] = d[c].map(txt)

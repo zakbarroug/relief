@@ -28,5 +28,11 @@ Champs communs : `sorte`, `iso3` (3 lettres), `ville`, `quartier` (null si on ne
 4. **source** (nouvelle source découverte) : `nom`, `url`, `organisme`, `donnees` (ce qu'on y trouve), `periode`, `echelle`, `format`, `acces` ("libre" | "compte gratuit" | "sur demande" | "payant" | "bloqué" | "à vérifier"), `interet` ("fort" | "moyen" | "faible"). `preuve` inutile.
 5. **acces** (donnée inaccessible) : `nom`, `url`, `donnees`, `interet`, `difficulte`, `alternatives` (ce que tu as essayé), `contact` (service ou adresse institutionnelle publique, jamais une personne), `procedure`. `preuve` inutile.
 
+## Erreurs trouvées à la vérification (13 % des lignes) : à ne plus faire
+- **Année** : `annee` = quand le chiffre a été observé (date de l'enquête, du recensement), pas la date de publication. Le texte ne le dit pas : null, et la publication va dans `publication`. L'année de création d'un organisme ou d'un programme national n'est pas le début d'un chantier.
+- **Chiffre de tout un projet recopié sur chaque quartier** : interdit. Il se met une seule fois, échelle « programme », sans quartier, ou avec la liste des quartiers dans `indicateur`.
+- **Colonne ou groupe** : relis l'en-tête du tableau avant de noter un chiffre.
+- **Un chiffre de ville n'est jamais « quartier ».**
+
 Priorité : 1) quartier nommé ; 2) programme nommé ; 3) ville ; 4) pays seulement si rare. Pas de généralités.
 Réponse finale : 12 lignes au plus. Nombre de lignes par sorte, meilleures trouvailles, résultat du contrôle, ce qui bloque, pistes pour le cycle suivant.

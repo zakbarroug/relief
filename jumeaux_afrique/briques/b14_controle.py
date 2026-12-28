@@ -28,6 +28,7 @@ def main(f,detail=True):
             if T is not None and net(q) not in T: E.append(quoi+' introuvable : '+q[:70])
         if s in('programme','mesure','equipement'):
             if not r.get('source_url') and not r.get('fichier'): E.append('source_url')
+            if not r.get('source'): E.append('source (organisme et titre) manquante')
             if r.get('confiance') not in L['confiance']: E.append('confiance')
             pr(r.get('preuve'),'preuve')
             if not r.get('fichier') and r.get('confiance')=='forte': E.append('sans copie locale : confiance moyenne au plus')

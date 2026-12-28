@@ -1,0 +1,9 @@
+# Lire des articles et des thèses en texte entier, déjà chez nous
+Pour chaque identifiant de ta liste : lis `c1/fiches/L_<id>.txt` (début du document et pages choisies, avec repères de page). Le texte entier est `c1/textes/LIT/<id>.txt` : ouvre d'autres pages avec grep ou sed quand un tableau continue, quand la méthode ou la date d'enquête manque, ou quand le nom du quartier n'est pas clair.
+`fichier` = `c1/textes/LIT/<id>.txt` ; `page` = la page du repère ; `source` = « Auteurs non cités, titre, établissement ou revue » (mets seulement titre et établissement ou revue) ; `source_url` = l'adresse en tête de fiche ; `licence` si elle est écrite.
+Ce qu'on veut :
+1. Le programme ou le quartier étudié (ligne « programme ») : nom exact, anciens noms, ville, promoteur, nombre de logements, dates, règles d'attribution, prix, et surtout `apres` : tout ce que l'enquête a trouvé APRÈS la livraison (qui habite, vacance, revente, loyers, revenus, trajets, satisfaction, transformations, services arrivés ou absents, départs, dettes). Un constat = une phrase avec chiffre et année quand il y en a. Prends les bons résultats autant que les mauvais.
+2. Les chiffres d'enquête par quartier (lignes « mesure ») : taille des ménages, part de locataires, loyers, revenus par tranche, temps et coût de trajet, part satisfaite… `methode` = taille et façon de tirer l'échantillon. Petit échantillon (moins de 100) ou non aléatoire : confiance « faible » ou « moyenne », et dis pourquoi dans `methode`.
+3. Dates des équipements du quartier (« equipement ») si elles sont données.
+Écarte sans regret : hors Afrique, hors logement ou quartier, pure théorie, texte qui ne donne ni méthode ni lieu précis, ou texte qui semble fabriqué (chiffres sans enquête décrite, article de 3 pages sans terrain). Dis à la fin combien tu en as écartés et pourquoi.
+N'écris jamais le nom d'une personne interrogée ni une citation d'habitant avec un nom. Écris après chaque document.
