@@ -8,10 +8,11 @@ os.chdir(sys.argv[1]); CY = sys.argv[2:]
 vide = lambda v: v is None or v != v or (isinstance(v, str) and v.strip().lower() in ("", "nan", "none", "[]", "null", "{}"))
 nb = lambda v: float(v) if not vide(v) and re.fullmatch(r"-?\d+(\.\d+)?", str(v).strip()) else None
 js = lambda v: json.loads(v) if isinstance(v, str) and v[:1] in "[{" else v
-CH = ["prevu", "commence", "livre", "occupe", "unite", "annee_debut", "annee_fin", "date_livre", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards", "statut"]
-NUM = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "hectares"]
+CH = ["prevu", "commence", "livre", "occupe", "unite", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards", "statut"]
+NUM = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares"]
 RANG = {"site": 5, "quartier": 4, "commune": 3, "ville": 2, "région": 1, "pays": 0}
 E0 = pd.read_parquet("base/cahf_programmes.parquet"); W0 = pd.read_parquet("base/programmes_logement.parquet"); N0 = pd.read_parquet("base/r14_programmes.parquet"); L = {}
+E0.loc[E0.nom.eq("Prêts d'amélioration des maisons à Chinsapo"), "ville"] = "Lilongwe"      # Chinsapo est à Lilongwe, pas à Blantyre
 for i, r in E0[E0.proche_de.isna()].iterrows():
     L["cahf_programmes", i] = {"origine": r.origine, "iso3": r.iso3, "nom": r.nom, "anciens_noms": None, "ville": r.ville, "quartiers": r.quartiers, "type": r.type, "porteur": r.porteur, **{c: r.get(c) for c in CH}, "source": r.source, "source_url": None, "page": r.page, "preuve": r.preuve, "nouveau": False}
 for i, r in W0.iterrows():
@@ -103,6 +104,8 @@ for x in geo.values():
     if x["cle"].startswith("c") and ":" in x["cle"] and not x["cle"].startswith("cahf") and x.get("nom") not in (TOUS.get(k), LUS.get(k)): v_ = par_nom.get((*x["cle"].split(":")[:2], x.get("nom")), []); k = v_[0] if len(v_) == 1 else None
     if k is None: perdu.append(x["cle"]); continue
     k = ou(k)
+    if x.get("force"): PLA[k] = []
+    if x["niveau"] == "commune" and re.search(r"centre de la ville|la ville de|le bourg", x.get("reserve") or ""): x["niveau"] = "ville"      # le centre d'une ville n'est pas un quartier
     if k: pos(k, x["niveau"], x.get("lieu"), x["lat"], x["lon"], x.get("osm_id"), None, {"forte": "sûr", "moyenne": "probable", "faible": "faible"}.get(x.get("confiance"), "probable"), "recherche un par un")
 print("points de ville corrigés :", BOUGE); print("positions sans programme :", perdu); C0 = pd.read_parquet("base/trajectoires.parquet"); K0 = pd.read_parquet("base/r14_constats.parquet"); K0 = K0[~K0.deja.astype(str).eq("True")]
 nap = collections.Counter(ou(("r14_programmes", int(float(x)))) for x in K0.r14)
@@ -113,7 +116,7 @@ for n, (k, r) in enumerate(L.items(), 1):
     r.update(p); r["n_points"] = len({(z[1]["lat"], z[1]["lon"]) for z in PLA.get(k, []) if z[1]["lat"] is not None}); r["complements"] = json.dumps(comp[k], ensure_ascii=False) if comp.get(k) else None; r["constats_nouveaux"] = nap.get(k, 0); r["cle"] = cl(k); r["fait_partie_de"] = cl(ou(parent[k])) if k in parent and ou(parent[k]) != k else None; R.append({"id": f"P{n:05d}", "table": k[0], "ligne": k[1], **r})
 P = pd.DataFrame(R)
 for c in NUM + ["lat", "lon", "surface_km2", "page"]: P[c] = pd.to_numeric(P[c], errors="coerce")
-for c in ("annee_debut", "annee_fin", "date_livre"): P.loc[~P[c].between(1900, 2060), c] = np.nan
+for c in ("annee_debut", "annee_fin", "date_livre", "annee_pret"): P.loc[~P[c].between(1900, 2060), c] = np.nan
 for c in P.columns:
     if P[c].dtype == object and c not in ("nouveau",): P[c] = P[c].map(lambda v: None if vide(v) else v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v))
 idc = dict(zip(P.cle, P.id)); P["fait_partie_de"] = P.fait_partie_de.map(lambda v: idc.get(v)); P.to_parquet("base/programmes_tous.parquet")
@@ -181,7 +184,7 @@ documents_lus = len({rac(x) for x in vus_}); DOCS = pd.DataFrame(sorted({(rac(k)
 T0 = json.load(open("rech/synth/totaux.json")); lus0 = T0["lus_banque"] + T0["lus_recherche"]
 # avant / après
 dec = lambda s: (s // 10 * 10).dropna().astype(int).value_counts().sort_index().to_dict()
-P["an"] = P.annee_debut.fillna(P.date_livre).fillna(P.annee_fin); lieu = P.niveau.isin(["site", "quartier"]); O = P[~P.nouveau.astype(bool)]
+P["an"] = P.annee_debut.fillna(P.annee_pret).fillna(P.date_livre).fillna(P.annee_fin); lieu = P.niveau.isin(["site", "quartier"]); O = P[~P.nouveau.astype(bool)]
 anc = pd.read_parquet("base/cahf_programmes_places.parquet"); anc = anc[anc.programme.isin(E0.index[E0.proche_de.isna()])]; bq = pd.read_parquet("base/programmes_banque_places.parquet"); q0 = anc[anc.niveau.eq("quartier")].programme.nunique() + bq[bq.niveau.eq("quartier")].programme.nunique()
 v0 = len(set(anc[anc.niveau.eq("ville")].programme) - set(anc[anc.niveau.eq("quartier")].programme)) + len(set(bq[bq.niveau.eq("ville")].programme) - set(bq[bq.niveau.eq("quartier")].programme))
 J = {"programmes": [int(E0.proche_de.isna().sum()) + len(W0), len(P)], "dont sites ou phases reliés à un programme": int(P.fait_partie_de.notna().sum()), "fiches fondues": len(fondus), "au quartier": [q0, int(lieu.sum())], "à la ville": [v0, int(P.niveau.isin(["ville", "commune"]).sum())], "avec livre": [int(pd.to_numeric(E0[E0.proche_de.isna()].livre, errors="coerce").notna().sum()), int(P.livre.notna().sum())], "prevu et livre": [int(E0[E0.proche_de.isna()][["prevu", "livre"]].apply(pd.to_numeric, errors="coerce").notna().all(axis=1).sum()), int((P.prevu.notna() & P.livre.notna()).sum())], "avec occupe": [0, int(P.occupe.notna().sum())],
