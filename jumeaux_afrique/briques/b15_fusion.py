@@ -8,8 +8,8 @@ os.chdir(sys.argv[1]); CY = sys.argv[2:]
 vide = lambda v: v is None or v != v or (isinstance(v, str) and v.strip().lower() in ("", "nan", "none", "[]", "null", "{}"))
 nb = lambda v: float(v) if not vide(v) and re.fullmatch(r"-?\d+(\.\d+)?", str(v).strip()) else None
 js = lambda v: json.loads(v) if isinstance(v, str) and v[:1] in "[{" else v
-CH = ["prevu", "commence", "livre", "occupe", "unite", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards", "statut"]
-NUM = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares"]
+CH = ["prevu", "commence", "livre", "occupe", "unite", "annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards", "statut"]
+NUM = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu", "hectares"]
 RANG = {"site": 5, "quartier": 4, "commune": 3, "ville": 2, "région": 1, "pays": 0}
 E0 = pd.read_parquet("base/cahf_programmes.parquet"); W0 = pd.read_parquet("base/programmes_logement.parquet"); N0 = pd.read_parquet("base/r14_programmes.parquet"); L = {}
 E0.loc[E0.nom.eq("Prêts d'amélioration des maisons à Chinsapo"), "ville"] = "Lilongwe"      # Chinsapo est à Lilongwe, pas à Blantyre
@@ -19,7 +19,7 @@ for i, r in W0.iterrows():
     p, l = js(r.prevu) if not vide(r.prevu) else {}, js(r.livre) if not vide(r.livre) else {}; p, l = p if isinstance(p, dict) else {}, l if isinstance(l, dict) else {}
     u = next((k for k in ("logements", "parcelles") if p.get(k) or l.get(k)), None)
     L["programmes_logement", i] = {"origine": "Banque mondiale (bilans lus)", "iso3": r.iso3, "nom": r.nom, "ville": ", ".join(js(r.villes) or []) if not vide(r.villes) else None, "quartiers": json.dumps([q["nom"] if isinstance(q, dict) else q for q in js(r.quartiers)], ensure_ascii=False) if not vide(r.quartiers) else None, "type": r.type, "porteur": None,
-        "prevu": p.get(u) if u else None, "livre": l.get(u) if u else None, "unite": u, "annee_debut": r.annee_debut, "annee_fin": r.annee_fin, "source": f"Banque mondiale, projet {r.projet}", "source_url": None, "preuve": p.get("preuve"), "nouveau": False}
+        "prevu": p.get(u) if u else None, "livre": l.get(u) if u else None, "unite": u, "annee_debut": None, "annee_pret": r.annee_debut, "annee_fin": r.annee_fin, "source": f"Banque mondiale, projet {r.projet}", "source_url": None, "preuve": p.get("preuve"), "nouveau": False}
 CLE = {i: f"{r.cycle}:{r.agent}:{int(r.ligne)}" for i, r in N0.iterrows()}
 def ligne_neuve(r): return {"origine": f"cycle {r.cycle}, agent {r.agent}", "iso3": r.iso3, "nom": r.nom, "anciens_noms": r.anciens_noms, "ville": r.ville, "quartiers": r.quartiers if not vide(r.quartiers) else json.dumps([r.quartier], ensure_ascii=False) if not vide(r.quartier) else None, "type": r.type, "porteur": r.porteur, **{c: r.get(c) for c in CH}, "source": r.source, "source_url": r.source_url, "page": r.page, "preuve": r.preuve, "nouveau": True}
 # liens entre fiches : « même » = une seule fiche ; « partie » = un site ou une phase d'un programme (gardé à part, relié, jamais fondu dedans) ; « différent ».
@@ -40,7 +40,7 @@ def trouve(c_, nom):                     # une clé peut avoir glissé si l'agen
     k = ici.get(c_)
     if k is not None and (vide(nom) or k in L and nom in (L[k]["nom"], LUS.get(k))): return k
     v = par_nom.get((*c_.split(":")[:2], nom), []); return v[0] if len(v) == 1 else None
-suivi = {k: k for k in L}; parent = {}
+suivi = {k: k for k in L}; parent = {}; AUTO = []
 def tete(k):
     while suivi[k] != k: k = suivi[k]
     return k
@@ -60,7 +60,9 @@ for i, r in N0.iterrows():
         if a not in L or a == b: continue
         rel = REL.get((cl(a), cl(b)))
         if rel is None:
-            x, y = sans(L[a]["nom"]), sans(L[b]["nom"]); q = difflib.SequenceMatcher(None, x, y).ratio(); rel = "même" if q > .9 and re.findall(r"\d+", x) == re.findall(r"\d+", y) else "b dans a"
+            x, y = sans(L[a]["nom"]), sans(L[b]["nom"]); q = difflib.SequenceMatcher(None, x, y).ratio(); RG = r"\d+|\b(?:premi\w+|deuxieme|second\w*|troisieme|quatrieme|cinquieme|first|third|fourth|i|ii|iii|iv|v|zone \w+|bis|old|new|nord|sud|est|ouest|north|south|east|west)\b"
+            rel = "même" if q > .96 and re.findall(RG, x) == re.findall(RG, y) else "différent" if q > .8 and re.findall(RG, x) != re.findall(RG, y) else "b dans a"
+            AUTO.append((rel, round(q, 2), cl(a), L[a]["nom"], cl(b), L[b]["nom"]))
         lier(a, b, rel)
 for (x, y), rel in REL.items():
     if x < y and (kx := trouve(x, NOMR.get(x))) and (ky := trouve(y, NOMR.get(y))): lier(kx, ky, rel, True)
@@ -73,6 +75,9 @@ for b in [k for k in L if suivi[k] != k]:
         if c in ("prevu", "commence", "livre", "occupe", "unite") and not vide(o.get("unite")) and not vide(r.get("unite")) and un(o["unite"]) != un(r["unite"]): continue
         comp[a].append({"champ": c, "valeur": str(r[c]), "source": r["source"], "url": r["source_url"], "preuve": r["preuve"]}); o[c] = r[c]
     if b in parent and a not in parent and tete(parent[b]) != a: parent[a] = parent[b]
+for k in L:                           # une fin reprise d'une autre fiche ne peut pas précéder le début
+    if suivi[k] == k and comp.get(k) and nb(L[k].get("annee_debut")) and nb(L[k].get("annee_fin")) and nb(L[k]["annee_fin"]) < nb(L[k]["annee_debut"]) and any(z["champ"] == "annee_fin" for z in comp[k]): L[k]["annee_fin"] = None; comp[k] = [z for z in comp[k] if z["champ"] != "annee_fin"]
+pd.DataFrame(AUTO, columns=["relation", "q", "a", "nom_a", "b", "nom_b"]).to_csv("c1/paires_automatiques.csv", index=False)
 fondus = {k: tete(k) for k in L if suivi[k] != k}
 TOUS = {k: L[k]["nom"] for k in L}
 for k in fondus: L.pop(k)
@@ -116,7 +121,7 @@ for n, (k, r) in enumerate(L.items(), 1):
     r.update(p); r["n_points"] = len({(z[1]["lat"], z[1]["lon"]) for z in PLA.get(k, []) if z[1]["lat"] is not None}); r["complements"] = json.dumps(comp[k], ensure_ascii=False) if comp.get(k) else None; r["constats_nouveaux"] = nap.get(k, 0); r["cle"] = cl(k); r["fait_partie_de"] = cl(ou(parent[k])) if k in parent and ou(parent[k]) != k else None; R.append({"id": f"P{n:05d}", "table": k[0], "ligne": k[1], **r})
 P = pd.DataFrame(R)
 for c in NUM + ["lat", "lon", "surface_km2", "page"]: P[c] = pd.to_numeric(P[c], errors="coerce")
-for c in ("annee_debut", "annee_fin", "date_livre", "annee_pret"): P.loc[~P[c].between(1900, 2060), c] = np.nan
+for c in ("annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu"): P.loc[~P[c].between(1900, 2060), c] = np.nan
 for c in P.columns:
     if P[c].dtype == object and c not in ("nouveau",): P[c] = P[c].map(lambda v: None if vide(v) else v if isinstance(v, str) else json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v))
 idc = dict(zip(P.cle, P.id)); P["fait_partie_de"] = P.fait_partie_de.map(lambda v: idc.get(v)); P.to_parquet("base/programmes_tous.parquet")
@@ -184,7 +189,7 @@ documents_lus = len({rac(x) for x in vus_}); DOCS = pd.DataFrame(sorted({(rac(k)
 T0 = json.load(open("rech/synth/totaux.json")); lus0 = T0["lus_banque"] + T0["lus_recherche"]
 # avant / après
 dec = lambda s: (s // 10 * 10).dropna().astype(int).value_counts().sort_index().to_dict()
-P["an"] = P.annee_debut.fillna(P.annee_pret).fillna(P.date_livre).fillna(P.annee_fin); lieu = P.niveau.isin(["site", "quartier"]); O = P[~P.nouveau.astype(bool)]
+P["an"] = P.annee_debut.fillna(P.annee_pret).fillna(P.debut_prevu).fillna(P.date_livre).fillna(P.annee_fin); lieu = P.niveau.isin(["site", "quartier"]); O = P[~P.nouveau.astype(bool)]
 anc = pd.read_parquet("base/cahf_programmes_places.parquet"); anc = anc[anc.programme.isin(E0.index[E0.proche_de.isna()])]; bq = pd.read_parquet("base/programmes_banque_places.parquet"); q0 = anc[anc.niveau.eq("quartier")].programme.nunique() + bq[bq.niveau.eq("quartier")].programme.nunique()
 v0 = len(set(anc[anc.niveau.eq("ville")].programme) - set(anc[anc.niveau.eq("quartier")].programme)) + len(set(bq[bq.niveau.eq("ville")].programme) - set(bq[bq.niveau.eq("quartier")].programme))
 J = {"programmes": [int(E0.proche_de.isna().sum()) + len(W0), len(P)], "dont sites ou phases reliés à un programme": int(P.fait_partie_de.notna().sum()), "fiches fondues": len(fondus), "au quartier": [q0, int(lieu.sum())], "à la ville": [v0, int(P.niveau.isin(["ville", "commune"]).sum())], "avec livre": [int(pd.to_numeric(E0[E0.proche_de.isna()].livre, errors="coerce").notna().sum()), int(P.livre.notna().sum())], "prevu et livre": [int(E0[E0.proche_de.isna()][["prevu", "livre"]].apply(pd.to_numeric, errors="coerce").notna().all(axis=1).sum()), int((P.prevu.notna() & P.livre.notna()).sum())], "avec occupe": [0, int(P.occupe.notna().sum())],

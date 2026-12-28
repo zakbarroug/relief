@@ -55,7 +55,7 @@ shutil.copytree(ICI, OUT + "/scripts", dirs_exist_ok=True, ignore=shutil.ignore_
 FIA = """## Fiabilité des lignes lues dans les textes
 
 - Relecture au hasard par un second lecteur : 542 lignes, 89 fausses (16 %). Le plus souvent, c'est l'année ; parfois le lieu ou la nature du chiffre. Toutes les erreurs trouvées sont corrigées, et les mêmes erreurs ont été cherchées dans le reste. Il en reste forcément : reviens à la colonne `preuve` avant de citer un chiffre.
-- `annee_debut` : début du chantier ou du programme. `annee_pret` : année du prêt ou de l'accord, quand le texte ne donne pas le début.
+- `annee_debut` : début du chantier ou du programme. `annee_pret` : année du prêt ou de l'accord, quand le texte ne donne pas le début. `debut_prevu` : début seulement annoncé.
 - `niveau` dit la précision du point : site, quartier, commune ou ville. `surete` dit si le rapprochement est sûr, probable ou faible.
 - « Après » ne veut pas dire « à cause de ».
 

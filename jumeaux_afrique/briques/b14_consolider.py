@@ -93,7 +93,7 @@ OLD = collections.defaultdict(list)
 for i, r in E0[E0.proche_de.isna()].iterrows(): OLD[r.iso3].append((f"cahf_programmes {i}", r.to_dict()))
 for i, r in W0.iterrows(): d = r.to_dict(); d["ville"] = ", ".join(liste(d.get("villes"))) if d.get("villes") else None; OLD[r.iso3].append((f"programmes_logement {i}", d))
 OLD = {k: [(n, d, fiche(d)) for n, d in v] for k, v in OLD.items()}
-CH = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards"]
+CH = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu", "hectares", "prix", "loyer", "typologies", "financement", "cible", "attribution", "relogement", "retards"]
 NEW = collections.defaultdict(list); C = []
 for i, r in enumerate(L["programme"]):
     A = fiche(r); r["proche_de"] = r["double_de"] = None; r["complete"] = []
@@ -118,7 +118,7 @@ def sort(nom, R, nombres=()):
         if c in nombres: d[c] = pd.to_numeric(d[c], errors="coerce")
         elif d[c].dtype != bool: d[c] = d[c].map(txt)
     d.to_parquet(f"base/r14_{nom}.parquet"); return d
-P = sort("programmes", L["programme"], ("prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "hectares", "lat", "lon", "publication", "page", "n_apres")); K = sort("constats", D, ("annee", "page", "annee_document", "r14")); Z = sort("mesures", M, ("valeur", "annee", "page", "publication")); Q = sort("equipements", L["equipement"], ("lat", "lon", "page", "publication")); U = sort("sources", L["source"]); X = sort("acces", L["acces"])
+P = sort("programmes", L["programme"], ("prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu", "hectares", "lat", "lon", "publication", "page", "n_apres")); K = sort("constats", D, ("annee", "page", "annee_document", "r14")); Z = sort("mesures", M, ("valeur", "annee", "page", "publication")); Q = sort("equipements", L["equipement"], ("lat", "lon", "page", "publication")); U = sort("sources", L["source"]); X = sort("acces", L["acces"])
 neufs = P[P.proche_de.isna() & P.double_de.isna()] if len(P) else P
 B = {"rejetees": dict(rejet), "programmes_lignes": len(P), "programmes_nouveaux": len(neufs), "programmes_completes": int((P.proche_de.notna() & (P.complete != "[]")).sum()) if len(P) else 0, "avant_1990": int(((neufs.annee_debut < 1990) | (neufs.date_livre < 1990) | (neufs.annee_fin < 1990)).sum()) if len(P) else 0,
      "constats_nouveaux": int((~K.deja).sum()) if len(K) else 0, "mesures": int((~Z.double).sum()) if len(Z) else 0, "mesures_quartier": int((~Z.double & Z.echelle.eq("quartier")).sum()) if len(Z) else 0, "equipements": len(Q), "sources": len(U), "acces": len(X), "par_agent": {f"{a} {s}": n for (a, s), n in sorted(dep.items())}}
