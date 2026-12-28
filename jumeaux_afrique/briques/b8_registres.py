@@ -22,6 +22,17 @@ for f in ('OUEST1', 'OUEST2', 'EST', 'NORDSUD', 'LIENS'):
         etat = 'téléchargé' if p and not faux(p) else 'essayé, échec' if k in pris else 'à demander' if acces in ('demande', 'compte', 'payant') else 'repéré, pas encore pris'
         if re.search(r'ansd\.sn/donnees-recensements', r[8]): etat = 'en cours, page par page'
         R.append([r[0], CAT.get(r[1][:1].upper(), 'autre'), r[2], r[3], r[4], r[5], r[6], r[7], r[8], acces or 'inconnu', etat, r[12], r[13], r[10], r[11]])
+# brique 11 : ce qui a été téléchargé fin 2026 (journaux de dl5.py) et les sources prises pour tous les pays
+connus = {cle(x[8]): i for i, x in enumerate(R)}
+for f in ('journal', 'journal_b', 'journal_c', 'journal_d'):
+    p = S + f'/neuf/nat5/{f}.jsonl'
+    for l in open(p) if os.path.exists(p) else ():
+        import json; d = json.loads(l); k = cle(d['url'])
+        if str(d.get('code')) != '200': continue
+        if k in connus: R[connus[k]][10] = 'téléchargé'; continue
+        connus[k] = len(R); R.append([d['iso'], 'population, logement ou plan de ville', d.get('titre') or d['nom'], re.sub(r'^https?://(www\.)?([^/]+).*', r'\2', d['url']), '', '', '', d['url'].split('?')[0].rsplit('.', 1)[-1][:4], d['url'], 'libre', 'téléchargé', '', '', '', ''])
+for x in csv.reader(open(ici + '/b11_sources.csv'), delimiter=';'):
+    if cle(x[8]) not in connus: R.append(x + [''] * (15 - len(x)))
 with open(D + '/registre_sources.csv', 'w', newline='') as o:
     w = csv.writer(o, delimiter=';'); w.writerow('iso3 type titre organisme millesime niveau periode format lien acces etat conditions_de_reutilisation remarque'.split()); w.writerows(x[:13] for x in sorted(R))
 A = list(csv.reader(open(ici + '/b8_acces_a_demander.csv'), delimiter=';')); T = A[1:]; deja = {cle(x[5]) for x in T}

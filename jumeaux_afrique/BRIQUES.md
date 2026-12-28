@@ -91,7 +91,7 @@ Ce qui entre dans la base :
 - **Ghana, recensement 2021** : 261 districts (eau, toilettes, enfants pauvres), 16 régions (logement, occupation, chantiers inachevés). Chaque ligne redonne son total.
 - **Dakar** : mêmes questions en 2015 (EMTASUD) et 2019 (ESRBRT), donc un avant et un après sur 4 départements ; chiffres 2015 cités pour des zones proches des communes. Attention : la base de sondage change entre les deux enquêtes, un petit écart n'est pas une évolution.
 - **Antananarivo** : 20 fokontany (population et densité 2017, projections), 6 arrondissements (2005, 2011, 2015). Le rapport juge lui-même ces registres peu fiables : le statut le dit.
-- **Sénégal, ANSD** : collecte page par page toujours en cours.
+- **Sénégal, ANSD** : collecte finie (1988, 2002, 2013, 2023), voir la brique 11.
 
 Écarté : une base du CETUD qui contient les noms de personnes touchées par les travaux. Fichier supprimé, rien n'en est gardé.
 
@@ -117,9 +117,23 @@ On ouvre une à une les sources repérées et jamais ouvertes. Chaque tableau es
 | Botswana 2011 | 343 villages : éclairage, cuisine, eau, emploi, lecture ; population 2001 de 122 villages | contrôle ligne par ligne ; toilettes gardées mais pas comptées (pas de total utilisable) |
 | Côte d'Ivoire 2021 | 519 sous-préfectures et communes, habitants et ménages | 29 389 156 pour 29 389 150 (arrondis) |
 | Niger | 35 966 villages, hameaux, campements et quartiers placés | position seulement, pas de population ; licence ODbL (à citer, partage à l'identique) |
-| Rwanda | 14 823 villages avec contour et surface | codes tous uniques |
+| Rwanda | 14 823 villages avec contour et surface (limites, édition 2006) | codes tous uniques |
+| Rwanda, secteurs | 416 secteurs en 2012, 404 en 2022, 305 en 2007-2008 : logement, eau, toilettes, éclairage, école, équipement | 2012 : 10 515 973 habitants et 2 424 898 ménages, exacts ; **Nyabihu 2022 absent du site** |
+| Sénégal | 67 634 lignes de quartiers et villages (1988, 2013, 2023) : habitants, ménages, concessions ; communes en 2002 | 2013 : 13 508 715, exact ; 2023 : 18 125 122 pour 18 126 390 ; 1988 : 94 % lu |
+| Études de ville | Kinshasa, Antananarivo, Bujumbura, Alger, Nouakchott, Lagos : tableaux par quartier ou commune | totaux refaits quand le tableau en donne un |
+| Toute l'Afrique | 399 284 lieux nommés et 2 084 198 zones d'habitation (OpenStreetMap) ; 73 845 limites administratives | surfaces recalculées |
 
 Partis pris : les tableaux éthiopiens de logement viennent du questionnaire long (un ménage sur cinq environ), ce sont donc des estimations du recensement. Les tableaux de religion, de nationalité et de langue ne sont pas pris : ils ne servent pas à comparer des quartiers.
+
+### Les trajectoires
+- **Sénégal** (`senegal_trajectoires.parquet`) : 16 743 quartiers et villages suivis de 2013 à 2023 (74 % des habitants de 2023), 6 099 depuis 1988. Un lieu n'est relié que si son nom est seul de son espèce ; chaque lien porte « sûr » ou « probable ». 851 autres sont marqués « à vérifier » (`a_verifier`) : le saut est trop grand, donc le découpage a changé, ou deux lieux portent le même nom (Médina de Cambérène et la Médina de Dakar). **Des liens faux restent possibles** : au plus 7 à 10 % entre 2013 et 2023, au plus 16 à 18 % entre 1988 et 2013, estimés en comparant avec des couples tirés au hasard. Pour un quartier choisi, vérifier le lien à la main.
+- **Rwanda** (`rwanda_trajectoires.parquet`) : 293 secteurs avec trois dates. En 2007-2008, les habitants sont comptés, mais le logement vient d'un sondage. Les lignes recopiées d'un rapport à l'autre ne sont pas comptées (l'eau de Nyanza est celle de Muhanga).
+
+### Placer les localités sur la carte
+`b11_placer.py` ne devine pas. Il cherche d'abord le contour officiel, puis le lieu nommé dans la bonne commune, puis prend le centre de la commune. Chaque position dit sa précision (contour, lieu, commune, arrondissement) et sa sûreté. Contrôle au Maroc : 1 381 douars placés avec la vraie commune, 32 avec des communes mélangées. Quand le nom seul se trompe trop souvent (moins de 85 % de bonnes régions), il n'est pas utilisé.
+
+### Les ensembles de logements
+`ensembles_logement.parquet` : 5 546 cités, résidences et estates nommés, avec contour, dans 50 pays. 381 ont leur nombre de logements dans le nom. Le satellite ne donne la période de construction que pour 514 d'entre eux, ceux qui remplissent au moins un quart de leur carré de 1 km. Pour les autres, la période est celle du voisinage. OpenStreetMap est inégal : l'Égypte, l'Algérie et l'Afrique du Sud sont bien dessinées, d'autres pays très peu.
 
 ## Refaire les briques
 
@@ -160,6 +174,12 @@ python briques/b9_direct.py .            # Togo, Ghana, Dakar, Antananarivo : ta
 python briques/b10_egypte_districts.py . districts.xlsx   # après b10_egypte.py
 python briques/b10_egypte.py .           # Égypte : villages 2017, quartiers et villages 1996
 python -I briques/b11_recolte.py .       # Éthiopie, Zimbabwe, Guinée, São Tomé, Botswana, Côte d'Ivoire, Niger, Rwanda
+python briques/b11_rwanda.py .            # secteurs du Rwanda 2007-2008, 2012, 2022 (lit aussi b11_rwanda08.py)
+python -I briques/b11_villes.py .         # études de ville
+python -I briques/b11_limites.py .        # limites administratives, 55 territoires
+python -I briques/b11_placer.py .         # localités placées, lieux et zones d'OpenStreetMap
+python -I briques/b11_senegal.py .        # Sénégal 1988-2023
+python -I briques/b11_ensembles.py .      # cités et estates, programmes placés (après b6_cahf_lieux.py)
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait

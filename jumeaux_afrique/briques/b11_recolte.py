@@ -5,7 +5,7 @@ Lit neuf/nat5/f (Éthiopie 2007, Guinée 2014, Zimbabwe 2022, Botswana 2011, Cô
 Règle : aucun chiffre corrigé. Chaque tableau est contrôlé par ses propres totaux ; une ligne qui ne tombe pas juste est gardée dans le fichier avec compte = False."""
 import re, sys, os, glob, collections, unicodedata, difflib, pandas as pd
 S = sys.argv[1]; N5 = S + '/neuf/nat5/f/'; LOC = []; MES = []; CTL = []
-LOG, EAU, ECO, ECOLE, HAB, VIE = 'Logement et habitat précaire', 'Eau, électricité, réseaux', 'Économie et emploi', 'École', 'Habitants', 'Conditions de vie'
+LOG, EAU, ECO, ECOLE, HAB, VIE = 'Logement et habitat précaire', 'Réseaux : eau, électricité, routes', 'Économie et emploi', 'École', 'Habitants', 'Conditions de vie'
 lit = lambda p: open(p, errors='replace').read()
 def loc(iso, an, src, nom, tot, h=None, f=None, men=None, log=None, niv='localité', parents=(), milieu='', controle='total juste'):
     LOC.append((iso, an, src, re.sub(r'\s+', ' ', nom).strip(' .:*'), niv, ' > '.join(p for p in parents if p), milieu, tot, h, f, men, log, controle))
@@ -362,7 +362,7 @@ def lieux():
             x, y = (xy[u:v] - o0).T; w = x[:-1] * y[1:] - x[1:] * y[:-1]; A += w.sum() / 2; cx += ((x[:-1] + x[1:]) * w).sum() / 6; cy += ((y[:-1] + y[1:]) * w).sum() / 6
         X.append((o0[0] + cx / A, o0[1] + cy / A, abs(A) / 1e6))
     assert len(X) == len(R) == n; w = pd.DataFrame(R); w[['x', 'y', 'surface_km2']] = np.array(X, float); w['lon'], w['lat'] = pyproj.Transformer.from_crs(pyproj.CRS.from_wkt(open(D + '.prj').read()), 4326, always_xy=True).transform(w.x.values, w.y.values)
-    w = w[(w.village != '') & w.lon.between(28.8, 31) & w.lat.between(-3, -1)]; w = pd.DataFrame(dict(nom=w.village, type='village', parents=w.district + ' > ' + w.sector + ' > ' + w.cell, code=w.village_id, lon=w.lon, lat=w.lat, date='2012', iso3='RWA', source='NISR, limites des villages (diffusé par le NHIC, ministère de la Santé)', surface_km2=w.surface_km2))
+    w = w[(w.village != '') & w.lon.between(28.8, 31) & w.lat.between(-3, -1)]; w = pd.DataFrame(dict(nom=w.village, type='village', parents=w.district + ' > ' + w.sector + ' > ' + w.cell, code=w.village_id, lon=w.lon, lat=w.lat, date='2006', iso3='RWA', source='NISR, limites des villages, édition 2006 (diffusé par le NHIC, ministère de la Santé)', surface_km2=w.surface_km2))
     print('RWA', len(w), 'villages', w.code.nunique(), 'codes, surface', round(w.surface_km2.sum()), 'km² (pays 26 338)')
     d = pd.concat([d, w], ignore_index=True); d['surface_km2'] = d.surface_km2.astype(float); d.to_parquet(S + '/base/lieux_places.parquet'); print(d.groupby(['iso3', 'type']).size().to_string())
 

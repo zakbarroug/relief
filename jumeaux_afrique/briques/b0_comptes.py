@@ -135,6 +135,22 @@ for c in ("population", "menages", "logements"):
 for p, n in pd.read_parquet("base/lieux_places.parquet").iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "villages et quartiers placés sur la carte", p, n)
 x = pd.read_parquet("base/mesures_nat5.parquet"); x = x[x.compte]
 for (p, s_, l), n in x.assign(l=x.niveau.astype(str).eq("wereda").map({True: "région", False: "lieu"})).groupby(["iso3", "secteur", "l"], observed=True).size().items(): plus(s_, l, "recensements par quartier et village (récolte de fin 2026)", p, n)
+# Rwanda : secteurs administratifs (environ 30 000 habitants, donc « région »), 2007-2008, 2012 et 2022. Études de ville : communes = région, quartiers = lieu.
+x = pd.read_parquet("base/rwanda_secteurs.parquet"); x = x[x.compte]
+for s_, n in x.secteur.value_counts().items(): plus(s_, "région", "Rwanda, profils par secteur 2007-2022", "RWA", n)
+x = pd.read_parquet("base/mesures_villes.parquet"); x = x[x.compte]
+for (p, s_, l), n in x.assign(l=x.niveau.eq("commune").map({True: "région", False: "lieu"})).groupby(["iso3", "secteur", "l"]).size().items(): plus(s_, l, "études de ville par quartier (JICA et autres)", p, n)
+# Sénégal : concessions (parcelles habitées) par quartier et village, 1988, 2013, 2023 ; 2002 par commune seulement. Habitants et ménages sont déjà comptés plus haut.
+x = pd.read_parquet("base/senegal_localites.parquet"); plus(LOGT, "lieu", "Sénégal, concessions par quartier et village", "SEN", int(((x.annee != 2002) & x.concessions.gt(0)).sum()))
+x = pd.read_parquet("base/senegal_communes.parquet"); plus("Habitants", "région", "Sénégal, communes en 2002", "SEN", int(x.population_2002.notna().sum() + x.menages_2002.notna().sum())); plus(LOGT, "région", "Sénégal, communes en 2002", "SEN", int(x.concessions_2002.notna().sum()))
+# OpenStreetMap : lieux nommés (sauf ceux déjà dans « quartiers nommés », au même nom et à moins de 1 km environ, et sauf Niger et Rwanda déjà placés) ; zones d'habitation d'au moins 1 ha, une ligne par zone (sa surface).
+o = pd.read_parquet("base/osm_lieux.parquet", columns=["iso3", "id", "name", "place", "landuse", "lon", "lat", "surface_km2"]); q = pd.read_parquet("base/quartiers.parquet", columns=["nom", "lon", "lat"])
+deja = {(str(n).lower(), round(a * 50) + i, round(b * 50) + j) for n, a, b in q.values for i in (-1, 0, 1) for j in (-1, 0, 1)}
+x = o[o.name.notna() & o.place.notna() & ~o.iso3.isin(["NER", "RWA"])]; x = x[[(str(n).lower(), round(a * 50), round(b * 50)) not in deja for n, a, b in x[["name", "lon", "lat"]].values]]
+for p, n in x.iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "lieux nommés d'OpenStreetMap", p, n)
+e = pd.read_parquet("base/ensembles_logement.parquet")                       # cités, résidences, estates nommés : comptés en logement, pas une deuxième fois en zones
+for p, n in e.iso3.value_counts().add(e[e.logements_annonces.notna()].iso3.value_counts(), fill_value=0).items(): plus(LOGT, "lieu", "ensembles de logements nommés (OpenStreetMap)", p, n)
+for p, n in o[o.landuse.eq("residential") & o.surface_km2.ge(.01) & ~o.id.isin(set(e.id))].iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "zones d'habitation d'OpenStreetMap (surface)", p, n)
 # Projets d'aide : une ligne par projet et par point ; sans point, une ligne pour le pays. Une simple mention du logement n'est pas comptée.
 x = pd.read_parquet("base/projets_aide_lieux.parquet"); x = x[x.iso3.notna() & ~x.pays_different.astype(bool)]; th = lambda t: LOGT if t in ("logement", "quartier", "ville") else RES if t == "reseaux" else None
 q = pd.read_parquet("base/projets_aide.parquet"); q = q[q.compte.astype(bool)]
