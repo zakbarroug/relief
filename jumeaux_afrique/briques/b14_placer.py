@@ -41,9 +41,29 @@ for r in pd.read_parquet("base/ensembles_logement.parquet").itertuples(): aj(r.i
 # 2. les villes
 A = pd.read_parquet("base/villes_africapolis.parquet"); V = {}
 for r in A.sort_values("population_2015").itertuples():
-    for z in re.split(r"[/;\[\]]", str(r.agglomeration_name)): V[r.iso3, cle(z)] = (r.latitude, r.longitude, r.population_2015)
+    for z in re.split(r"[/;\[\]]", str(r.agglomeration_name)):      # deux villes du même nom : la plus peuplée
+        k = (r.iso3, cle(z)); p = r.population_2015 if r.population_2015 == r.population_2015 else 0
+        if k not in V or p > (V[k][2] or 0): V[k] = (r.latitude, r.longitude, p)
 PL = pd.read_parquet("base/cahf_programmes_places.parquet")
-for r in PL[PL.niveau.eq("ville") & PL.lat.notna()].itertuples(): V[r.iso3, cle(r.lieu)] = (r.lat, r.lon, None)
+# OpenStreetMap départage : si une ville (« city », sinon « town ») porte ce nom à plus de 12 km du point retenu, on prend la ville d'OpenStreetMap
+OV = collections.defaultdict(list)
+for r in O[O.place.isin(["city", "town"]) & O.name.notna()].itertuples():
+    for c in ("name", "name_fr", "name_en", "name_pt", "name_latin"):
+        for z in re.split(r"[/;]| - ", str(getattr(r, c, None) or "")):
+            if cle(z): OV[r.iso3, cle(z)].append((r.place != "city", r.lat, r.lon))
+km_ = lambda a, b: 111.2 * np.hypot(a[0] - b[0], (a[1] - b[1]) * np.cos(np.radians(a[0])))
+MAIN = {("KEN", cle("Mavoko")): (-1.4561, 36.9783), ("RWA", cle("Kigali")): (-1.9500, 30.0588)}      # Mavoko = Athi River ; Kigali : centre-ville
+def juste(k, p):
+    if k in MAIN: return MAIN[k]
+    c = OV.get(k)
+    if not c or min(km_(p, z[1:]) for z in c) <= 12: return p
+    v = [z for z in c if not z[0]] or c; return v[0][1:] if max(km_(v[0][1:], z[1:]) for z in v) < 12 else p      # une seule ville possible
+for k in list(V): V[k] = (*juste(k, V[k][:2]), V[k][2])
+for r in PL[PL.niveau.eq("ville") & PL.lat.notna()].itertuples():
+    k = (r.iso3, cle(r.lieu)); p = juste(k, (r.lat, r.lon))
+    if k in V and (V[k][2] or 0) > 100000 and km_(p, V[k]) > 60: continue      # le point d'Africapolis est le milieu de l'agglomération : il ne sert qu'à repérer un homonyme
+    V[k] = (*p, None)
+json.dump({f"{a}|{b}": [round(float(v[0]), 5), round(float(v[1]), 5)] for (a, b), v in V.items()}, open("inv/points_villes.json", "w"))
 def villes(iso, t):
     if vide(t): return []
     m = [x for x in re.split(r"\s*(?:,|;|/| et | and | e )\s*", re.sub(r"\(.*?\)", " ", str(t))) if x.strip()] + re.findall(r"\((.*?)\)", str(t))

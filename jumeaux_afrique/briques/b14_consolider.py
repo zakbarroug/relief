@@ -9,37 +9,56 @@ sans = lambda x: "".join(c for c in unicodedata.normalize("NFD", str(x)) if unic
 VIDES = set("de des du la le les l d et en a au aux the of and for in programme program project projet projets logements logement housing sociaux social abordables affordable cite estate quartier phase scheme".split())
 mots = lambda x: [w for w in re.sub(r"[\W_]+", " ", sans(x)).split() if w not in VIDES]
 L = collections.defaultdict(list); rejet = collections.Counter(); dep = collections.Counter()
+def fautes(f):      # contrôle d'un fichier ; le résultat est gardé tant que le fichier ne change pas
+    import io, contextlib, pickle, hashlib; k = f"{os.path.dirname(os.path.dirname(f))}/_controle/{os.path.basename(f)}.{hashlib.md5(open(f, 'rb').read() + open(controle.__file__, 'rb').read()).hexdigest()[:12]}"
+    if os.path.exists(k): return f, pickle.load(open(k, "rb"))
+    with contextlib.redirect_stdout(io.StringIO()): b = {z[0] for z in controle.main(f, False)}
+    os.makedirs(os.path.dirname(k), exist_ok=True); pickle.dump(b, open(k, "wb")); return f, b
+import multiprocessing as mp
+with mp.Pool(3) as po: BAD = dict(po.imap_unordered(fautes, sorted((f for c in CY for f in glob.glob(f"{c}/sorties/*.jsonl")), key=os.path.getsize, reverse=True)))
+URLBM = {m_[0]: x["url"] for x in map(json.loads, open("recolte/liste_rapports.jsonl")) if (m_ := re.search(r"D\d{5,}", str(x.get("fichier"))))} if os.path.exists("recolte/liste_rapports.jsonl") else {}
 for c in CY:
     for f in sorted(glob.glob(f"{c}/sorties/*.jsonl")):
-        import io, contextlib
-        with contextlib.redirect_stdout(io.StringIO()): bad = {b[0] for b in controle.main(f, False)}
+        bad = BAD[f]
         for i, l in enumerate(open(f), 1):
             if not l.strip(): continue
             if i in bad: rejet[f] += 1; continue
-            r = json.loads(l); r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; r["_l"] = i; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
+            r = {k: None if v != v else v for k, v in json.loads(l).items()}; r["nom_lu"] = r.get("nom")
+            if not r.get("source_url") and (d_ := re.search(r"D\d{5,}", str(r.get("fichier")))): r["source_url"] = URLBM.get(d_[0])
+            r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; r["_l"] = i; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
 # corrections du vérificateur (rôle 8) : appliquées seulement si la ligne est bien celle qu'il a lue (même repère)
-VER = {}; ap_ok = ap_non = 0
+VER = collections.defaultdict(list); ap_ok = ap_non = 0
 net0 = lambda s: re.sub(r"[\W_]+", "", sans(s))
 for c in CY:
     for f in sorted(glob.glob(f"{c}/sorties_verif/VQ*.jsonl")):
         for l in open(f):
             v = json.loads(l)
-            if v.get("verdict") in ("à corriger", "à retirer"): VER[c, v["agent"], v["ligne"]] = v
+            if v.get("verdict") in ("à corriger", "à retirer"): VER[c, v["agent"], v["ligne"]].append(v)
+# mesures et équipements écrits deux fois (même document lu par deux agents, ou même chiffre dans deux rapports) : une seule ligne reste ; les programmes en double sont fondus par b15_fusion.py
+sorte_ = {(r["cycle"], r["agent"], r["_l"]): r for s0 in L for r in L[s0]}; dbl = set(); dbl_non = 0
+for c in CY:
+    for f in sorted(glob.glob(f"{c}/sorties_verif/doublons*.jsonl")):
+        for l in open(f):
+            x = json.loads(l); g = sorte_.get((c, x["garder"]["agent"], x["garder"]["ligne"]))
+            if g is None or net0(x.get("repere") or "")[:25] not in net0(json.dumps(g, ensure_ascii=False)): dbl_non += 1; continue
+            dbl |= {(c, y["agent"], y["ligne"]) for y in x["retirer"] if (b := sorte_.get((c, y["agent"], y["ligne"]))) is not None and b["sorte"] != "programme" and (y["agent"], y["ligne"]) != (g["agent"], g["_l"])}
+for s0 in list(L): L[s0] = [r for r in L[s0] if (r["cycle"], r["agent"], r["_l"]) not in dbl]
+print("mesures en double retirées", len(dbl), "| paires non retrouvées", dbl_non)
 for s0 in list(L):
     K0 = []
     for r in L[s0]:
-        v = VER.get((r["cycle"], r["agent"], r["_l"]))
-        if v is None: K0.append(r); continue
-        rep = net0(v.get("repere") or ""); corps = net0(json.dumps(r, ensure_ascii=False))
-        if rep and rep[:25] not in corps: ap_non += 1; K0.append(r); continue
-        ap_ok += 1
-        if v["verdict"] == "à retirer": continue
-        for k, x in (v.get("correction") or {}).items():
-            if k in ("apres", "constats") and isinstance(x, list) and all(isinstance(z, dict) for z in x): r["apres"] = x
-            elif (g := re.fullmatch(r"apres\[(\d+)\]\.(\w+)", k)):
-                if int(g[1]) < len(r.get("apres") or []): r["apres"][int(g[1])][g[2]] = x
-            elif k not in ("apres", "constats"): r[k] = x
-        r["verifie"] = "corrigé à la relecture"; K0.append(r)
+        garde = True
+        for v in VER.get((r["cycle"], r["agent"], r["_l"]), []):      # plusieurs relectures peuvent toucher la même ligne : appliquées dans l'ordre
+            rep = net0(v.get("repere") or ""); corps = net0(json.dumps(r, ensure_ascii=False))
+            if rep and rep[:25] not in corps: ap_non += 1; continue
+            ap_ok += 1; r["verifie"] = "corrigé à la relecture"
+            if v["verdict"] == "à retirer": garde = False; break
+            for k, x in (v.get("correction") or {}).items():
+                if k in ("apres", "constats") and isinstance(x, list) and all(isinstance(z, dict) for z in x): r["apres"] = x
+                elif (g := re.fullmatch(r"apres\[(\d+)\]\.(\w+)", k)):
+                    if int(g[1]) < len(r.get("apres") or []): r["apres"][int(g[1])][g[2]] = x
+                elif k not in ("apres", "constats"): r[k] = x
+        if garde: K0.append(r)
     L[s0] = K0
 print("corrections appliquées", ap_ok, "| repère différent, non appliquées", ap_non)
 vide = lambda v: v is None or v != v or (isinstance(v, str) and v.strip().lower() in ("", "nan", "none", "[]", "null"))
