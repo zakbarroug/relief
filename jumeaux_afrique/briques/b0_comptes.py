@@ -60,9 +60,14 @@ REGLES = [("economie/world-bank", "", "Économie et emploi", "pays", "indicateur
  ("risques/ucdp", "", "Risques", "lieu", "conflits localisés"), ("risques/", "", "Risques", "pays", "déplacements et catastrophes"), ("pauvrete/", "_mpi", "Pauvreté et richesse", "région", "pauvreté multidimensionnelle"),
  ("logement/unhabitat", "", "Logement et habitat précaire", "pays", "ONU-Habitat"), ("logement/", "", "Logement et habitat précaire", "pays", "bidonvilles et croissance des villes"),
  ("menages/", "", "Conditions de vie", "région", "recensements du Kenya et autres")]
-T, Z, vus = collections.Counter(), [], set()
+# Hors compte : les enquêtes ménage par ménage ou personne par personne (jamais de fiche individuelle dans la base), et les fichiers que la brique 12 a transformés en tables.
+HORS = re.compile(r"reach_som_dataset_ksm|_socioeconomicimpact_idps_|zenodo/10108308/|zenodo/24982366/|700_malawienergyaccess"
+                  r"|(democratic-republic-of-the-congo|central_african_republic|sudan|libya|ethiopia|nigeria)_uscb_|liste-des-villages-du-recensement-2006|percentage-of-poor-housing-at-location|beira_bairros|moz_admbnda_adm4")
+T, Z, vus = collections.Counter(), [], set(); FC = []                 # FC : les fichiers d'origine comptés, pour b13_dossier.py
 for l in open("inv/fichiers.jsonl"):
-    r = json.loads(l); f = r["fichier"]; g = os.path.basename(f); n = {k: v for k, v in r["lignes"].items() if k != "?"}
+    r = json.loads(l); f = r["fichier"]
+    if HORS.search(f): continue
+    g = os.path.basename(f); n = {k: v for k, v in r["lignes"].items() if k != "?"}
     if r["secteur"] == "rapports":
         for p in r["pays"]: T["rapports Banque mondiale", p] += r["documents"]
         continue
@@ -82,12 +87,15 @@ for l in open("inv/fichiers.jsonl"):
             elif "poverty" in t or "income" in t: s_, v_ = "Pauvreté et richesse", "région"
             else: s_, v_ = "Habitants", "région"
         for p, v in n.items(): plus(s_, v_, {"maroc": "data.gov.ma", "zenodo": "jeux de recherche (Zenodo)", "energydata": "energydata.info", "divers": "autres fichiers HDX"}[r["secteur"]], p, v)
+        FC.append((f, s_, v_, {"maroc": "data.gov.ma", "zenodo": "jeux de recherche (Zenodo)", "energydata": "energydata.info", "divers": "autres fichiers HDX"}[r["secteur"]], sum(v for p, v in n.items() if pays(p)), " ".join(r["pays"])))
         continue
     for deb, mot, s_, v_, nom in REGLES:
         if f.startswith(deb) and mot in f:
             if "world-bank-combined" in f and "indicators_" not in g: break
             for p, v in n.items(): plus(s_, v_, nom, p, v)
+            if n: FC.append((f, s_, v_, nom, sum(v for p, v in n.items() if pays(p)), " ".join(r["pays"])))
             break
+pd.DataFrame(FC, columns=["fichier", "secteur", "niveau", "source", "lignes", "pays"]).to_csv("inv/fichiers_comptes.csv", index=False)
 
 # Logement : profils SDI, programmes
 for l in open("sdi/quartiers.jsonl"): plus("Logement et habitat précaire", "lieu", "bidonvilles décrits par leurs habitants (SDI)", json.loads(l)["pays"].replace("-", " "))

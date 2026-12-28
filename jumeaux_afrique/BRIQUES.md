@@ -157,6 +157,17 @@ La base passe de 34,0 à 35,4 millions de lignes. 52 sources de plus au registre
 
 **Partis pris** : le fichier des écoles du Nigeria a la moitié de ses lignes en double, retirées ; 11 706 centres de santé du Nigeria sans position, non repris ; El Fasher 2018 non repris (fiches individuelles sans quartier) ; le fichier des quartiers de Libye qui contient des noms et téléphones d'agents n'est pas utilisé.
 
+## Brique 13 : le dossier unique (28 décembre 2026)
+
+Tout ce qui est compté tient maintenant dans un seul dossier, prêt pour un dépôt privé : 521 tables, 1,2 Go, une table par source, rangées par secteur, avec un index Excel.
+
+- **Relu en entier.** 1 603 fichiers d'origine relus. 2 lignes d'écart avec le compte, sur 16,4 millions (limites du Congo et de Madagascar, une ligne vide chacune).
+- **Compte corrigé : 35 346 899 données, contre 35 398 487.** 51 588 lignes sorties : sept enquêtes ménage par ménage (camps de Somalie, déplacés de Sierra Leone, du Soudan et du Nigeria, énergie au Malawi, entretiens dans un quartier précaire d'Afrique du Sud, un jeu Zenodo d'entretiens), et des fichiers que la brique 12 avait déjà transformés en tables.
+- **Aucune fiche individuelle, aucun contact.** Colonnes de téléphone, courriel, nom de président ou de directeur retirées ; courriels et numéros effacés dans les noms, adresses et textes.
+- **Îlots en détail.** 4,66 millions d'îlots, un par ligne, et plus seulement le résumé par carré de 1 km.
+- **Commerces et services** : le nom et la position de chaque lieu sont remis.
+- **Limites.** Contours simplifiés à environ 10 m. Notes des bâtiments du Kenya arrondies à 3 décimales. Les tableaux Excel à plusieurs lignes de titre gardent des noms de colonnes imparfaits.
+
 ## Refaire les briques
 
 ```bash
@@ -207,6 +218,10 @@ python briques/b12_lieux_batis.py . 0/1   # contours bâtis, 48 pays (long : cou
 python briques/b12_grid3.py .             # RD Congo et Nigeria
 python briques/b12_lieux_batis.py . fin   # réunit les pays
 python briques/b12_hdx.py .               # Burkina 2006, Érythrée, Kenya 1999, Beira, Hargeisa, noms de lieux
+python briques/b13_dossier.py . relief-afrique lire 0/3      # puis 1/3 et 2/3 ; après b0_comptes.py ; PYTHONPATH avec pyogrio, shapely, pyproj
+python briques/b13_dossier.py . relief-afrique ilots       # un îlot par ligne
+python briques/b13_dossier.py . relief-afrique ranger 0/2   # puis 1/2, puis tables, puis controle
+python briques/b13_index.py . relief-afrique               # index.xlsx et LISEZ-MOI.md
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
