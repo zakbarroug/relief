@@ -128,6 +128,13 @@ for (p, s_, l), n in x.groupby(["iso3", "secteur", "niveau"]).size().items(): pl
 # Brique 10 : Égypte, villages 2017 et quartiers, villes et villages 1996. Détails par sexe gardés, pas comptés.
 x = pd.read_parquet("base/mesures_egypte.parquet"); x = x[x.compte]
 for s_, n in x.groupby("secteur").size().items(): plus(s_, "lieu", "recensements d'Égypte par village et quartier (1996, 2017)", "EGY", n)
+# Brique 11 : recensements par quartier et village ouverts fin 2026 (Éthiopie 2007, Guinée 2014, Zimbabwe 2022, São Tomé 2012, Botswana 2011, Côte d'Ivoire 2021).
+x = pd.read_parquet("base/localites_nat5.parquet"); x = x[x.controle == "total juste"]
+for c in ("population", "menages", "logements"):
+    for (p, l), n in x[x[c].notna()].assign(l=lambda t: t.niveau.eq("sous-préfecture").map({True: "région", False: "lieu"})).groupby(["iso3", "l"]).size().items(): plus(LOGT if c == "logements" else "Habitants", l, "recensements par quartier et village (récolte de fin 2026)", p, n)
+for p, n in pd.read_parquet("base/lieux_places.parquet").iso3.value_counts().items(): plus("Bâti et quartiers", "lieu", "villages et quartiers placés sur la carte", p, n)
+x = pd.read_parquet("base/mesures_nat5.parquet"); x = x[x.compte]
+for (p, s_, l), n in x.assign(l=x.niveau.astype(str).eq("wereda").map({True: "région", False: "lieu"})).groupby(["iso3", "secteur", "l"], observed=True).size().items(): plus(s_, l, "recensements par quartier et village (récolte de fin 2026)", p, n)
 # Projets d'aide : une ligne par projet et par point ; sans point, une ligne pour le pays. Une simple mention du logement n'est pas comptée.
 x = pd.read_parquet("base/projets_aide_lieux.parquet"); x = x[x.iso3.notna() & ~x.pays_different.astype(bool)]; th = lambda t: LOGT if t in ("logement", "quartier", "ville") else RES if t == "reseaux" else None
 q = pd.read_parquet("base/projets_aide.parquet"); q = q[q.compte.astype(bool)]

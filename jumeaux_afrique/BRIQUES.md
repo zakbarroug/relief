@@ -105,6 +105,22 @@ La version payante (East View) n'est pas contournée. Deux fichiers ouverts, CC 
 - **Districts 2017** du Caire (46), d'Alexandrie (19) et de Gizeh (23) : noms, types et effectifs de l'échantillon viennent du catalogue du CAPMAS, et les sommes tombent juste à la personne près. La population par district est **estimée**, à environ 10 % près, et n'est pas comptée dans le total des données. Un district du Caire a 142 000 habitants (médiane), un quartier de 1996 en avait 9 400 : le district sert de contexte, pas de quartier jumeau.
 - **Ce qui manque** : les quartiers des villes en 2017. Le nouveau site du CAPMAS liste ces fichiers, mais ils n'ont plus de lien.
 
+## Brique 11 : la récolte de fin 2026, quartier par quartier (en cours)
+On ouvre une à une les sources repérées et jamais ouvertes. Chaque tableau est contrôlé par ses propres totaux ; une ligne qui ne tombe pas juste est gardée mais pas comptée.
+
+| Pays | Ce qui est lu | Contrôle |
+|---|---|---|
+| Éthiopie 2007 | 15 340 kebeles (habitants, ménages, logements) ; environ 877 villes et leurs weredas : murs, toit, sol, eau, toilettes, éclairage, cuisine, loyer | tous les totaux de région tombent juste ; **Tigré absent** (fichier vide chez la Banque mondiale) |
+| Zimbabwe 2022 | 1 962 wards, habitants et ménages | 15 178 979, total officiel exact |
+| Guinée 2014 | 3 372 quartiers et districts | 344 totaux justes, 1 faux (20 lignes non comptées) |
+| São Tomé 2012 | 465 localités, 15 tableaux | tous les totaux justes |
+| Botswana 2011 | 343 villages : éclairage, cuisine, eau, emploi, lecture ; population 2001 de 122 villages | contrôle ligne par ligne ; toilettes gardées mais pas comptées (pas de total utilisable) |
+| Côte d'Ivoire 2021 | 519 sous-préfectures et communes, habitants et ménages | 29 389 156 pour 29 389 150 (arrondis) |
+| Niger | 35 966 villages, hameaux, campements et quartiers placés | position seulement, pas de population ; licence ODbL (à citer, partage à l'identique) |
+| Rwanda | 14 823 villages avec contour et surface | codes tous uniques |
+
+Partis pris : les tableaux éthiopiens de logement viennent du questionnaire long (un ménage sur cinq environ), ce sont donc des estimations du recensement. Les tableaux de religion, de nationalité et de langue ne sont pas pris : ils ne servent pas à comparer des quartiers.
+
 ## Refaire les briques
 
 ```bash
@@ -143,6 +159,7 @@ python briques/b8_villes_transport.py .   # Africapolis, Atlas, arrêts de trans
 python briques/b9_direct.py .            # Togo, Ghana, Dakar, Antananarivo : tableaux officiels
 python briques/b10_egypte_districts.py . districts.xlsx   # après b10_egypte.py
 python briques/b10_egypte.py .           # Égypte : villages 2017, quartiers et villages 1996
+python -I briques/b11_recolte.py .       # Éthiopie, Zimbabwe, Guinée, São Tomé, Botswana, Côte d'Ivoire, Niger, Rwanda
 python briques/b9_addis_abeba.py rech/univ   # notices de l'université d'Addis-Abeba
 python briques/b8_registres.py . jumeaux_afrique   # registre des sources et des accès à demander
 python briques/b6_quartiers_enrichis.py . # une ligne par quartier, avec tout ce qu'on en sait
