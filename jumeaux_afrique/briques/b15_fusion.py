@@ -214,7 +214,14 @@ for c, i, n in list(zip(REG.cle, REG.id, REG.nom)) + [(c, i, noms[c]) for c, i i
     G.append((i, c, "actif", i, noms[c]) if c in neuf_id else (i, c, "fondu", neuf_id[versk[c]], n) if versk.get(c) in neuf_id else (i, c, "retiré", "", n))
 pd.DataFrame(G, columns=["id", "cle", "etat", "id_actuel", "nom"]).to_csv("inv/correspondance_id.csv", index=False); IDA = {g_[1]: g_[3] for g_ in G}; IDI = {g_[0]: g_[3] for g_ in G}
 D_ = pd.DataFrame(DEC, columns=["cle", "nom", "iso3", "champ", "avant", "apres", "decision", "relecture", "explication", "preuve", "page", "source", "certitude"]); D_.insert(0, "id", D_.cle.map(IDA)); D_.to_csv("inv/decisions.csv", index=False)
-if len(OC): OC["id_programme"] = OC.cle.map(lambda c: IDA.get(c) or None); OC.insert(0, "id_observation", "O:" + OC.cycle.astype(str) + ":" + OC.agent.astype(str) + ":" + OC.ligne.astype(str)); OC[~OC.double].drop(columns=["sorte", "double"]).to_parquet("base/occupation_observee.parquet")
+if len(OC):                              # la clé d'abord ; sinon le même lecteur a écrit la fiche sous ce nom ; sinon une seule fiche du pays porte exactement ce nom
+    NP = collections.defaultdict(set); [NP[L[k]["iso3"], sans(L[k]["nom"])].add(IDA.get(cl(k))) for k in L if IDA.get(cl(k))]
+    def idoc(r):
+        if IDA.get(r.cle): return IDA[r.cle]
+        if vide(r.programme): return None
+        v = par_nom.get((r.cycle, r.agent, r.programme), []); z = {IDA.get(cl(k)) for k in v} - {None} or NP.get((r.iso3, sans(r.programme)), set()); return next(iter(z)) if len(z) == 1 else None
+    OC["id_programme"] = [idoc(r) for r in OC.itertuples()]
+if len(OC): OC.insert(0, "id_observation", "O:" + OC.cycle.astype(str) + ":" + OC.agent.astype(str) + ":" + OC.ligne.astype(str)); OC[~OC.double].drop(columns=["sorte", "double"]).to_parquet("base/occupation_observee.parquet")
 ND.insert(0, "id_programme", ND.cle.map(lambda c: IDA.get(c) or None)); ND["n_valeurs"] = ND.groupby(["cle", "champ"]).valeur.transform("nunique")
 for c in ("publication", "page"): ND[c] = ND[c].map(lambda v: None if vide(v) else str(v)[:4] if c == "publication" else str(v))
 for c in ("source", "preuve", "perimetre", "unite", "source_url"): ND[c] = ND[c].map(lambda v: None if vide(v) else str(v))

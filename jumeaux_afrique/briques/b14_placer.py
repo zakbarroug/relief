@@ -116,6 +116,8 @@ def passe(table, i, r, deja):
     trouve = [p for x in q if (p := place(r["iso3"], [x], vs, False))] or ([p] if (p := place(r["iso3"], n, vs, True)) else [])
     if not trouve and vs: trouve = [p for x in q if (p := proche(r["iso3"], [x], vs))]
     for p in trouve: out.append({"table": table, "ligne": i, "iso3": r["iso3"], "nom": r["nom"], "niveau": "quartier", **p})
+    if not trouve and not vs and not vide(r.get("ville")) and table != "cahf_programmes":      # petite ville absente d'Africapolis : point d'OpenStreetMap, s'il n'y en a qu'un
+        c = OV.get((r["iso3"], cle(str(r["ville"]))), []); vs = [c[0][1:]] if c and max(km_(c[0][1:], z[1:]) for z in c) < 12 else []
     if not trouve and vs and table != "cahf_programmes": out.append({"table": table, "ligne": i, "iso3": r["iso3"], "nom": r["nom"], "niveau": "ville", "lieu": r.get("ville"), "lat": vs[0][0], "lon": vs[0][1], "d_ou": "ville citée", "sur": "sûr"})
 E0 = pd.read_parquet("base/cahf_programmes.parquet").reset_index(drop=True); fait = set(PL[PL.niveau.eq("quartier")].programme)
 for i, r in E0.iterrows(): passe("cahf_programmes", i, r.to_dict(), i in fait or not vide(r.proche_de))
