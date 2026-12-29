@@ -21,5 +21,11 @@ for s, g in Q.groupby("secteur"): plus(s, "lieu", "équipements avec leur date d
 for f in sorted(glob.glob("base/r14_recensements*.parquet")):       # tableaux de recensement ouverts par les agents : colonnes iso3, secteur, niveau, compte
     x = pd.read_parquet(f); x = x[x.compte.astype(str).eq("True")]
     for (s, l), g in x.groupby(["secteur", "niveau"]): plus(s, l, "recensements par quartier (récolte de décembre 2026)", g.iso3.value_counts())
+for f, nom, l in (("maroc_douars_2024", "Maroc 2024 par douar", "lieu"), ("maroc_centres_2014_2024", "Maroc par centre urbain (2014, 2024)", "lieu"), ("suivi_projets_bm", "projets suivis tous les six mois (Banque mondiale)", None)):
+    if not os.path.exists(f"base/{f}.parquet"): continue
+    x = pd.read_parquet(f"base/{f}.parquet")
+    if "sexe" in x: x = x[x.sexe.astype(str).eq("ensemble")]; x = x.assign(iso3="MAR")      # les détails par sexe sont gardés, jamais comptés
+    if "compte" in x: x = x[x.compte.astype(str).eq("True")]
+    for (s, n), g in x.groupby([x.secteur.astype(str), x.niveau if "niveau" in x else pd.Series(l, index=x.index)]): plus(s, n, nom, g.iso3.value_counts())
 N = pd.DataFrame(R, columns=["secteur", "niveau", "source", "pays", "n"]); T = pd.concat([A, N], ignore_index=True)[list(A.columns)]; T.to_csv("inv/comptes.csv", index=False)
 print(N.groupby(["secteur", "source"]).n.sum().to_string()); print("avant", A.n.sum(), "ajout", N.n.sum(), "après", T.n.sum())

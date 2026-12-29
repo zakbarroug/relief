@@ -21,7 +21,7 @@ import multiprocessing as mp
 with mp.Pool(3) as po: BAD = dict(po.imap_unordered(fautes, sorted((f for c in CY for f in glob.glob(f"{c}/sorties/*.jsonl")), key=os.path.getsize, reverse=True)))
 URLBM = {m_[0]: x["url"] for x in map(json.loads, open("recolte/liste_rapports.jsonl")) if (m_ := re.search(r"D\d{5,}", str(x.get("fichier"))))} if os.path.exists("recolte/liste_rapports.jsonl") else {}
 for c in CY:
-    for f in sorted(glob.glob(f"{c}/sorties/*.jsonl")):
+    for f in sorted(f for f in BAD if f.startswith(f"{c}/")):      # la liste contrôlée, pas un fichier arrivé entre-temps
         bad = BAD[f]
         for i, l in enumerate(open(f), 1):
             if not l.strip(): continue
@@ -30,12 +30,13 @@ for c in CY:
             if not r.get("source_url") and (d_ := re.search(r"D\d{5,}", str(r.get("fichier")))): r["source_url"] = URLBM.get(d_[0])
             r["agent"] = os.path.basename(f)[:-6]; r["cycle"] = c; r["_l"] = i; L[r["sorte"]].append(r); dep[r["agent"], r["sorte"]] += 1
 # corrections du vérificateur (rôle 8) : appliquées seulement si la ligne est bien celle qu'il a lue (même repère)
-VER = collections.defaultdict(list); ap_ok = ap_non = 0
+VER = collections.defaultdict(list); LU = set(); ap_ok = ap_non = 0
 net0 = lambda s: re.sub(r"[\W_]+", "", sans(s))
 for c in CY:
     for f in sorted(glob.glob(f"{c}/sorties_verif/VQ*.jsonl")):
         for l in open(f):
             v = json.loads(l)
+            LU.add((c, v["agent"], v["ligne"]))
             if v.get("verdict") in ("à corriger", "à retirer"): VER[c, v["agent"], v["ligne"]].append(v)
 # mesures et équipements écrits deux fois (même document lu par deux agents, ou même chiffre dans deux rapports) : une seule ligne reste ; les programmes en double sont fondus par b15_fusion.py
 sorte_ = {(r["cycle"], r["agent"], r["_l"]): r for s0 in L for r in L[s0]}; dbl = set(); dbl_non = 0
@@ -50,7 +51,7 @@ print("mesures en double retirées", len(dbl), "| paires non retrouvées", dbl_n
 for s0 in list(L):
     K0 = []
     for r in L[s0]:
-        garde = True
+        garde = True; r["verifie"] = "relu, juste" if (r["cycle"], r["agent"], r["_l"]) in LU else "pas encore relu"
         for v in VER.get((r["cycle"], r["agent"], r["_l"]), []):      # plusieurs relectures peuvent toucher la même ligne : appliquées dans l'ordre
             rep = net0(v.get("repere") or ""); corps = net0(json.dumps(r, ensure_ascii=False))
             if rep and rep[:25] not in corps: ap_non += 1; continue

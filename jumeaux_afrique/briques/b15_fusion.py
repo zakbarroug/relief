@@ -13,15 +13,17 @@ NUM = ["prevu", "commence", "livre", "occupe", "annee_debut", "annee_fin", "date
 RANG = {"site": 5, "quartier": 4, "commune": 3, "ville": 2, "région": 1, "pays": 0}
 E0 = pd.read_parquet("base/cahf_programmes.parquet"); W0 = pd.read_parquet("base/programmes_logement.parquet"); N0 = pd.read_parquet("base/r14_programmes.parquet"); L = {}
 E0.loc[E0.nom.eq("Prêts d'amélioration des maisons à Chinsapo"), "ville"] = "Lilongwe"      # Chinsapo est à Lilongwe, pas à Blantyre
-for i, r in E0[E0.proche_de.isna()].iterrows():
+SEPARES = {int(x[z].split(":")[1]) for c in CY for f in glob.glob(f"{c}/sorties_verif/relations*.jsonl") for l in open(f) for x in [json.loads(l)] if x["relation"] in ("différent", "a dans b", "b dans a") for z in "ab" if x[z].startswith("cahf_programmes:")}
+SEPARES &= set(E0.index[E0.proche_de.notna()]); print("fiches CAHF fondues par ressemblance de nom, séparées à la relecture :", sorted(SEPARES))
+for i, r in E0[E0.proche_de.isna() | E0.index.isin(SEPARES)].iterrows():
     L["cahf_programmes", i] = {"origine": r.origine, "iso3": r.iso3, "nom": r.nom, "anciens_noms": None, "ville": r.ville, "quartiers": r.quartiers, "type": r.type, "porteur": r.porteur, **{c: r.get(c) for c in CH}, "source": r.source, "source_url": None, "page": r.page, "preuve": r.preuve, "nouveau": False}
 for i, r in W0.iterrows():
     p, l = js(r.prevu) if not vide(r.prevu) else {}, js(r.livre) if not vide(r.livre) else {}; p, l = p if isinstance(p, dict) else {}, l if isinstance(l, dict) else {}
     u = next((k for k in ("logements", "parcelles") if p.get(k) or l.get(k)), None)
     L["programmes_logement", i] = {"origine": "Banque mondiale (bilans lus)", "iso3": r.iso3, "nom": r.nom, "ville": ", ".join(js(r.villes) or []) if not vide(r.villes) else None, "quartiers": json.dumps([q["nom"] if isinstance(q, dict) else q for q in js(r.quartiers)], ensure_ascii=False) if not vide(r.quartiers) else None, "type": r.type, "porteur": None,
-        "prevu": p.get(u) if u else None, "livre": l.get(u) if u else None, "unite": u, "annee_debut": None, "annee_pret": r.annee_debut, "annee_fin": r.annee_fin, "source": f"Banque mondiale, projet {r.projet}", "source_url": None, "preuve": p.get("preuve"), "nouveau": False}
+        "prevu": p.get(u) if u else None, "livre": l.get(u) if u else None, "unite": u, "annee_debut": None, "annee_pret": r.annee_debut, "annee_fin": r.annee_fin, "source": f"Banque mondiale, projet {r.projet}", "source_url": None, "preuve": p.get("preuve"), "remarque": r.get("doutes"), "autres_quantites": json.dumps({"parcelles": {"prevu": p.get("parcelles"), "livre": l.get("parcelles")}}, ensure_ascii=False) if u == "logements" and (p.get("parcelles") or l.get("parcelles")) else None, "nouveau": False}
 CLE = {i: f"{r.cycle}:{r.agent}:{int(r.ligne)}" for i, r in N0.iterrows()}
-def ligne_neuve(r): return {"origine": f"cycle {r.cycle}, agent {r.agent}", "iso3": r.iso3, "nom": r.nom, "anciens_noms": r.anciens_noms, "ville": r.ville, "quartiers": r.quartiers if not vide(r.quartiers) else json.dumps([r.quartier], ensure_ascii=False) if not vide(r.quartier) else None, "type": r.type, "porteur": r.porteur, **{c: r.get(c) for c in CH}, "source": r.source, "source_url": r.source_url, "page": r.page, "preuve": r.preuve, "nouveau": True}
+def ligne_neuve(r): return {"origine": f"cycle {r.cycle}, agent {r.agent}", "iso3": r.iso3, "nom": r.nom, "anciens_noms": r.anciens_noms, "ville": r.ville, "remarque": r.get("remarque") if not vide(r.get("remarque")) else r.get("note"), "quartiers": r.quartiers if not vide(r.quartiers) else json.dumps([r.quartier], ensure_ascii=False) if not vide(r.quartier) else None, "type": r.type, "porteur": r.porteur, **{c: r.get(c) for c in CH}, "source": r.source, "source_url": r.source_url, "page": r.page, "preuve": r.preuve, "nouveau": True, "verifie": r.get("verifie"), "total": True if r.get("echelle_fiche") == "total" or re.match(r"TOTAL|Total ", str(r.get("remarque") or "")) else None}
 # liens entre fiches : « même » = une seule fiche ; « partie » = un site ou une phase d'un programme (gardé à part, relié, jamais fondu dedans) ; « différent ».
 # Les paires relues une par une (sorties_verif/relations*.jsonl) font foi. Sinon : même nom presque à la lettre = même programme ; le reste = partie, sans recopier de chiffre.
 import difflib, unicodedata
@@ -70,8 +72,12 @@ PNOM = collections.defaultdict(set); [PNOM[L[k]["iso3"], sans(L[k]["nom"])].add(
 for i, r in N0.iterrows():                 # tranche annoncée par le lecteur (« partie_de ») : reliée seulement si un seul programme du pays porte ce nom
     k = ("r14_programmes", i); v = PNOM.get((r.iso3, sans(r.get("partie_de"))), set()) - {tete(k)} if not vide(r.get("partie_de")) else set()
     if len(v) == 1 and tete(k) not in parent: parent[tete(k)] = next(iter(v))
+BRUT = {k: dict(L[k]) for k in L}; FAUX = set()      # les nombres tels que lus, avant fusion et corrections
 comp = collections.defaultdict(list)
-un = lambda u: re.sub(r"[^a-z]", "", str(u).lower().split(" ")[0]).rstrip("s")
+FAM = {z: "logement" for z in ("maison", "villa", "appartement", "unit", "logi", "fogo", "habitation", "unité")}      # maisons, villas, appartements : des logements. Les parcelles restent à part.
+def un(u):
+    z = re.sub(r"[^a-zé]", "", str(u).lower().split(" ")[0]).rstrip("s"); return FAM.get(z, z)
+def unite_libre(o): return vide(o.get("unite")) or all(vide(o.get(z)) for z in ("prevu", "commence", "livre", "occupe"))      # une unité sans aucun nombre ne bloque rien
 for b in [k for k in L if suivi[k] != k]:
     a = tete(b); o, r = L[a], L[b]
     for c in CH:                          # un nombre n'est repris que si l'unité est la même, ou si l'ancien n'en avait aucune
@@ -81,6 +87,7 @@ for b in [k for k in L if suivi[k] != k]:
     if b in parent and a not in parent and tete(parent[b]) != a: parent[a] = parent[b]
 for k in L:                           # une fin reprise d'une autre fiche ne peut pas précéder le début
     if suivi[k] == k and comp.get(k) and nb(L[k].get("annee_debut")) and nb(L[k].get("annee_fin")) and nb(L[k]["annee_fin"]) < nb(L[k]["annee_debut"]) and any(z["champ"] == "annee_fin" for z in comp[k]): L[k]["annee_fin"] = None; comp[k] = [z for z in comp[k] if z["champ"] != "annee_fin"]
+CLE_ID = dict(zip(*(lambda d: (d.id, d.cle))(pd.read_csv("inv/correspondance_id.csv", dtype=str, keep_default_na=False)))) if os.path.exists("inv/correspondance_id.csv") else {}
 DEC = []; CONF = []                        # journal des décisions : chaque correction garde sa preuve
 def note(k, champ, av, ap, dec, par, x): DEC.append({"cle": cl(k), "nom": L[k]["nom"], "iso3": L[k]["iso3"], "champ": champ, "avant": None if vide(av) else str(av), "apres": None if vide(ap) else str(ap), "decision": dec, "relecture": par, "explication": x.get("explication") or x.get("raison") or x.get("perimetre"), "preuve": x.get("preuve"), "page": x.get("page"), "source": x.get("source"), "certitude": x.get("certitude") or x.get("confiance")})
 eg = lambda a, b: (vide(a) and vide(b)) or str(a).strip() == str(b).strip() or (nb(a) is not None and nb(a) == nb(b))
@@ -90,24 +97,43 @@ for c in CY:
             x = json.loads(l); k = ici.get(x.get("cle")); par = os.path.basename(f)[12:-6]
             if k is None: print("correction sans fiche", x.get("cle")); continue
             k = tete(k); ch, dec = x.get("champ"), x.get("decision") or "corrigé"
-            if ch not in L[k]: continue
+            if ch == "fait_partie_de":      # lien vers le programme plus large, donné par clé ou par identifiant
+                m = ici.get(x.get("nouvelle")) or ici.get(CLE_ID.get(x.get("nouvelle")))
+                if m is not None and dec == "corrigé" and tete(m) != k: parent[k] = tete(m)
+                L[k]["_lien"] = None; note(k, "_lien", None, x.get("nouvelle"), dec, par, x); DEC[-1]["champ"] = ch; L[k].pop("_lien"); continue
+            if ch not in L[k]:
+                if ch not in CH: print("correction hors fiche, gardée au journal :", x.get("cle"), ch); L[k]["_x"] = None; note(k, ch, x.get("ancienne"), x.get("nouvelle"), "à reporter à la main : " + dec, par, x); L[k].pop("_x"); continue
+                L[k][ch] = None
             if dec != "corrigé": note(k, ch, L[k][ch], L[k][ch], dec, par, x); continue
             if not eg(L[k][ch], x.get("ancienne")): note(k, ch, L[k][ch], x.get("nouvelle"), "non appliquée : la valeur en base n'est plus celle qui a été lue", par, x); continue
+            if x.get("motif") != "mise à jour": FAUX.add((k, ch, str(nb(L[k][ch]))))
             note(k, ch, L[k][ch], x.get("nouvelle"), "corrigé", par, x); v = x.get("nouvelle"); L[k][ch] = None if vide(v) else nb(v) if ch in NUM and nb(v) is not None else v
+def boucles():                       # deux programmes ne peuvent pas se contenir l'un l'autre : l'arc sans relecture est retiré, sinon le dernier
+    for k in list(parent):
+        vu = [tete(k)]
+        while vu[-1] in parent:
+            m = tete(parent[vu[-1]])
+            if m in vu:
+                arcs = [(a, tete(parent[a])) for a in vu[vu.index(m):]]; x = next((a for a, b in arcs if REL.get((cl(a), cl(b))) not in ("a dans b",)), arcs[-1][0])
+                print("boucle de liens, arc retiré :", cl(x), "dans", cl(tete(parent[x]))); parent.pop(x); return True
+            vu.append(m)
+    return False
 CO = pd.read_parquet("base/r14_complements.parquet") if os.path.exists("base/r14_complements.parquet") else pd.DataFrame()
 for x in CO.to_dict("records"):            # une case vide est remplie ; une case déjà pleine n'est jamais écrasée : le désaccord est noté
     k = ici.get(x["cle"])
     if k is None or (sans(x.get("nom")) != sans(L[k]["nom"]) and difflib.SequenceMatcher(None, sans(x.get("nom")), sans(L[k]["nom"])).ratio() < .8): print("complément sans fiche", x["cle"], x.get("nom")); continue
     k = tete(k); o = L[k]; ch = js(x["champs"])
+    if not vide(o.get("unite")) and not vide(ch.get("unite")) and unite_libre(o) and un(o["unite"]) != un(ch["unite"]) and any(not vide(ch.get(z)) for z in ("prevu", "commence", "livre", "occupe")): o["unite"] = ch["unite"]
     for c, v in ch.items():
         if vide(v) or c not in o: continue
         if isinstance(v, list): v = json.dumps(v, ensure_ascii=False)
         if vide(o.get(c)) or (c == "statut" and str(o[c]) == "inconnu"):
-            if c in ("prevu", "commence", "livre", "occupe") and not vide(o.get("unite")) and not vide(ch.get("unite")) and un(o["unite"]) != un(ch["unite"]): CONF.append((cl(k), o["nom"], c, None, v, f"autre unité ({ch['unite']} au lieu de {o['unite']})", x["source"], x.get("page"), x["preuve"])); continue
+            if c in ("prevu", "commence", "livre", "occupe") and not unite_libre(o) and not vide(ch.get("unite")) and un(o["unite"]) != un(ch["unite"]): CONF.append((cl(k), o["nom"], c, None, v, f"autre unité ({ch['unite']} au lieu de {o['unite']})", x["source"], x.get("page"), x["preuve"], x.get("publication"), x.get("perimetre"))); continue
             o[c] = nb(v) if c in NUM and nb(v) is not None else v; comp[k].append({"champ": c, "valeur": str(v), "source": x["source"], "url": x.get("source_url"), "preuve": x["preuve"]})
-        elif not eg(o[c], v) and c not in ("quartiers", "ville", "type", "porteur", "statut", "unite"): CONF.append((cl(k), o["nom"], c, o[c], v, "autre valeur", x["source"], x.get("page"), x["preuve"]))
-pd.DataFrame(CONF, columns=["cle", "nom", "champ", "valeur_en_base", "autre_valeur", "cas", "source", "page", "preuve"]).to_csv("inv/desaccords.csv", index=False)
+        elif not eg(o[c], v) and c not in ("quartiers", "ville", "type", "porteur", "statut", "unite"): CONF.append((cl(k), o["nom"], c, o[c], v, "autre valeur", x["source"], x.get("page"), x["preuve"], x.get("publication"), x.get("perimetre")))
+pd.DataFrame(CONF, columns=["cle", "nom", "champ", "valeur_en_base", "autre_valeur", "cas", "source", "page", "preuve", "publication", "perimetre"]).to_csv("inv/desaccords.csv", index=False)
 print("compléments", len(CO), "| désaccords notés", len(CONF), "| décisions de relecture", len(DEC))
+PUBL = {("r14_programmes", i): v for i, v in N0.publication.items()}
 # occupation : une observation = une ligne, reliée à sa fiche seulement si le lecteur a donné la clé
 OC = pd.read_parquet("base/r14_occupation.parquet") if os.path.exists("base/r14_occupation.parquet") else pd.DataFrame()
 if len(OC):
@@ -116,8 +142,19 @@ if len(OC):
     for x in OC[~OC.double & OC.cle.notna() & OC.numerateur.notna() & OC.etat.eq("occupés") & OC.echelle.isin(["site", "tranche", "programme"]) & ~OC.nature.isin(["estimation"]) & ~OC.denominateur_est.eq("enquêtés")].sort_values("annee_observation").to_dict("records"):
         k = tete(ici[x["cle"]]); o = L[k]
         if not vide(o.get("unite")) and un(o["unite"]) != un(x.get("unite_numerateur")): continue
-        if vide(o.get("occupe")) or "annee_occupe" in o: o["occupe"], o["annee_occupe"] = x["numerateur"], x["annee_observation"]; comp[k] = [z for z in comp[k] if z["champ"] != "occupe"] + [{"champ": "occupe", "valeur": str(x["numerateur"]), "annee": x["annee_observation"], "perimetre": x["perimetre"], "source": x["source"], "url": x.get("source_url"), "preuve": x["preuve"]}]
+        if vide(o.get("occupe")) or "annee_occupe" in o or eg(o["occupe"], x["numerateur"]): o["occupe"], o["annee_occupe"] = x["numerateur"], x["annee_observation"]; comp[k] = [z for z in comp[k] if z["champ"] != "occupe"] + [{"champ": "occupe", "valeur": str(x["numerateur"]), "annee": x["annee_observation"], "perimetre": x["perimetre"], "source": x["source"], "url": x.get("source_url"), "preuve": x["preuve"]}]
+# tous les nombres connus pour un programme, un par source : la fiche n'en montre qu'un, la table les garde tous (« mis à la place » n'efface rien)
+QTE = ("prevu", "commence", "livre", "occupe"); ND = []
+for k, o in BRUT.items():
+    for c in QTE:
+        if nb(o.get(c)) is not None and (tete(k), c, str(nb(o[c]))) not in FAUX: ND.append({"cle": cl(tete(k)), "champ": c, "valeur": nb(o[c]), "unite": o.get("unite"), "annee_etat": None, "perimetre": o["nom"] if tete(k) != k else None, "source": o.get("source"), "source_url": o.get("source_url"), "page": o.get("page"), "preuve": o.get("preuve"), "publication": PUBL.get(k), "origine": "fiche fondue" if tete(k) != k else "fiche"})
+for x in CO.to_dict("records"):
+    if x["cle"] in ici: ND += [{"cle": cl(tete(ici[x["cle"]])), "champ": c, "valeur": nb(v), "unite": js(x["champs"]).get("unite") or L[tete(ici[x["cle"]])].get("unite"), "annee_etat": None, "perimetre": x.get("perimetre"), "source": x["source"], "source_url": x.get("source_url"), "page": x.get("page"), "preuve": x["preuve"], "publication": x.get("publication"), "origine": "complément"} for c, v in js(x["champs"]).items() if c in QTE and nb(v) is not None]
+if len(OC): ND += [{"cle": x["cle"], "champ": "occupe", "valeur": x["numerateur"], "unite": x["unite_numerateur"], "annee_etat": x["annee_observation"], "perimetre": x["perimetre"], "source": x["source"], "source_url": x.get("source_url"), "page": x.get("page"), "preuve": x["preuve"], "publication": x.get("publication"), "origine": "occupation"} for x in OC[~OC.double & OC.cle.notna() & OC.numerateur.notna() & OC.etat.eq("occupés")].to_dict("records")]
+ND = pd.DataFrame(ND); ND = ND.drop_duplicates(["cle", "champ", "valeur", "unite", "preuve"]).reset_index(drop=True)
 pd.DataFrame(AUTO, columns=["relation", "q", "a", "nom_a", "b", "nom_b"]).to_csv(f"{CY[-1]}/paires_automatiques.csv", index=False)
+parent = {tete(k): tete(v) for k, v in parent.items() if tete(k) != tete(v)}
+while boucles(): pass
 fondus = {k: tete(k) for k in L if suivi[k] != k}
 TOUS = {k: L[k]["nom"] for k in L}
 for k in fondus: L.pop(k)
@@ -158,7 +195,9 @@ R = []
 for n, (k, r) in enumerate(L.items(), 1):
     p = max(PLA.get(k, [(0, {"niveau": "pays", "lieu": None, "lat": None, "lon": None})]), key=lambda z: z[0])[1]
     if p["niveau"] in RANG and RANG[p["niveau"]] >= 2 and p.get("lat") is None: p = {"niveau": "pays", "lieu": p.get("lieu")}
-    r.update(p); r["n_points"] = len({(z[1]["lat"], z[1]["lon"]) for z in PLA.get(k, []) if z[1]["lat"] is not None}); r["complements"] = json.dumps(comp[k], ensure_ascii=False) if comp.get(k) else None; r["constats_nouveaux"] = nap.get(k, 0); r.setdefault("annee_occupe", None); r["cle"] = cl(k); r["fait_partie_de"] = cl(ou(parent[k])) if k in parent and ou(parent[k]) != k else None; R.append({"id": f"P{n:05d}", "table": k[0], "ligne": k[1], **r})
+    r.update(p); r["n_points"] = len({(z[1]["lat"], z[1]["lon"]) for z in PLA.get(k, []) if z[1]["lat"] is not None}); r["complements"] = json.dumps(comp[k], ensure_ascii=False) if comp.get(k) else None; r["constats_nouveaux"] = nap.get(k, 0); [r.setdefault(z, None) for z in ("annee_occupe", "autres_quantites", "remarque", "verifie", "total")]; r["cle"] = cl(k); r["fait_partie_de"] = cl(ou(parent[k])) if k in parent and ou(parent[k]) != k else None; R.append({"id": f"P{n:05d}", "table": k[0], "ligne": k[1], **r})
+DATES = ("annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu")
+for r in R: r["periode_texte"] = " ; ".join(f"{c} : {r[c]}" for c in DATES if not vide(r.get(c)) and nb(r[c]) is None) or None      # « années 1980 », « après 1959 » : gardé en clair, la colonne chiffrée reste vide
 P = pd.DataFrame(R)
 for c in NUM + ["annee_occupe", "lat", "lon", "surface_km2", "page"]: P[c] = pd.to_numeric(P[c], errors="coerce")
 for c in ("annee_debut", "annee_fin", "date_livre", "annee_pret", "debut_prevu"): P.loc[~P[c].between(1900, 2060), c] = np.nan
@@ -176,6 +215,10 @@ for c, i, n in list(zip(REG.cle, REG.id, REG.nom)) + [(c, i, noms[c]) for c, i i
 pd.DataFrame(G, columns=["id", "cle", "etat", "id_actuel", "nom"]).to_csv("inv/correspondance_id.csv", index=False); IDA = {g_[1]: g_[3] for g_ in G}; IDI = {g_[0]: g_[3] for g_ in G}
 D_ = pd.DataFrame(DEC, columns=["cle", "nom", "iso3", "champ", "avant", "apres", "decision", "relecture", "explication", "preuve", "page", "source", "certitude"]); D_.insert(0, "id", D_.cle.map(IDA)); D_.to_csv("inv/decisions.csv", index=False)
 if len(OC): OC["id_programme"] = OC.cle.map(lambda c: IDA.get(c) or None); OC.insert(0, "id_observation", "O:" + OC.cycle.astype(str) + ":" + OC.agent.astype(str) + ":" + OC.ligne.astype(str)); OC[~OC.double].drop(columns=["sorte", "double"]).to_parquet("base/occupation_observee.parquet")
+ND.insert(0, "id_programme", ND.cle.map(lambda c: IDA.get(c) or None)); ND["n_valeurs"] = ND.groupby(["cle", "champ"]).valeur.transform("nunique")
+for c in ("publication", "page"): ND[c] = ND[c].map(lambda v: None if vide(v) else str(v)[:4] if c == "publication" else str(v))
+for c in ("source", "preuve", "perimetre", "unite", "source_url"): ND[c] = ND[c].map(lambda v: None if vide(v) else str(v))
+ND.to_parquet("base/nombres_par_source.parquet"); print("nombres par source", len(ND), "| programmes avec plusieurs valeurs pour un même champ", ND[ND.n_valeurs > 1].cle.nunique())
 idc = dict(zip(P.cle, P.id)); P["fait_partie_de"] = P.fait_partie_de.map(lambda v: idc.get(v)); P.to_parquet("base/programmes_tous.parquet")
 idp = {(a, b): c for a, b, c in zip(P.table, P.ligne, P.id)}
 # constats sur l'après : anciens puis nouveaux
