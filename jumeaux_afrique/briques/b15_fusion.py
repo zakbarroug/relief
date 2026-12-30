@@ -261,6 +261,12 @@ for f, dom in DOM.items():
         if not os.path.exists(p): continue
         d = pd.read_parquet(p); d["domaine"] = dom or d.indicateur.map(lambda t: "prix du terrain" if "terrain" in str(t) else "loyer" if "loyer" in str(t).lower() else "coût de construction" if "construction" in str(t) else "prix du logement"); d["table_origine"] = f
         d["echelle"] = "maille de 1 km" if "maille" in f else np.where(d.quartier.map(vide), "ville", "quartier"); d.loc[d.iso3.notna() & d.ville.map(vide) & d.quartier.map(vide), "echelle"] = "pays"; X.append(d)
+# les mêmes prix lus d'abord ligne par ligne (PX), puis repris en entier dans une table : on garde la table ; et doublons entre lecteurs, relus un par un
+XT = {(str(u), float(v), float(y) if pd.notna(y) else None) for d in X for u, v, y in zip(d.source_url, pd.to_numeric(d.valeur, errors="coerce"), pd.to_numeric(d.annee, errors="coerce")) if pd.notna(v)}
+nb = lambda z: None if vide(z) or pd.isna(pd.to_numeric(z, errors="coerce")) else float(z)
+dt = pd.Series([a == "PX" and (str(u), nb(v), nb(y)) in XT for a, u, v, y in zip(M.agent, M.source_url, M.valeur, M.annee)], index=M.index)
+DBL = {json.loads(l)["retirer"] for c in CY for f in glob.glob(f"{c}/sorties_verif/doubles_mesures*.jsonl") for l in open(f) if l.strip()}
+dd = (M.cycle.astype(str) + ":" + M.agent.astype(str) + ":" + M.ligne.astype(str)).isin(DBL); print("mesures en double, retirées : déjà dans une table", int(dt.sum()), "| relues", int(dd.sum()), "sur", len(DBL)); M = M[~dt & ~dd]
 M = pd.concat([M, *X], ignore_index=True); M["secteur"] = M.domaine.map(SECT).fillna("Conditions de vie")
 for c in ("valeur", "annee", "page", "publication", "lat", "lon"): M[c] = pd.to_numeric(M[c], errors="coerce") if c in M else np.nan
 for c in M.columns:

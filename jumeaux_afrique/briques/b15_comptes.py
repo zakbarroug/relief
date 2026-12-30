@@ -21,7 +21,7 @@ for s, g in Q.groupby("secteur"): plus(s, "lieu", "équipements avec leur date d
 for f in sorted(glob.glob("base/r14_recensements*.parquet")):       # tableaux de recensement ouverts par les agents : colonnes iso3, secteur, niveau, compte
     x = pd.read_parquet(f); x = x[x.compte.astype(str).eq("True")]
     for (s, l), g in x.groupby(["secteur", "niveau"]): plus(s, l, "recensements par quartier (récolte de décembre 2026)", g.iso3.value_counts())
-for f, nom, l in (("maroc_douars_2024", "Maroc 2024 par douar", "lieu"), ("maroc_centres_2014_2024", "Maroc par centre urbain (2014, 2024)", "lieu"), ("suivi_projets_bm", "projets suivis tous les six mois (Banque mondiale)", None), ("onu_habitat_annexe_2026", "parc, manque et prix du logement par pays, 2010-2023 (ONU-Habitat 2026)", None)):
+for f, nom, l in (("maroc_douars_2024", "Maroc 2024 par douar", "lieu"), ("maroc_centres_2014_2024", "Maroc par centre urbain (2014, 2024)", "lieu"), ("pauvrete_petits_territoires", "cartes officielles de pauvreté par petit territoire", None), ("suivi_projets_bm", "projets suivis tous les six mois (Banque mondiale)", None), ("onu_habitat_annexe_2026", "parc, manque et prix du logement par pays, 2010-2023 (ONU-Habitat 2026)", None)):
     if not os.path.exists(f"base/{f}.parquet"): continue
     x = pd.read_parquet(f"base/{f}.parquet")
     if "sexe" in x: x = x[x.sexe.astype(str).eq("ensemble")]; x = x.assign(iso3="MAR")      # les détails par sexe sont gardés, jamais comptés
