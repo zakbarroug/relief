@@ -34,8 +34,8 @@ unites = {"logements", "maisons", "appartements", "parcelles", "ménages", "fami
 T["nombre_est"] = np.where(T.nombre.isna(), None, np.where(T.livre.notna(), "livré", np.where(T.prevu.notna(), "prévu", "commencé")))
 T["taille"] = pd.cut(T.nombre, [0, 100, 500, 2000, 10000, 1e9], right=False, labels=["moins de 100", "100 à 499", "500 à 1 999", "2 000 à 9 999", "10 000 et plus"]).astype(object)
 # ce qui a été observé ensuite : une observation = une ligne
-R = [pd.DataFrame({"id_programme": c.id_programme, "annee": nombre(c.annee), "annee_document": nombre(c.annee_document), "theme": c.theme, "sens": c.sens, "observation": c.constat, "source": c.source, "source_url": c.source_url, "page": c.page, "preuve": c.preuve, "origine": "constat"})]
-v = q[q["compte"].fillna(False).astype(bool)]
+R = [pd.DataFrame({"id_programme": c.id_programme, "annee": nombre(c.annee), "annee_document": nombre(c.annee_document), "theme": c.theme, "sens": c.sens, "observation": c.constat, "source": c.source, "source_url": c.source_url, "page": c.page, "preuve": c.preuve, "confiance": c.confiance, "remarque": None, "origine": "constat"})]
+v = q[q.id_programme.notna()]      # « compte » évite seulement de compter une mesure deux fois dans les totaux : ici toutes les mesures d'un programme servent, sinon les séries disparaissent
 FEM = {"maisons", "parcelles", "familles", "unités", "habitations", "concessions"}
 ACC = {"occupés": "occupées", "attribués": "attribuées", "non attribués": "non attribuées", "revendus": "revendues", "occupés par l'attributaire": "occupées par l'attributaire", "loués par l'attributaire": "louées par l'attributaire", "achevés ou occupés": "achevées ou occupées", "occupés par leur propriétaire": "occupées par leur propriétaire", "occupés par des locataires": "occupées par des locataires"}
 MEN = {"occupés": "installés", "attribués": "ayant reçu une parcelle ou un logement"}  # des ménages ne sont pas « occupés »
@@ -46,12 +46,31 @@ def phrase(r):
     n = lambda x: f"{x:,.0f}".replace(",", " ")
     t = f"{n(r.numerateur)} {r.unite_numerateur or ''} {etat}" if pd.notna(r.numerateur) else f"{r.part_pct:g} % {etat}"
     if pd.notna(r.numerateur) and pd.notna(r.denominateur): t += f" sur {n(r.denominateur)} {r.unite_denominateur or ''}" + (f" ({ACC.get(r.denominateur_est, r.denominateur_est) if r.unite_denominateur in FEM and r.denominateur_est != "livrés" else "livrées" if r.unite_denominateur in FEM else r.denominateur_est})" if r.denominateur_est not in (None, "inconnu") else "")
-    return re.sub(r"\s+", " ", t) + f". {r.perimetre}"
-R.append(pd.DataFrame({"id_programme": v.id_programme, "annee": nombre(v.annee_observation), "annee_document": nombre(v.publication), "theme": "occupation", "sens": None, "observation": [phrase(r) for r in v.itertuples()], "source": v.source, "source_url": v.source_url, "page": v.page, "preuve": v.preuve, "origine": "occupation"}))
-if POP: R.append(pd.DataFrame([dict(id_programme=d["id_programme"], annee=d.get("annee"), annee_document=d.get("publication"), theme="départs et relogement" if d["etape"] in ("partie", "relogée") else "qui habite", sens=None, observation=f"{d['indicateur']}" + (f" ({d['groupe']})" if d.get("groupe") else "") + (f" : {d['valeur']:g} {d.get('unite') or ''}" if isinstance(d.get("valeur"), (int, float)) else ""), source=d.get("source"), source_url=d.get("source_url"), page=d.get("page"), preuve=d.get("preuve"), origine="politiques de peuplement") for d in POP]))
+    return re.sub(r"\s+", " ", t) + f". {re.split(r'[.] (?=Le (tableau|texte|rapport) )', str(r.perimetre))[0]}"
+R.append(pd.DataFrame({"id_programme": v.id_programme, "annee": nombre(v.annee_observation), "annee_document": nombre(v.publication), "theme": "occupation", "sens": None, "observation": [phrase(r) for r in v.itertuples()], "source": v.source, "source_url": v.source_url, "page": v.page, "preuve": v.preuve, "confiance": v.confiance, "remarque": v.remarque, "origine": "occupation"}))
+if POP: R.append(pd.DataFrame([dict(id_programme=d["id_programme"], annee=d.get("annee"), annee_document=d.get("publication"), theme="départs et relogement" if d["etape"] in ("partie", "relogée") else "qui habite", sens=None, observation=f"{d['indicateur']}" + (f" ({d['groupe']})" if d.get("groupe") else "") + (f" : {(format(round(d['valeur']), ',').replace(',', ' ') if abs(d['valeur']) >= 1000 else format(d['valeur'], 'g'))} {d.get('unite') or ''}" if isinstance(d.get("valeur"), (int, float)) else ""), source=d.get("source"), source_url=d.get("source_url"), page=d.get("page"), preuve=d.get("preuve"), origine="politiques de peuplement") for d in POP]))
 R = pd.concat(R, ignore_index=True); R = R[R.id_programme.isin(T.id_programme)]; R["annee"] = nombre(R.annee); R["page"] = nombre(R.page)
 R["cle_"] = R.id_programme + R.preuve.map(lambda s: re.sub(r"\W+", "", sans(s))[:90]) + R.observation.map(lambda s: re.sub(r"\D+", "", str(s))[:30]); R = R.drop_duplicates("cle_").drop(columns="cle_")
 R = R.merge(T[["id_programme", "iso3", "programme", "annee_debut", "annee_livraison"]], on="id_programme"); R["ans_apres_livraison"] = R.annee - R.annee_livraison; R["ans_apres_debut"] = R.annee - R.annee_debut
+# relecture à la main : une observation contredite par un compte plus précis est écartée ou mise en doute, un recensement peut être ajouté ; la raison reste dans le fichier
+if os.path.exists(f"{S}/c2/sorties_verif/observations_ecartees.jsonl"):
+    for x in (json.loads(l) for l in open(f"{S}/c2/sorties_verif/observations_ecartees.jsonl") if l.strip()):
+        if x["action"] == "ajouter": R = pd.concat([R, pd.DataFrame([{**{k: x.get(k) for k in ("id_programme", "annee", "theme", "observation", "source", "source_url")}, "annee_document": None, "confiance": x.get("confiance", "forte"), "remarque": x.get("remarque"), "origine": "relecture"}])], ignore_index=True); continue
+        m = R.id_programme.eq(x["id_programme"]) & R.observation.str.contains(x["texte"], regex=False); print(x["action"], ":", x["id_programme"], int(m.sum()), "ligne(s)", x["raison"][:70])
+        if x["action"] == "écarter": R = R[~m]
+        else: R.loc[m, "confiance"] = "faible"; R.loc[m, "remarque"] = x["raison"]
+# la même mesure dite deux fois (même programme, même année, mêmes nombres) : on garde la phrase la plus complète
+def nombres(t): return frozenset(re.sub(r"\s", "", x) for x in re.findall(r"\d{1,3}(?:[\s\u202f\u00a0]\d{3})+|\d+(?:,\d+)?", str(t)))
+R = R.reset_index(drop=True); R["nb_"] = R.observation.map(nombres); R["tx_"] = R.observation.str.len(); compte = R[R.theme.isin(["occupation", "qui habite", "population", "départs et relogement"])]; sup = set()
+for _, g in compte.groupby("id_programme"):
+    L = list(g.itertuples())
+    for a in L:
+        for b in L:
+            if a.Index == b.Index or a.Index in sup or b.Index in sup: continue
+            na, nb_ = a.nb_, b.nb_; an = lambda r: r.annee if pd.notna(r.annee) else None; pareil = an(a) == an(b) or an(a) is None and an(b) is not None and str(int(an(b))) in str(a.observation)
+            na = na - {str(int(an(b)))} if an(b) else na
+            if pareil and na and any(len(x) >= (2 if a.origine == "occupation" and an(a) is not None else 3) for x in na) and na <= nb_ and (len(nb_) > len(na) or a.tx_ <= b.tx_): sup.add(a.Index)
+print("observations dites deux fois, retirées :", len(sup)); R = R.drop(index=list(sup)).drop(columns=["nb_", "tx_"])
 R = R.sort_values(["iso3", "id_programme", "annee"], na_position="last").reset_index(drop=True)
 n = R.groupby("id_programme"); T["observations"] = T.id_programme.map(n.size()).fillna(0).astype(int); T["observations_datees"] = T.id_programme.map(n.annee.count()).fillna(0).astype(int)
 T["annees_observees"] = T.id_programme.map(n.annee.agg(lambda s: ", ".join(str(int(a)) for a in sorted(s.dropna().unique())))).replace("", None); T["dates_distinctes"] = T.id_programme.map(n.annee.nunique()).fillna(0).astype(int)
